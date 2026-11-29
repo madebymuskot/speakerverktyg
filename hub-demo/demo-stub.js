@@ -22,6 +22,10 @@ window.fetch=function(input,init){
     if(method==='POST'&&init&&init.body){try{Object.assign(window.__HUBDEMO_CFG,JSON.parse(init.body))}catch(e){}}
     return js(Object.assign({ok:true},window.__HUBDEMO_CFG));
   }
+  if(/\/api\/dagens-matcher/i.test(url))return js({ok:true,date:'2026-11-29',demo:true,matches:[
+    {lag:'A',series:'Hockeyettan Norra',time:'16:00',home:'Piteå HC',away:'Kalix HC',homeGame:true,game_id:'1112977',schedule_id:null,arena:'Isstadion LF Arena'},
+    {lag:'U18',series:'U18 Div 1 Norr A',time:'15:30',home:'Piteå HC',away:'Lycksele SK',homeGame:true,game_id:'1116171',schedule_id:'96761061',arena:'Isstadion LF Arena'}
+  ]});
   if(/\/status(\?|$)/i.test(url))return js({ok:true,version:'demo',lan:false,lanEnheter:0,utgangar:0,feed:false});
   return raw(input,init);
 };

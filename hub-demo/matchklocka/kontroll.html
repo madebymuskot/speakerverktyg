@@ -423,20 +423,7 @@ document.addEventListener('pointerup',e=>{
   const k=src.closest&&src.closest('[data-k]');
   if(k)tapKey(k.getAttribute('data-k'));
 },{passive:false});
-document.addEventListener('pointercancel',e=>{
-  if(!gest)return;
-  const el=box();
-  if(!el||!el.classList.contains('on')){gestClear();return}
-  const ok=isTap(e);
-  const src=(e.target&&e.target.closest&&(e.target.closest('button[data-no],[data-k]')||e.target))||gest.target;
-  gestClear();
-  if(!ok)return;
-  if(!src||!el.contains(src))return;
-  const b=src.closest&&src.closest('button[data-no]');
-  if(b){pick(b.getAttribute('data-no'));return}
-  const k=src.closest&&src.closest('[data-k]');
-  if(k)tapKey(k.getAttribute('data-k'));
-});
+document.addEventListener('pointercancel',e=>{gestClear()});
 document.addEventListener('focusin',e=>{
   if(!isNum(e.target))return;
   prep(e.target);

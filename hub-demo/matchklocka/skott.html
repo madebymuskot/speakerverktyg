@@ -2,7 +2,7 @@
 <style>
 header{flex-wrap:nowrap}#hClk{margin-left:auto;text-align:right;line-height:1.05;font-variant-numeric:tabular-nums}#hClk[hidden]{display:none}
 #hCp{font-size:13px;color:#FFB000;font-weight:800}#hCk{font-size:30px;font-weight:900}#hCs{font-size:12px;color:#999}#hClk.run #hCk{color:#2ECC40}
-main{padding:10px 12px;max-width:900px;margin:0 auto}h2{color:#fff;font-size:17px;margin:16px 0 8px}
+main{padding:10px 12px;max-width:900px;margin:0 auto}h2{color:#fff;font-size:17px;margin:16px 0 8px}h2.stat{margin-top:40px}#shotList{margin-top:16px}#shotList .shotPer{margin:0 0 8px;background:#151515;border:1px solid #333;border-radius:10px;padding:8px 12px}#shotList h3,#shotList summary{color:#fff;font-size:15px;font-weight:800;margin:0}#shotList h3 span{color:#FFB000;font-size:13px;font-weight:700;margin-left:6px}#shotList summary{cursor:pointer;padding:4px 0;list-style:none}#shotList summary::-webkit-details-marker{display:none}#shotList summary::before{content:'▸ ';color:#888}#shotList details[open] summary::before{content:'▾ '}#shotList ul{list-style:none;margin:8px 0 0;padding:0}#shotList li{padding:7px 0;border-bottom:1px solid #333;color:#ddd;font-size:15px}#shotList li:last-child{border:0}#shotList li.empty{color:#888;border:0}
 .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}
 .sm{height:40px;padding:0 14px;font-size:14px;background:#2a2a2a;color:#ddd;border:1px solid #444;border-radius:8px}.sm.rd{border-color:#7a2a2c}
 .per{display:flex;gap:6px}.per button{flex:1;height:44px;font-size:17px;font-weight:800;background:#222;color:#bbb;border:1px solid #444;border-radius:8px}
@@ -41,7 +41,7 @@ table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:ta
 #plPick .plQ{color:#FFB000;font-size:22px;font-weight:800;letter-spacing:1px;min-width:1.5em;text-align:right}
 #plPick .plbox.pad{height:auto;max-height:min(88vh,720px)}#plPick .plbox.pad .pllist{min-height:min(42vh,320px)}
 #plPick .pllist{flex:1 1 auto;min-height:0;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;display:flex;flex-direction:column;gap:8px}
-#plPick .pllist button,#plPick .plskip,#plPick .plcancel{width:100%;min-height:56px;padding:10px 12px;font-size:18px;font-weight:800;background:#222;color:#fff;border:0;border-radius:12px;text-align:left;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#plPick .pllist button,#plPick .plskip,#plPick .plcancel{width:100%;min-height:56px;padding:10px 12px;font-size:18px;font-weight:800;background:#222;color:#fff;border:0;border-radius:12px;text-align:left;touch-action:pan-y;-webkit-tap-highlight-color:transparent}
 #plPick .pllist button.on{background:#2a2a2a;box-shadow:inset 3px 0 0 #FFB000}
 #plPick .pllist button:active,#plPick .plskip:active{background:#1E8E32;border-color:#1E8E32;color:#fff}
 #plPick .plskip{margin-top:10px;text-align:center;touch-action:manipulation}
@@ -67,8 +67,9 @@ table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:ta
 <div id="foSt"></div>
 <div id="plPick" hidden><div class="plbg" onclick="pickCancel()"></div><div class="plbox" role="dialog" aria-modal="true" aria-labelledby="plHd"><div class="plhd" id="plHd"></div><div class="pllist" id="plList"></div><button type="button" class="plskip" id="plSkip">Okänd/hoppa över</button><button type="button" class="plcancel" onclick="pickCancel()">Avbryt</button></div></div>
 <div class="bar np"><button class="sm" onclick="undo()" id="undoB">Ångra senaste</button></div>
-<h2>Statistik</h2>
+<h2 class="stat">Statistik</h2>
 <table id="tab"></table>
+<div id="shotList"></div>
 <div class="bar np" style="margin-top:14px"><button class="sm" onclick="csv()">Ladda ner CSV</button><button class="sm" onclick="print()">Skriv ut</button><button class="sm rd" onclick="clr()">Rensa statistik</button></div>
 </main>
 <script src="aktuell.js"></script>
@@ -174,7 +175,7 @@ document.addEventListener('pointerdown',e=>{
   }
 },{passive:false});
 document.addEventListener('pointerup',plFinish,{passive:false});
-document.addEventListener('pointercancel',e=>{if(plGest)plFinish(e);else plGest=null},{passive:false});
+document.addEventListener('pointercancel',e=>{plGest=null},{passive:false});
 document.addEventListener('click',e=>{if(!pickLocked())return;e.preventDefault();e.stopPropagation()},{capture:true});
 document.addEventListener('touchend',e=>{if(pickLocked()&&e.cancelable)e.preventDefault()},{passive:false});
 function shot(t,d){if(d>0&&pickLocked())return;if(d>0&&roster(t).length){openPick('sog',t);return}shotCommit(t,d,null)}
@@ -207,7 +208,22 @@ function render(){const mp=mkPer();
  $('undoB').disabled=!X.undo.length;
  const rows=PER.filter(used).map(p=>{const d=X.d[p];return`<tr class="${p===X.per?'cur':''}"><td>${p}</td><td>${d.sog[0]}${kd(p,0,d.sog[0])}</td><td>${d.sog[1]}${kd(p,1,d.sog[1])}</td><td>${d.fo[0]}–${d.fo[1]}</td></tr>`});
  const ts=sum(p=>X.d[p].sog),tf=sum(p=>X.d[p].fo);
- $('tab').innerHTML=`<tr><th>Period</th><th>SOG ${esc(sname(0))}</th><th>SOG ${esc(sname(1))}</th><th>Tekningar</th></tr>`+rows.join('')+`<tr class="tot"><td>Totalt</td><td>${ts[0]}${kdt(0,ts[0])}</td><td>${ts[1]}${kdt(1,ts[1])}</td><td>${tf[0]}–${tf[1]}</td></tr>`}
+ $('tab').innerHTML=`<tr><th>Period</th><th>SOG ${esc(sname(0))}</th><th>SOG ${esc(sname(1))}</th><th>Tekningar</th></tr>`+rows.join('')+`<tr class="tot"><td>Totalt</td><td>${ts[0]}${kdt(0,ts[0])}</td><td>${ts[1]}${kdt(1,ts[1])}</td><td>${tf[0]}–${tf[1]}</td></tr>`;
+ renderShotList()}
+function renderShotList(){
+  const el=$('shotList');if(!el)return;
+  const cur=X.per;
+  const earlier=PER.filter(p=>p!==cur&&(X.d[p].sogPl||[]).length).reverse();
+  const open=new Set([...el.querySelectorAll('details[open]')].map(d=>d.getAttribute('data-per')));
+  const line=s=>{
+    const lag=esc(sname(s.t));
+    const who=(s.no||s.name)?esc([s.no,s.name].filter(Boolean).join(' ')):'Okänd';
+    return '<li>'+lag+' — '+who+'</li>';
+  };
+  const items=p=>{const shots=(X.d[p].sogPl||[]).slice().reverse();return shots.length?shots.map(line).join(''):'<li class="empty">Inga skott</li>'};
+  let html='<div class="shotPer cur" data-per="'+esc(cur)+'"><h3>'+esc(cur)+' <span>aktuell</span></h3><ul>'+items(cur)+'</ul></div>';
+  earlier.forEach(p=>{html+='<details class="shotPer" data-per="'+esc(p)+'"'+(open.has(p)?' open':'')+'><summary>'+esc(p)+'</summary><ul>'+items(p)+'</ul></details>'});
+  el.innerHTML=html}
 function csv(){const q=x=>'"'+String(x).replace(/"/g,'""')+'"';
  const rows=[['Period','SOG '+team(0),'SOG '+team(1),'Tekningar '+team(0),'Tekningar '+team(1)]];
  PER.filter(used).forEach(p=>{const d=X.d[p];rows.push([p,d.sog[0],d.sog[1],d.fo[0],d.fo[1]])});

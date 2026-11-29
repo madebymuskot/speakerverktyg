@@ -504,13 +504,204 @@ function lrender(){crender();[...$('ltb').children].forEach((b,j)=>b.classList.t
  let lgPrev=null;$('lall').innerHTML=pl.map(p=>{const k=lkey(p),j=L.indexOf(k),lg=p.pos=='Målvakt'?'Målvakter':(p.line||p.pos||''),lh=lg!==lgPrev?`<div class="lgrp" style="grid-column:1/-1;flex-basis:100%;width:100%;font-size:11px;color:#888;margin:6px 0 1px;letter-spacing:.5px">${esc(lg)}</div>`:'';lgPrev=lg;return lh+`<button data-k="${esc(k)}" class="${j>=0?'on':L.length>=6?'full':''}">${j>=0?`<span class="ord">${j+1}</span>`:''}<b>${esc(p.no)}</b> ${esc(p.first+' '+p.last)} <small>(${esc(p.pos+(p.line?', '+p.line:''))})</small></button>`}).join('')||'<div style="color:#888">Ingen uppställning.</div>';
  $('lall').querySelectorAll('button[data-k]').forEach(b=>b.onclick=()=>ltog(b.dataset.k))}
 $('lclr').onclick=()=>{if(confirm('Rensa line-up-listan för '+NM(LTm)+'?')){LS[LTm]=[];lst(LTm);lrender()}};
-/* ---- spelarlista (datalist) vid målfälten ---- */
-{const c=document.createElement('style');c.textContent='#m0_0::-webkit-calendar-picker-indicator,#m0_1::-webkit-calendar-picker-indicator,#m0_2::-webkit-calendar-picker-indicator,#m1_0::-webkit-calendar-picker-indicator,#m1_1::-webkit-calendar-picker-indicator,#m1_2::-webkit-calendar-picker-indicator,#g0::-webkit-calendar-picker-indicator,#g1::-webkit-calendar-picker-indicator,#g2::-webkit-calendar-picker-indicator,#p0::-webkit-calendar-picker-indicator,#p2::-webkit-calendar-picker-indicator{display:none!important}';document.head.appendChild(c)}
-D.teams.forEach((t,i)=>{const dl=document.createElement('datalist');dl.id='gpl'+i;dl.innerHTML=t.players.slice().sort((a,b)=>a.no-b.no).map(p=>`<option value="${esc(p.no+' '+p.first+' '+p.last)}">`).join('');document.body.appendChild(dl)});
-for(let i=0;i<3;i++){const el=$('g'+i);el.setAttribute('autocomplete','off');el.removeAttribute('maxlength');el.addEventListener('input',()=>{const v=el.value.replace(/\D/g,'').slice(0,2);if(el.value!==v)el.value=v},true);el.addEventListener('focus',()=>{if(el.getAttribute('list')!=='gpl'+T)el.setAttribute('list','gpl'+T)})}
-[['p0',0],['p2',1]].forEach(([id,t])=>{const el=$(id);if(!el)return;el.setAttribute('autocomplete','off');el.removeAttribute('maxlength');el.setAttribute('list','gpl'+t);el.addEventListener('input',()=>{const v=el.value.replace(/\D/g,'').slice(0,2);if(el.value!==v)el.value=v},true)});
-D.teams.forEach((t,i)=>{for(let j=0;j<3;j++){const el=$('m'+i+'_'+j);el.setAttribute('autocomplete','off');el.removeAttribute('maxlength');el.setAttribute('list','gpl'+i);el.addEventListener('input',()=>{const v=el.value.replace(/\D/g,'').slice(0,2);if(el.value!==v)el.value=v},true)}});
-{const _g2=go;go=function(k){_g2(k);for(let i=0;i<3;i++)if($('g'+i).getAttribute('list')!=='gpl'+T)$('g'+i).setAttribute('list','gpl'+T)}}
+/* ---- spelarväljare (ersätter datalist, även på iPad) ---- */
+(function(){
+const css=document.createElement('style');
+css.textContent='#spPick{position:fixed;z-index:500;display:none;box-sizing:border-box;flex-direction:column;min-width:240px;max-width:min(420px,calc(100vw - 16px));max-height:min(420px,50vh);overflow:hidden;background:#1a1a1a;border:1px solid #444;border-radius:10px;box-shadow:0 8px 28px rgba(0,0,0,.55);padding:4px;-webkit-user-select:none;user-select:none}'
++'#spPick.on{display:flex}#spPick .pnHead{color:#bbb;font-size:13px;font-weight:700;padding:8px 12px 4px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-shrink:0}'
++'#spPick .pnQ{color:#FFB000;font-size:22px;font-weight:800;letter-spacing:1px;min-width:1.5em;text-align:right}'
++'#spPick .pnList{flex:1 1 auto;min-height:0;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain}'
++'#spPick button.pnP{display:block;width:100%;box-sizing:border-box;text-align:left;margin:1px 0;padding:12px 14px;font-size:17px;line-height:1.25;min-height:44px;border:0;background:#222;color:#fff;border-radius:8px;font-weight:700;touch-action:pan-y}'
++'#spPick button.pnP:hover,#spPick button.pnP:focus-visible{background:#2a2a2a;outline:none}'
++'#spPick button.pnP.on{background:#2a2a2a;box-shadow:inset 3px 0 0 #FFB000}'
++'#spPick .pnNo{color:#FFB000;margin-right:8px;font-weight:800}#spPick .pnPos{color:#888;font-weight:600;font-size:14px}'
++'#spPick .pnEmpty{color:#bbb;padding:12px 14px;font-size:15px}'
++'#spPick .pnPad{display:none;flex-shrink:0;grid-template-columns:repeat(3,1fr);gap:6px;padding:8px 6px 6px;border-top:1px solid #333}'
++'#spPick.pad .pnPad{display:grid}'
++'#spPick .pnPad button{display:flex;align-items:center;justify-content:center;width:100%;box-sizing:border-box;margin:0;padding:0;min-height:48px;border:0;background:#222;color:#fff;border-radius:8px;font-size:22px;font-weight:800;line-height:1}'
++'#spPick .pnPad button:hover,#spPick .pnPad button:focus-visible{background:#2a2a2a;outline:none}'
++'#spPick .pnPad button.del{font-size:15px;font-weight:700}'
++'#spPick .pnPad button.ok{background:#2a2a2a}'
++'#spPick.dock{max-width:min(420px,calc(100vw - 16px))}'
++'input.spNum[readonly]{cursor:pointer;-webkit-user-select:none;user-select:none;caret-color:transparent}';
+document.head.appendChild(css);
+const box=()=>{let el=document.getElementById('spPick');if(!el){el=document.createElement('div');el.id='spPick';el.hidden=true;el.setAttribute('role','listbox');el.setAttribute('aria-label','Välj spelare');document.body.appendChild(el)}return el};
+let cur=null;
+const isNum=el=>el&&(el.classList.contains('spNum')||/^(g[0-2]|p[02]|m[01]_[0-2]|xp)/.test(el.id||''));
+const isTouch=()=>{try{return !!(window.matchMedia&&window.matchMedia('(pointer: coarse)').matches)}catch(e){return false}};
+const usePad=()=>isTouch();
+function teamOf(el){
+  if(!el)return null;
+  if(el.dataset&&el.dataset.team!=null&&el.dataset.team!=='')return +el.dataset.team;
+  const id=el.id||'';
+  if(/^g[0-2]$/.test(id))return T;
+  if(/^p([02])$/.test(id))return +RegExp.$1>>1;
+  if(/^m([01])_[0-2]$/.test(id))return +RegExp.$1;
+  return null;
+}
+function digits(v){return String(v||'').replace(/\D/g,'').slice(0,2)}
+function close(){armPickLock();const el=box();el.classList.remove('on','pad','dock');el.hidden=true;el.innerHTML='';el.style.height='';cur=null}
+function place(){
+  if(!cur)return;
+  const el=box(),input=cur.input,r=input.getBoundingClientRect();
+  const vv=window.visualViewport,vTop=vv?vv.offsetTop:0,vH=vv?vv.height:window.innerHeight,vL=vv?vv.offsetLeft:0,vW=vv?vv.width:window.innerWidth;
+  const gap=4,pad=usePad(),need=pad?340:160;
+  const below=vTop+vH-r.bottom-gap,above=r.top-vTop-gap;
+  const dock=pad&&(vW<600||Math.max(below,above)<need);
+  el.classList.toggle('dock',dock);
+  if(dock){
+    const width=Math.min(420,vW-16);
+    el.style.left=(vL+(vW-width)/2)+'px';
+    el.style.width=width+'px';
+    el.style.top='auto';
+    el.style.bottom=Math.max(8,window.innerHeight-(vTop+vH)+8)+'px';
+    el.style.maxHeight=Math.min(vH-16,640)+'px';el.style.height=el.style.maxHeight;
+    return;
+  }
+  const maxW=Math.min(420,vW-16),width=Math.max(240,Math.min(maxW,Math.max(pad?300:280,r.width*2.2)));
+  const left=Math.min(Math.max(vL+8,r.left),vL+vW-width-8);
+  const maxH=Math.min(pad?560:420,Math.max(below,above,need),vH-16);
+  el.style.maxHeight=maxH+'px';el.style.height=pad?maxH+'px':'auto';el.style.width=width+'px';el.style.left=left+'px';
+  if(below>=need||below>=above){el.style.top=(r.bottom+gap)+'px';el.style.bottom='auto'}
+  else{el.style.top='auto';el.style.bottom=(window.innerHeight-r.top+gap)+'px'}
+}
+function listHtml(tm,q){
+  const list=(D.teams[tm].players||[]).slice().sort((a,b)=>a.no-b.no);
+  const rows=list.filter(p=>!q||String(p.no).startsWith(q));
+  if(!list.length)return '<div class="pnEmpty">Ingen laglista – skriv nr med knappsatsen eller manuellt</div>';
+  if(!rows.length)return '<div class="pnEmpty">Ingen spelare med nr '+esc(q)+' – OK för att använda numret</div>';
+  return rows.map(p=>{
+    const nm=esc((p.first&&p.last)?(p.first+' '+p.last):(p.name||''));
+    const pos=[p.pos,p.line].filter(Boolean).join(', ');
+    const on=q&&String(p.no)===q?' on':'';
+    return '<button type="button" class="pnP'+on+'" data-no="'+esc(p.no)+'"><span class="pnNo">#'+esc(p.no)+'</span>'+nm+(pos?' <span class="pnPos">('+esc(pos)+')</span>':'')+'</button>';
+  }).join('');
+}
+function paint(){
+  if(!cur)return;
+  const el=box(),tm=cur.tm,q=cur.q||'',pad=usePad();
+  const teamName=(typeof NM==='function'?NM(tm):D.teams[tm].name)||(tm?'Borta':'Hemma');
+  const list=el.querySelector('.pnList'),headQ=el.querySelector('.pnQ');
+  if(list&&el.classList.contains('on')){
+    if(headQ)headQ.textContent=q||'';
+    list.innerHTML=listHtml(tm,q);
+    return;
+  }
+  let html='<div class="pnHead"><span>'+esc(teamName)+'</span><span class="pnQ">'+esc(q)+'</span></div>';
+  html+='<div class="pnList">'+listHtml(tm,q)+'</div>';
+  html+='<div class="pnPad" aria-label="Sifferknappsats">';
+  for(const d of ['1','2','3','4','5','6','7','8','9'])html+='<button type="button" data-k="'+d+'">'+d+'</button>';
+  html+='<button type="button" class="del" data-k="del">Radera</button>';
+  html+='<button type="button" data-k="0">0</button>';
+  html+='<button type="button" class="ok" data-k="ok">OK</button></div>';
+  el.innerHTML=html;
+  el.classList.toggle('pad',pad);
+  el.hidden=false;el.classList.add('on');
+  place();
+}
+function open(input,reset){
+  const tm=teamOf(input);if(tm==null||!D||!D.teams||!D.teams[tm])return;
+  prep(input);
+  const q=digits(input.value);
+  if(!cur||cur.input!==input||reset)cur={input,tm,q:q};
+  else cur.tm=tm;
+  paint();
+}
+function pick(no){
+  if(!cur)return;const input=cur.input;input.value=String(no);
+  input.dispatchEvent(new Event('input',{bubbles:true}));
+  close();try{input.blur()}catch(e){}
+}
+function tapKey(k){
+  if(!cur)return;
+  if(k==='ok'){if(cur.q)pick(cur.q);return}
+  if(k==='del')cur.q=digits(cur.q).slice(0,-1);
+  else if(/^\d$/.test(k))cur.q=digits(cur.q+k);
+  paint();
+}
+function prep(el){
+  if(!el)return;
+  el.classList.add('spNum');
+  el.setAttribute('autocomplete','off');el.setAttribute('autocorrect','off');
+  el.setAttribute('autocapitalize','off');el.setAttribute('spellcheck','false');
+  el.removeAttribute('list');el.removeAttribute('maxlength');
+  if(isTouch()){
+    el.setAttribute('inputmode','none');
+    el.setAttribute('readonly','readonly');
+  }else{
+    el.setAttribute('inputmode','numeric');
+    el.removeAttribute('readonly');
+  }
+}
+['g0','g1','g2','p0','p2','m0_0','m0_1','m0_2','m1_0','m1_1','m1_2'].forEach(id=>prep($(id)));
+let gest=null;
+const gestClear=()=>{gest=null};
+let pickLockUntil=0;
+const armPickLock=()=>{pickLockUntil=Date.now()+500};
+const pickLocked=()=>Date.now()<pickLockUntil;
+document.addEventListener('click',e=>{if(!pickLocked())return;e.preventDefault();e.stopPropagation()},{capture:true});
+document.addEventListener('touchend',e=>{if(pickLocked()&&e.cancelable)e.preventDefault()},{passive:false});
+const isTap=e=>{
+  if(!gest)return false;
+  const dx=(e.clientX||gest.x)-gest.x, dy=(e.clientY||gest.y)-gest.y;
+  const moved=Math.hypot(dx,dy)>=10;
+  const scrolled=gest.list&&Math.abs((gest.list.scrollTop||0)-gest.scroll)>=8;
+  return !moved&&!scrolled;
+};
+document.addEventListener('pointerdown',e=>{
+  if(e.button)return;
+  const el=box();
+  if(isTouch()&&isNum(e.target)){if(pickLocked()){e.preventDefault();return}e.preventDefault();open(e.target,true);return}
+  if(!el.classList.contains('on'))return;
+  if(el.contains(e.target)){
+    const list=e.target.closest('.pnList')||el.querySelector('.pnList');
+    gest={x:e.clientX,y:e.clientY,scroll:list?list.scrollTop:0,list:list,target:e.target};
+    return;
+  }
+  gestClear();
+  if(!isNum(e.target))close();
+},{passive:false});
+document.addEventListener('pointerup',e=>{
+  const el=box();
+  if(!el.classList.contains('on')||!gest){gestClear();return}
+  const ok=isTap(e);
+  const src=(e.target&&e.target.closest&&(e.target.closest('button[data-no],[data-k]')||e.target))||gest.target;
+  gestClear();
+  if(!ok)return;
+  if(!(el.contains(src)||(e.target&&el.contains(e.target))))return;
+  if(e.cancelable)e.preventDefault();
+  const b=src.closest&&src.closest('button[data-no]');
+  if(b){pick(b.getAttribute('data-no'));return}
+  const k=src.closest&&src.closest('[data-k]');
+  if(k)tapKey(k.getAttribute('data-k'));
+},{passive:false});
+document.addEventListener('pointercancel',e=>{
+  if(!gest)return;
+  const el=box();
+  if(!el||!el.classList.contains('on')){gestClear();return}
+  const ok=isTap(e);
+  const src=(e.target&&e.target.closest&&(e.target.closest('button[data-no],[data-k]')||e.target))||gest.target;
+  gestClear();
+  if(!ok)return;
+  if(!src||!el.contains(src))return;
+  const b=src.closest&&src.closest('button[data-no]');
+  if(b){pick(b.getAttribute('data-no'));return}
+  const k=src.closest&&src.closest('[data-k]');
+  if(k)tapKey(k.getAttribute('data-k'));
+});
+document.addEventListener('focusin',e=>{
+  if(!isNum(e.target))return;
+  prep(e.target);
+  if(isTouch()){try{e.target.blur()}catch(err){}return}
+  open(e.target,false);
+});
+document.addEventListener('input',e=>{if(cur&&e.target===cur.input&&!(isTouch())){cur.q=digits(e.target.value);paint()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+const relayout=()=>{if(cur&&document.body.contains(cur.input))place();else if(cur)close()};
+addEventListener('resize',relayout);addEventListener('scroll',relayout,true);
+if(window.visualViewport){visualViewport.addEventListener('resize',relayout);visualViewport.addEventListener('scroll',relayout)}
+const _go=go;go=function(k){_go(k);if(cur&&isNum(cur.input)&&document.body.contains(cur.input))open(cur.input,false)};
+})();
 D.teams.forEach((t,i)=>{const hb=i?'BORTA':'HEMMA';$('ph'+i).innerHTML='<small>'+hb+'</small>'+esc(NM(i));$('mh'+i).innerHTML='<small>'+hb+'</small>'+esc(NM(i))});setTeam(0);go(IL);
 </script><script>(function(){const e=document.getElementById('nasta');if(!e)return;const n=(typeof D!=='undefined'&&D)?D.next:null,na=(typeof D!=='undefined'&&D&&'next_away' in D)?D.next_away:undefined;
 e.style.cssText='margin:22px 0 6px;display:flex;flex-wrap:wrap;gap:14px';

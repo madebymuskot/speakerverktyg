@@ -4,7 +4,7 @@
    Tid räknas i SPELTID (periodlängd − kvarvarande), bara när klockan går. Innehav per zon: [hemma, borta, inget/okänt innehav].
    Tekningspunkter (9): c = mittpunkt; h1/h2 = hemmazonens punkter, b1/b2 = bortazonens; nh1/nh2 = neutrala punkter vid hemmalagets blålinje, nb1/nb2 vid bortalagets.
    Suffix 1 = spelarbåssidan, 2 = bortre sidan (fysisk långsida som inte byts vid periodbyte).
-   Vinnaren sätts bara i Skott & innehav. Zonmodulen kopplar en vald punkt till tekningen som hör till samma klockstart (nyckel period:startedAt). */
+   Vinnaren sätts i Skott och tekning. Zonmodulen kopplar en vald punkt till tekningen som hör till samma klockstart (nyckel period:startedAt). */
 (function(G){
 const PER=/^(P[1-3]|OT)$/,ZN=['hd','nz','bd','u'],DOTS=['h1','h2','nh1','nh2','c','nb1','nb2','b1','b2'];
 const dotZone=d=>d==='c'?'nz':d[0]==='h'?'hd':d[0]==='b'?'bd':'nz';
@@ -40,7 +40,7 @@ function step(Z,S,X,now){Z=init(Z);
  if(run&&Z.last.k===k&&Z.last.per===p)bankTo(g);
  else if(!run&&Z.last&&Z.last.per===p&&S.clock&&!S.clock.running)bankTo(plen(S,p)-S.clock.remain);/* fram till stoppet */
  Z.last=run?{per:p,g,k}:null;
- /* Tekningar: läs Skott & innehav. +1 => vinnare för aktuell/sista start; −1 (ångra) => ta bort senaste i perioden. */
+ /* Tekningar: läs Skott och tekning (skott_v1). +1 => vinnare för aktuell/sista start; −1 (ångra) => ta bort senaste i perioden. */
  const c=foCnt(X,p),pr=Z.foSeen[p];
  if(pr){const dh=c[0]-pr[0],db=c[1]-pr[1];
   if(dh<0||db<0){for(let t=0;t<2;t++)for(let n=0;n<-Math.min(0,t?db:dh);n++){for(let i=Z.fo.length-1;i>=0;i--)if(Z.fo[i].per===p&&Z.fo[i].w===t){Z.fo.splice(i,1);break}}}
@@ -55,7 +55,7 @@ function step(Z,S,X,now){Z=init(Z);
 /* Zonklick. Samma zon igen = ingen ändring. Kör step() före så att tiden fram till nu hamnar i gamla zonen. */
 function setZone(Z,zone,S){if(['hd','nz','bd',null].indexOf(zone)<0)return false;if(Z.z===zone)return false;Z.z=zone;Z.zp=zone?S&&S.period:null;return true}
 /* Punktklick. Endast när klockan står (avblåsning): punkten väntar på nästa start och kopplas till den startens vinnare
-   från Skott & innehav. Klocka går => låst (ingen ändring). Nytt klick under samma avblåsning = rättelse. */
+   från Skott och tekning. Klocka går => låst (ingen ändring). Nytt klick under samma avblåsning = rättelse. */
 function setDot(Z,dot,S,now){if(DOTS.indexOf(dot)<0||!live(S,now)||!PER.test(S.period))return'ignored';const p=S.period;
  /* Punkt får bara väljas vid avblåsning: klockan måste uttryckligen stå (clock.running===false). Går den (även under nedräkning) => låst. */
  if(dotLocked(S,now))return'locked';
@@ -66,7 +66,7 @@ function clearDot(Z){Z.pend=null}
 /* Rapport: tid per zon och innehav per zon, totalt och per period (ms). */
 function report(Z,X,pers){Z=init(Z);pers=pers||['P1','P2','P3','OT'];const r={per:{},tot:emptyPer()};
  pers.forEach(p=>{const a=Z.acc[p]||emptyPer();r.per[p]=cp(a);ZN.forEach(z=>a[z].forEach((v,i)=>r.tot[z][i]+=v))});
- /* tekningar: per punkt och lag; ospecificerad = Skott & innehavs antal minus de med punkt (aldrig negativt) */
+ /* tekningar: per punkt och lag; ospecificerad = Skott och teknings antal minus de med punkt (aldrig negativt) */
  const f={per:{},tot:{}};const add=(o,d,w)=>{o[d]=o[d]||[0,0];o[d][w]++};
  pers.forEach(p=>{const o=f.per[p]={};Z.fo.filter(e=>e.per===p&&e.dot).forEach(e=>{add(o,e.dot,e.w);add(f.tot,e.dot,e.w)});
   const c=foCnt(X,p),loc=[0,1].map(t=>Z.fo.filter(e=>e.per===p&&e.dot&&e.w===t).length);

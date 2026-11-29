@@ -1,4 +1,4 @@
-/* OVR: Zon & tekningspunkter. Läser zon_v1 + skott_v1 (+ matchklocka_demo_state_v1 för lagnamn). Skriver ingenting. Följer OVR:s periodfilter (F). */
+/* OVR: Zon och innehav. Läser zon_v1 + skott_v1 (+ matchklocka_demo_state_v1 för lagnamn). Skriver ingenting. Följer OVR:s periodfilter (F). */
 (()=>{const C=window.ZONCORE;if(!C)return;const el=document.getElementById('zonRep');if(!el)return;
 const J=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -16,7 +16,7 @@ function draw(){const Z=J('zon_v1'),X=J('skott_v1'),S=J('matchklocka_demo_state_
  const used=PP.filter(p=>Z.acc[p]&&C.ZN.some(z=>Z.acc[p][z].some(v=>v>0)));
  const row=(lab,a,T)=>{const s=a[0]+a[1]+a[2];return `<tr><td>${esc(lab)}</td><td>${B(mm(s),pc(s,T),1)}</td><td>${B(mm(a[0]),pc(a[0],a[0]+a[1]))}</td><td>${B(mm(a[1]),pc(a[1],a[0]+a[1]))}</td><td class="mut">${B(mm(a[2]),'')}</td></tr>`};
  const tab=(lab,o)=>{const T=C.ZN.reduce((x,z)=>x+o[z][0]+o[z][1]+o[z][2],0);return `<h3>${esc(lab)}</h3><table class="num"><tr><th>Zon</th><th>Speltid (andel)</th><th>Innehav ${esc(tm(0))}</th><th>Innehav ${esc(tm(1))}</th><th>Inget/okänt innehav</th></tr>`+C.ZN.filter(z=>z!=='u'||o.u.some(v=>v>0)).map(z=>row(zn[z],o[z],T)).join('')+`<tr class="tot"><td>Totalt</td><td>${B(mm(T),'',1)}</td><td>${B(mm(C.ZN.reduce((x,z)=>x+o[z][0],0)),'')}</td><td>${B(mm(C.ZN.reduce((x,z)=>x+o[z][1],0)),'')}</td><td class="mut">${B(mm(C.ZN.reduce((x,z)=>x+o[z][2],0)),'')}</td></tr></table>`};
- let h='<h2>Zoner <small class="mut">(speltid m:ss, bara när klockan gick · innehav från Skott &amp; innehav · % innehav = lagets andel av lagens innehav i zonen)</small></h2>';
+ let h='<h2>Zoner <small class="mut">(speltid m:ss, bara när klockan gick · innehav från Zon och innehav · % innehav = lagets andel av lagens innehav i zonen)</small></h2>';
  if(!used.length)h+='<p class="mut">Ingen zontid registrerad'+(Fv==='Alla'?'':' i '+esc(Fv))+'.</p>';
  else{if(PP.length>1)h+=tab('Hela matchen',R.tot);used.forEach(p=>h+=tab(p,R.per[p]))}
  const DN={c:'Mittpunkten',h1:'Försv.zon '+tm(0)+' – båssidan',h2:'Försv.zon '+tm(0)+' – bortre sidan',b1:'Försv.zon '+tm(1)+' – båssidan',b2:'Försv.zon '+tm(1)+' – bortre sidan',nh1:'Neutral vid '+tm(0)+'s blå – båssidan',nh2:'Neutral vid '+tm(0)+'s blå – bortre sidan',nb1:'Neutral vid '+tm(1)+'s blå – båssidan',nb2:'Neutral vid '+tm(1)+'s blå – bortre sidan',ospec:'Ingen punkt angiven'};
@@ -36,7 +36,7 @@ function draw(){const Z=J('zon_v1'),X=J('skott_v1'),S=J('matchklocka_demo_state_
   const u=o.ospec;const det=fot(lab,o).replace(/^<h3>[^<]*<\/h3>/,'');
   return `<h3>${esc(lab)}</h3>${g}<p class="mut zleg">${esc(A0)} = ${esc(tm(0))} · ${esc(A1)} = ${esc(tm(1))} · % = vunna av tekningarna på punkten · st = antal tekningar${u?` · <b>Ingen punkt angiven:</b> ${esc(tm(0))} ${u[0]}, ${esc(tm(1))} ${u[1]} (ej med i kartan)`:''}</p>`+(det?`<details class="zdet"><summary>Visa som tabell</summary>${det}</details>`:'')};
  let f=(PP.length>1?map('Hela matchen',R.fo.tot):'')+PP.map(p=>map(p,R.fo.per[p]||{})).join('');
- h+='<h2>Tekningar per punkt <small class="mut">(vinnare från Skott &amp; innehav, punkt från Zon)</small></h2>'+(f||'<p class="mut">Inga tekningar registrerade.</p>');
+ h+='<h2>Tekningar per punkt <small class="mut">(vinnare från Skott och tekning, punkt från Zon och innehav)</small></h2>'+(f||'<p class="mut">Inga tekningar registrerade.</p>');
  el.innerHTML=h}
 draw();setInterval(draw,2000);addEventListener('storage',e=>{if(e.key==='zon_v1'||e.key==='skott_v1')draw()});
 document.addEventListener('click',()=>setTimeout(()=>{last='';draw()},50));

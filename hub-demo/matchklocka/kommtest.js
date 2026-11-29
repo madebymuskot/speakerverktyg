@@ -37,7 +37,7 @@ function show(r,err){open();const t=new Date().toLocaleTimeString('sv-SE',{hour:
 function demo(cb){const s=(typeof MK!=='undefined'&&MK.state)||{},gid=String(s.gid||'1112977'),h=(typeof s.home==='string'&&s.home)||'Piteå HC',aw=(typeof s.away==='string'&&s.away&&s.away!=='Motståndare'&&s.away)||'Kalix HC',m={gid,home:h,away:aw};
   const E=(namn,enhet,ip,ms,st,mm,text,sj)=>({namn,enhet,ip,ms,status:st,match:mm,text:text||'',sjalv:!!sj});
   const list=[E('Klocka','iPad','192.168.1.20',4,'ok',m,'',1),E('Speaker','Mac','192.168.1.21',9,'ok',m),E('På isen (hemma)','iPad','192.168.1.22',12,'ok',m),E('På isen (borta)','iPad','192.168.1.23',14,'ok',m),
-    E('Skott & puckinnehav','iPad','192.168.1.24',11,'ok',m),E('Zon & tekningspunkter','iPad','192.168.1.25',10,'ok',m),E('OVR Rapport','Mac','192.168.1.26',8,'ok',m),
+    E('Skott och tekning','iPad','192.168.1.24',11,'ok',m),E('Zon och innehav','iPad','192.168.1.25',10,'ok',m),E('OVR Rapport','Mac','192.168.1.26',8,'ok',m),
     E('Jumbotron','Windows','192.168.1.30',7,'ok',m),E('Domarskärm','Android','192.168.1.31',15,'ok',m),E('Utvisning (hemma)','Android','192.168.1.32',18,'fel',{gid:'1112950',home:'Piteå HC',away:'Brooklyn Tigers'},'Fel match: 1112950, Klocka har '+gid),
     E('Omklädningsrum','ChromeOS','192.168.1.33',null,'ingen',null,'Ingen kontakt (31 s tyst)')];
   const antal={ok:0,fel:0,varning:0,ingen:0};list.forEach(e=>antal[e.status]++);setTimeout(()=>cb({ms:212,klocka:m,enheter:list,antal}),350)}

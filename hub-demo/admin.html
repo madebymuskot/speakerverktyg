@@ -18,7 +18,6 @@ a{color:#6db3ff}
 .det{white-space:pre-wrap;color:var(--mut);font-size:12px}
 #banner{display:none;background:#4a3a00;border:1px solid var(--warn);color:#ffe9a6;border-radius:8px;padding:8px 12px;margin:10px 0;cursor:pointer;font-weight:600}
 .tag{font-size:11px;padding:1px 6px;border-radius:8px;background:#2a323d;color:var(--mut)}.tag.avv{background:var(--warn);color:#000}
-#diag .dg td{padding:4px 8px}#diag .dgm td{background:#11161c;color:var(--mut);font-weight:700;font-size:12px;letter-spacing:.3px;text-transform:uppercase;padding-top:9px}#diag .st{display:inline-block;min-width:74px;text-align:center;padding:2px 8px;border-radius:10px;font-weight:700;font-size:12px;color:#fff}#diag .st.ok{background:var(--ok)}#diag .st.varning{background:var(--warn);color:#000}#diag .st.fel{background:var(--bad)}#diag tr.fel td{background:#3a1416}#diag tr.varning td{background:#2d2700}#dgbtn{font-weight:700;border-color:var(--ok);padding:7px 16px}#dgbtn:disabled{opacity:.6;cursor:wait}
 @media print{body{background:#fff;color:#000}.card,.noprint{display:none}#logcard{display:block;border:0;background:#fff}#logcard *{color:#000!important}#log tr.avvikelse td{background:#fff3c4!important}th{color:#000}.ctl{display:none}}
 </style><style>.demobadge{display:inline-block;margin-left:10px;background:#FFB000;color:#000;font:800 13px/1 system-ui,Arial,sans-serif;padding:5px 8px;border-radius:6px;letter-spacing:1px;vertical-align:middle}#demofoot{color:#777;font-size:12px;text-align:center;margin:24px 0 10px;opacity:.8}#jumbolink{font-size:16px;font-weight:700;margin:8px 0 0}#jumbolink a{color:#FFB000}#demomark{position:fixed;left:8px;top:8px;z-index:2147483000;background:#FFB000;color:#000;font:800 12px/1 system-ui,Arial,sans-serif;padding:5px 8px;border-radius:6px;letter-spacing:1px;pointer-events:none;opacity:.9}#demofootj{position:fixed;left:0;right:0;bottom:4px;z-index:2147483000;color:#777;font:12px/1 system-ui,Arial,sans-serif;text-align:center;opacity:.7;pointer-events:none}.demo-extra{grid-column:1/-1;margin:8px 0 0;color:#888;font-size:13px;letter-spacing:1px;text-transform:uppercase;font-weight:700}</style></head><body>
 <div class="row noprint" style="justify-content:space-between"><div><h1>Admin – Piteå HC Matchklocka <span class="demobadge">DEMO</span></h1><div class="sub" id="hdr">laddar…</div></div><div class="row"><a href="server.html" style="color:#FFB000;font-weight:700;text-decoration:none;margin-right:12px">Serverskärm</a><form id="lo" method="post" action="#" style="display:none;margin:0"><button type="submit">Logga ut</button></form><a href="./" class="noprint" style="color:inherit;text-decoration:none;font-weight:700;margin-right:10px">← Hubb</a><div id="conn" class="pill warn">ansluter…</div></div></div>
@@ -27,13 +26,10 @@ a{color:#6db3ff}
 <div class="card" id="sparcard" style="display:none"><h2>PIN-spärrar <span class="sub">(för många felaktiga PIN-försök, spärr 1 min)</span></h2><table><thead><tr><th>IP-adress</th><th>Återstår</th><th></th></tr></thead><tbody id="spar"></tbody></table></div>
 
 <div class="card"><h2>Klocka</h2><div class="row" id="klocka">…</div></div>
+<div class="sub noprint" style="margin:-4px 2px 8px">Systemdiagnostiken (Kör diagnostik) finns på <a href="server.html">serverskärmen</a>. Resultaten loggas här med typ diagnostik.</div>
 
-<div class="card" id="diag"><h2>Systemdiagnostik <span class="sub">(funktionstest av hela systemet: server, modulsidor, realtidskanal, enheter, utgångar/NDI, Swehockey, logg/disk och inställningar)</span></h2>
-<div class="ctl"><button id="dgbtn" type="button">Kör diagnostik</button><span id="dgsum" class="mut">Inte körd sedan hubben startade.</span></div>
-<table class="dg"><tbody id="dgres"></tbody></table>
-<div class="sub" style="margin-top:6px">Diagnostiken läser bara och testar anslutningar: den skickar en kontrollfråga till anslutna sidor och provar att utgångarnas adresser svarar, men skriver aldrig i matchdatan. Den kan köras under match, men helst i en paus. Resultatet sparas i loggen (typ diagnostik). Swehockey testas från servern; Klocka-enheten går aldrig själv ut på internet.</div></div>
 
-<div class="card" id="lascard"><h2>Spärrar – en enhet åt gången <span class="sub">(Klocka, Speaker, Skott &amp; puckinnehav, På isen hemma/borta. OVR och visningsskärmar är obegränsade.)</span></h2>
+<div class="card" id="lascard"><h2>Spärrar – en enhet åt gången <span class="sub">(Klocka, Speaker, Skott och tekning, På isen hemma/borta. OVR och visningsskärmar är obegränsade.)</span></h2>
 <table><thead><tr><th>Plats</th><th>Hålls av</th><th>Sedan</th><th>Väntar</th><th></th></tr></thead><tbody id="las"></tbody></table>
 <div class="sub" style="margin-top:6px">Släpp = platsen frigörs direkt: enheten som håller den får en spärrruta (och måste trycka "Försök igen"), och en väntande enhet tar över automatiskt. Platsen frigörs också av sig själv om ägaren kopplar ner eller varit tyst i ca 10 s.</div></div>
 
@@ -93,13 +89,13 @@ function demoData(){
     devices:[
       {id:'d1',page:'kontroll',namn:'Klocka',roll:'klocka',ro:false,ip:'—',enhet:'Webbläsare',lag:'',sinceMs:12*60*1000,lastMs:800,skew:12,status:'ok',spar:null},
       {id:'d2',page:'jumbotron',namn:'Jumbotron',roll:'visning',ro:true,ip:'—',enhet:'Webbläsare',lag:'',sinceMs:10*60*1000,lastMs:1200,skew:-8,status:'ok',spar:null},
-      {id:'d3',page:'skott',namn:'Skott & puckinnehav',roll:'skott',ro:false,ip:'—',enhet:'Webbläsare',lag:'',sinceMs:8*60*1000,lastMs:2100,skew:24,status:'ok',spar:null}
+      {id:'d3',page:'skott',namn:'Skott och tekning',roll:'skott',ro:false,ip:'—',enhet:'Webbläsare',lag:'',sinceMs:8*60*1000,lastMs:2100,skew:24,status:'ok',spar:null}
     ],
     events:ev,spar:[],
     las:[
       {slot:'klocka',namn:'Klocka',hallsAv:{enhet:'Webbläsare',ip:'—',sedanMs:12*60*1000},vantar:[]},
       {slot:'speaker',namn:'Speaker',hallsAv:null,vantar:[]},
-      {slot:'skott',namn:'Skott & puckinnehav',hallsAv:{enhet:'Webbläsare',ip:'—',sedanMs:8*60*1000},vantar:[]},
+      {slot:'skott',namn:'Skott och tekning',hallsAv:{enhet:'Webbläsare',ip:'—',sedanMs:8*60*1000},vantar:[]},
       {slot:'paisen-hemma',namn:'På isen (hemma)',hallsAv:null,vantar:[]},
       {slot:'paisen-borta',namn:'På isen (borta)',hallsAv:null,vantar:[]}
     ],
@@ -112,7 +108,7 @@ function csvOf(matchOnly){
 }
 function dlCsv(name,text){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/csv;charset=utf-8'}));a.download=name;a.click()}
 
-var PAGELIST=[['Klocka (EN enhet)','matchklocka/kontroll.html'],['På isen – hemma','matchklocka/paisen.html?lag=hemma'],['På isen – borta','matchklocka/paisen.html?lag=borta'],['OVR Rapport','matchklocka/ovr.html'],['Speaker','speaker.html'],['Jumbotron','matchklocka/jumbotron.html'],['Domarskärm','matchklocka/domare.html'],['Omklädningsrum','matchklocka/omkladningsrum.html'],['Skott & puckinnehav','matchklocka/skott.html'],['Zon & tekningspunkter','matchklocka/zon.html']];
+var PAGELIST=[['Klocka (EN enhet)','matchklocka/kontroll.html'],['På isen – hemma','matchklocka/paisen.html?lag=hemma'],['På isen – borta','matchklocka/paisen.html?lag=borta'],['OVR Rapport','matchklocka/ovr.html'],['Speaker','speaker.html'],['Jumbotron','matchklocka/jumbotron.html'],['Domarskärm','matchklocka/domare.html'],['Omklädningsrum','matchklocka/omkladningsrum.html'],['Skott och tekning','matchklocka/skott.html'],['Zon och innehav','matchklocka/zon.html']];
 function skewTxt(v){if(v==null)return '–';if(Math.abs(v)>=10000)return (v<0?'−':'+')+dur(Math.abs(v));return (v>0?'+':v<0?'−':'')+Math.abs(v)+' ms'}
 function poll(){
   var d=demoData();
@@ -164,41 +160,5 @@ $('f').onchange=$('q').oninput=$('asc').onchange=drawLog;$('base').onchange=rend
 $('live').onclick=function(){$('dag').value=S.today;S.view='live';drawLog()};
 $('prn').onclick=function(){window.print()};$('csvm').onclick=function(ev){ev.preventDefault();dlCsv('matchhandelser.csv',csvOf(1))};$('csva').onclick=function(ev){ev.preventDefault();dlCsv('alla-handelser.csv',csvOf(0))};
 $('banner').onclick=function(){$('f').value='avv';$('dag').value=S.today;S.view='live';drawLog();$('logcard').scrollIntoView()};
-/* ---------- systemdiagnostik ---------- */
-var DGS={'ok':'OK','varning':'VARNING','fel':'FEL'};
-function diagFetch(post){if(!post)return Promise.resolve({ok:true,ingen:true});
-  var s=readClock()||{},m=(s.home||'Piteå HC')+' – '+(s.away||'Kalix HC'),g='1112977',run=!!(s.clock&&s.clock.running),R=[];
-  function a(mo,k,st,t){R.push({modul:mo,kontroll:k,status:st,text:t})}
-  a('Hubben','Servern svarar','ok','/status svarar på 3 ms · version demo · igång 42 min');
-  a('Hubben','Synkhubb (LAN)','ok','WebSocket /lan igång, puls varje sekund · 11 anslutningar');
-  a('Klocka','Ansluten','ok','En Klocka ansluten, hörd för 1 s sedan');
-  a('Klocka','Klockläge','ok','Läget går att läsa · match '+g+' · '+m);
-  a('Klocka','Pågående match',run?'varning':'ok',run?'Klockan går. Diagnostiken skriver inget i matchdatan, men kör den helst i en paus.':'Klockan står still');
-  [['Klocka','/matchklocka/kontroll.html',1],['Speaker','/speaker.html',1],['På isen','/matchklocka/paisen.html',1],['Skott & innehav','/matchklocka/skott.html',1],['Zon & tekningspunkter','/matchklocka/zon.html',1],['OVR Rapport','/matchklocka/ovr.html',1],['Jumbotron','/screens/jumbotron',0],['Domarskärm','/screens/domare',0],['Utvisning (hemma)','/screens/bas-hemma?lag=hemma',0],['Utvisning (borta)','/screens/bas-borta?lag=borta',0],['Omklädningsrum','/screens/omkladningsrum',0],['Modulmeny','/',0],['Skärmmeny','/screens/',1]].forEach(function(p,i){a('Moduler',p[0],'ok',p[1]+(p[2]?' svarar (PIN-skyddad), skripten finns':' laddas med skript')+' · '+(3+i%4)+' ms')});
-  a('Moduler','Gemensamma skript','ok','8 skript och stilmall laddas (lansync, clock, gameid-resolve m.fl.)');
-  a('Realtidskanal','Svar från enheter','ok','11 av 11 svarade · svarstid 2–19 ms');
-  [['Klocka',4],['Speaker',9],['På isen (hemma)',12],['På isen (borta)',14],['Skott & puckinnehav',11],['Zon & tekningspunkter',10],['OVR Rapport',8],['Jumbotron',7],['Domarskärm',15],['Utvisning (hemma)',18],['Omklädningsrum',19]].forEach(function(e){a('Enheter',e[0],'ok',e[1]+' ms · '+g+' · '+m)});
-  a('Enheter','Senast sedda','ok','11 anslutna · alla hörda senaste 8 s');
-  a('Utgångar','CasparCG (TCP)','varning','Grafikdatorns port svarar inte (ECONNREFUSED) – grafiksystemet kanske inte är igång');
-  a('Utgångar','Companion (OSC)','ok','UDP har ingen kvittens, kan inte testas utan att skicka');
-  a('Utgångar','TV-utgång','ok','Av');a('Utgångar','NDI Jumbotron','ok','Av');
-  a('Swehockey','Nåbarhet','ok','stats.swehockey.se svarar (212 ms) – matchhämtning fungerar');
-  a('Swehockey','LF Arena-matchladdning','ok','aktuell.js svarade på 0,4 s · status ready');
-  a('Logg och disk','Loggmapp','ok','Skrivbar · 1.2 MB i 9 filer, tak 500 MB, sparas 180 dagar');a('Logg och disk','Diskutrymme','ok','212 GB ledigt');
-  a('Inställningar','Hubbens konfig','ok','config.json giltig · port 8787 · PIN satt');a('Inställningar','Mottagen utgångskonfig','ok','config.received.json giltig · 2 utgångar');
-  a('Inställningar','Sparat synkläge','ok','lan-state.json giltig · 9 nycklar');a('Inställningar','Matchnummer-cache','ok','gameid_cache.json giltig');a('Inställningar','Sessionsnyckel','ok','session.secret finns');
-  var n={ok:0,varning:0,fel:0};R.forEach(function(x){n[x.status]++});
-  var r={ok:true,demo:true,tid:Date.now(),ms:1840,klockanGar:run,antal:n,resultat:R};
-  S.ev.push({id:++S.seq,ts:Date.now(),dag:S.today,tid:TF.format(new Date()),typ:'diagnostik',niv:'info',m:0,text:'Diagnostik körd: '+n.ok+' OK, '+n.varning+' varning, 0 fel (1,8 s) – demo'});
-  return new Promise(function(res){setTimeout(function(){res(r)},900)})}
-function diagDraw(r){if(!r||r.ingen||!r.resultat)return;var a=r.antal||{},last='',h='';
-  r.resultat.forEach(function(x){if(x.modul!==last){last=x.modul;h+='<tr class="dgm"><td colspan="3">'+esc(x.modul)+'</td></tr>'}
-    h+='<tr class="'+esc(x.status)+'"><td class="nw"><span class="st '+esc(x.status)+'">'+(DGS[x.status]||esc(x.status))+'</span></td><td class="nw"><b>'+esc(x.kontroll)+'</b></td><td>'+esc(x.text)+'</td></tr>'});
-  $('dgres').innerHTML=h;
-  $('dgsum').innerHTML='Körd '+TF.format(new Date(r.tid))+' (svensk tid) på '+(r.ms/1000).toFixed(1).replace('.',',')+' s · <b style="color:#6fe08f">'+(a.ok||0)+' OK</b> · <b style="color:#f0b400">'+(a.varning||0)+' varning'+((a.varning||0)===1?'':'ar')+'</b> · <b style="color:#ff6b70">'+(a.fel||0)+' fel</b>'+(r.klockanGar?' · <b style="color:#f0b400">klockan gick under testet</b>':'')}
-$('dgbtn').onclick=function(){var b=this;if(S.d&&S.d.klocka&&S.d.klocka.running&&!confirm('Klockan går. Diagnostiken ändrar ingen matchdata, men kör den helst i en paus. Köra ändå?'))return;
-  b.disabled=true;b.textContent='Kör diagnostik…';$('dgsum').textContent='Testar alla moduler…';
-  diagFetch(true).then(function(r){if(!r||!r.ok)throw new Error((r&&r.fel)||'okänt fel');diagDraw(r)}).catch(function(e){$('dgsum').innerHTML='<b style="color:#ff6b70">Diagnostiken kunde inte köras: '+esc(e.message)+'</b>'}).then(function(){b.disabled=false;b.textContent='Kör diagnostik'})};
-diagFetch(false).then(diagDraw).catch(function(){});
 poll();setInterval(poll,1000);
 </script><p id="demofoot">© 2026 Daniel Elfström · Demo</p></body></html>

@@ -71,6 +71,7 @@ function connect(){clearTimeout(rt);if(ws){try{ws.onopen=ws.onclose=ws.onerror=w
     else if(m.t==='pong'){lastPong=origNow();const t=origNow();setOff(m.s-(m.c+t)/2,t-m.c)}
     else if(m.t==='hb'){hbSeen=true;if(m.k&&typeof m.k.v==='string')klkV=m.k.v;if(m.k&&(ROLE!=='klocka'||busy)&&typeof m.k.v==='string'&&gi(KLOCKA_KEY)!==m.k.v){send({t:'resync'});/* admin-logg: meddelar hubben att detta läge avvek från Klocka */apply(KLOCKA_KEY,m.k.v,m.k.ts)}}
     else if(m.t==='diag-ping'){send({t:'diag-pong',id:m.id,match:myMatch(),v:'diag1'})}
+    else if(typeof m.t==='string'&&m.t.slice(0,3)==='kt-'){ktMsg(m)}
     else if(m.t==='commtest-result'){const f=commCb[m.id];if(f){delete commCb[m.id];clearTimeout(f.t);f(m.r)}}
     else if(m.t==='peers'){peers=m.n;draw()}
     else if(m.t==='busy'){showBusy(m)}
@@ -78,6 +79,13 @@ function connect(){clearTimeout(rt);if(ws){try{ws.onopen=ws.onclose=ws.onerror=w
     else if(m.t==='ledig'){if(busy)busyRetry()}};
   w.onclose=()=>{if(ws!==w)return;wsOpen=false;ws=null;status='retry';if(!downSince)downSince=origNow();draw();later()};w.onerror=()=>{}}
 const ID=Math.random().toString(36).slice(2,8);
+/* ---------- kedjetest (serverskärmen → Kedjetest): kedjetest.js laddas först när hubben skickar ett kt-meddelande, annars körs inget ---------- */
+let ktQ=null;
+function ktMsg(m){if(busy)return;if(window.KEDJETEST){window.KEDJETEST.msg(m,send);return}if(ktQ){ktQ.push(m);return}ktQ=[m];
+  const s=document.createElement('script');s.src='/matchklocka/kedjetest.js';
+  s.onload=()=>{const q=ktQ||[];ktQ=null;q.forEach(x=>{if(window.KEDJETEST)window.KEDJETEST.msg(x,send)})};
+  s.onerror=()=>{ktQ=null;send({t:'kt-res',id:m.id,ph:String(m.t).slice(3),fel:'kedjetest.js kunde inte laddas'})};
+  (document.head||document.documentElement).appendChild(s)}
 /* ---------- kommunikationstest / diagnostik ----------
    Hubben skickar {t:'diag-ping'}; sidan svarar med den match den har laddad. Ändrar ingenting i sidan eller i delade nycklar.
    Sidor med egen match kan sätta window.MODUL_MATCH=()=>({gid,home,away}). Speaker svarar med sin inbyggda match (D.id); övriga med Klockans läge. */

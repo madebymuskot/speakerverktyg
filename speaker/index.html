@@ -624,6 +624,7 @@ addEventListener('keydown',e=>{if(V!=='X')return;if(/^F\d+$/.test(e.key)||e.altK
 addEventListener('storage',e=>{if(e.key===KEY||e.key===SEL){load();if(V==='X')draw()}});
 load();form();window.MANUS={get blocks(){return B},get cat(){return cat}}})();
 </script>
+
 <script>/* Fristående Speaker: Ändra-knapp i protokollet. Redigerar befintliga rader (Mål/Utvisning) på plats; id och typ behålls. Lagring: samma nyckel (PK) som tidigare. */
 (()=>{if(typeof prender!=='function'||typeof P==='undefined'||typeof pst!=='function')return;
 const st=document.createElement('style');st.textContent=`#rtab td.del button+button{margin-left:6px}
@@ -714,6 +715,35 @@ window.SPOFF.get=get;draw();get();setInterval(()=>{if(typeof V!=='undefined'&&V=
   const ws = x => String(x || '').replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim();
   const OVKG = 'speakerfri_override_generell';
   const EXAMPLE = {gid:'1132567', teams:'Piteå HC 2 – Brooklyn Tigers UHF', meta:'U13 Pojk Norra B · Noliahallen'};
+  const BASE = 'https://stats.swehockey.se';
+  const JUNIOR = [
+    {id: 21300, lag: 'U18', namn: 'U18 Div 1 Norr A'},
+    {id: 21294, lag: 'U20', namn: 'U20 Regional Norr A'}
+  ];
+
+  const esc = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const padTime = t => {
+    const m = String(t || '').match(/(\d{1,2}):(\d{2})/);
+    return m ? m[1].padStart(2, '0') + ':' + m[2] : (t || '');
+  };
+  const todayStamp = () => {
+    const q = (typeof location !== 'undefined' && location.search) ? new URLSearchParams(location.search).get('datum') : null;
+    if (q && /^\d{4}-\d{2}-\d{2}$/.test(q)) return q;
+    if (typeof window !== 'undefined' && window.__gfDatum && /^\d{4}-\d{2}-\d{2}$/.test(window.__gfDatum)) return window.__gfDatum;
+    return new Intl.DateTimeFormat('sv-SE', {timeZone:'Europe/Stockholm', year:'numeric', month:'2-digit', day:'2-digit'}).format(new Date());
+  };
+  const isHome = teams => /^piteå/i.test(ws(teams).split(' - ')[0] || '');
+  const opponent = teams => {
+    const p = ws(teams).split(' - ');
+    if (p.length < 2) return ws(teams);
+    return isHome(teams) ? p[1] : p[0];
+  };
+  const lagFromSeriesName = series => {
+    const t = series || '';
+    if (/\bU18\b/i.test(t)) return 'U18';
+    if (/\b(U20|J20)\b/i.test(t)) return 'U20';
+    return 'A';
+  };
 
   const isLoaded = () => {
     const id = String((typeof D !== 'undefined' && (D.gid || D.id)) || '');
@@ -752,7 +782,7 @@ window.SPOFF.get=get;draw();get();setInterval(()=>{if(typeof V!=='undefined'&&V=
   }
 
   async function fetchMatch(gid){
-    const r = await fetch('https://stats.swehockey.se/Game/LineUps/' + gid, {cache:'no-store'});
+    const r = await fetch(BASE + '/Game/LineUps/' + gid, {cache:'no-store'});
     if (!r.ok) throw Error('HTTP ' + r.status + ' – laglistan är kanske inte publicerad ännu');
     const d = new DOMParser().parseFromString(await r.text(), 'text/html');
     const teams = [];
@@ -844,6 +874,105 @@ window.SPOFF.get=get;draw();get();setInterval(()=>{if(typeof V!=='undefined'&&V=
 
   window.__fetchLineup = fetchMatch;
 
+  function parseGamesByDate(html){
+    const d = new DOMParser().parseFromString(html, 'text/html');
+    const out = [];
+    let series = '';
+    for (const tr of d.querySelectorAll('tr')){
+      const tds = [...tr.children].filter(x => x.tagName === 'TD');
+      const a = tr.querySelector('a[href*="/ScheduleAndResults/Schedule/"]');
+      if (a && tds.length === 1){ series = ws(a.textContent); continue; }
+      if (tds.length < 4) continue;
+      const txt = tds.map(td => ws(td.textContent));
+      const time = /^\d{1,2}:\d{2}$/.test(txt[0]) ? padTime(txt[0]) : '';
+      const teams = txt[1] || '';
+      if (!time || !/.+ - .+/.test(teams) || !/piteå/i.test(teams)) continue;
+      if (lagFromSeriesName(series) !== 'A') continue;
+      const ev = String(tds[2] && tds[2].innerHTML || '').match(/\/Game\/(?:Events|LineUps)\/(\d+)/);
+      out.push({
+        time, teams, series: series || 'Hockeyettan Norra',
+        arena: txt[3] || '', gid: ev ? ev[1] : null, lag: 'A'
+      });
+    }
+    return out;
+  }
+
+  function parseSchedule(html, lag, namn){
+    const d = new DOMParser().parseFromString(html, 'text/html');
+    const out = [];
+    let date = '';
+    for (const tr of d.querySelectorAll('tr')){
+      const tds = [...tr.children].filter(x => x.tagName === 'TD');
+      if (tds.length < 4) continue;
+      const txt = tds.map(td => ws(td.textContent));
+      const dm = txt[0].match(/\b(\d{4}-\d{2}-\d{2})\b/);
+      if (dm) date = dm[1];
+      const timeCell = txt.find(t => /^(?:\d{4}-\d{2}-\d{2} )?\d{1,2}:\d{2}$/.test(t));
+      const game = txt.find(t => /.+ - .+/.test(t) && !/\d+ - \d+$/.test(t));
+      if (!date || !timeCell || !game) continue;
+      if (!/piteå/i.test(game)) continue;
+      const ev = tr.innerHTML.match(/\/Game\/(?:Events|LineUps)\/(\d+)/);
+      const tip = tr.querySelector('span.lnkTooltip[title]');
+      const sid = tip ? String(tip.getAttribute('title') || '').trim() : null;
+      let gid = ev ? ev[1] : null;
+      if (gid && sid && gid === sid) gid = null;
+      const last = txt[txt.length - 1] || '';
+      out.push({
+        date, time: padTime(timeCell.match(/(\d{1,2}:\d{2})$/)[1]),
+        teams: game, series: namn, lag,
+        arena: /\d+ - \d+/.test(last) ? '' : last,
+        gid, schedule_id: sid
+      });
+    }
+    return out;
+  }
+
+  function sortGames(games){
+    return games.slice().sort((a, b) => {
+      const ha = isHome(a.teams) ? 0 : 1, hb = isHome(b.teams) ? 0 : 1;
+      if (ha !== hb) return ha - hb;
+      return (a.time || '').localeCompare(b.time || '');
+    });
+  }
+
+  async function getText(url){
+    const r = await fetch(url, {cache:'no-store'});
+    if (!r.ok) throw Error('HTTP ' + r.status);
+    return await r.text();
+  }
+
+  async function fetchTodayGames(day){
+    const errors = [];
+    const games = [];
+    let sources = 0, failed = 0;
+    const add = (list, date) => {
+      for (const g of list){
+        g.date = g.date || date;
+        games.push(g);
+      }
+    };
+    sources++;
+    try { add(parseGamesByDate(await getText(BASE + '/GamesByDate/' + day)), day); }
+    catch (e){ failed++; errors.push('A-laget: ' + ((e && e.message) || 'nätverksfel')); }
+    for (const ser of JUNIOR){
+      sources++;
+      try {
+        add(parseSchedule(await getText(BASE + '/ScheduleAndResults/Schedule/' + ser.id), ser.lag, ser.namn)
+          .filter(g => g.date === day), day);
+      } catch (e){ failed++; errors.push(ser.lag + ': ' + ((e && e.message) || 'nätverksfel')); }
+    }
+    const seen = new Set(), uniq = [];
+    for (const g of games){
+      const k = g.gid || [g.lag, g.time, g.teams].join('|');
+      if (seen.has(k)) continue;
+      seen.add(k);
+      uniq.push(g);
+    }
+    return {day, games: sortGames(uniq), errors, fatal: failed === sources && !uniq.length};
+  }
+
+  window.__gfToday = {parseGamesByDate, parseSchedule, sortGames, fetchTodayGames, todayStamp, isHome, opponent};
+
   async function resolveId(raw){
     const direct = extractGid(raw);
     if (direct) return direct;
@@ -858,7 +987,21 @@ window.SPOFF.get=get;draw();get();setInterval(()=>{if(typeof V!=='undefined'&&V=
     try{
       const id = await resolveId(raw);
       if (input) input.value = id;
-      const o = await fetchMatch(id);
+      await applyGid(id, msgEl);
+    }catch(e){
+      if (msgEl) msgEl.textContent = 'Misslyckades (' + ((e && e.message) || 'nätverksfel') + ')';
+    }
+  }
+
+  async function applyGid(gid, msgEl){
+    if (!gid){
+      if (msgEl) msgEl.textContent = 'Laglistan är inte publicerad ännu. Ange matchnummer under Annan match om du har det.';
+      setManualOpen(true);
+      return;
+    }
+    if (msgEl) msgEl.textContent = 'Hämtar…';
+    try{
+      const o = await fetchMatch(gid);
       const key = (typeof OVK === 'string' && OVK) ? OVK : OVKG;
       localStorage.setItem(key, JSON.stringify(o));
       if (msgEl) msgEl.textContent = 'OK: ' + o.teams.map(t => t.name + ' (' + t.players.length + ')').join(' – ') + ' – laddar om…';
@@ -882,6 +1025,16 @@ window.SPOFF.get=get;draw();get();setInterval(()=>{if(typeof V!=='undefined'&&V=
       #gfBackdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:70}
       #gfStart h2{margin:0 0 6px;font-size:32px;letter-spacing:2px;color:#AF2E32;font-weight:900;text-align:center}
       #gfStart .gfSub{text-align:center;font-size:22px;font-weight:800;margin:0 0 22px}
+      #gfStart .gfList{display:flex;flex-direction:column;gap:10px;margin:0 0 16px}
+      #gfStart .gfListMsg{text-align:center;color:#FFB000;font-size:16px;font-weight:700;margin:0}
+      #gfStart .gfMatch{display:block;width:100%;text-align:left;padding:14px 16px;background:#1a1a1a;color:#fff;border:2px solid #555;border-radius:12px;cursor:pointer}
+      #gfStart .gfMatch:hover,#gfStart .gfMatch:focus{border-color:#fff;outline:none}
+      #gfStart .gfMatch.gfHome{border-color:#AF2E32}
+      #gfStart .gfMatch .gfSerie{display:block;color:#bbb;font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;margin-bottom:4px}
+      #gfStart .gfMatch .gfOpp{display:block;font-size:22px;font-weight:800;line-height:1.2}
+      #gfStart .gfMatch .gfMeta{display:block;color:#ddd;font-size:16px;margin-top:4px}
+      #gfStart .gfAnnan{display:block;width:100%;margin:4px 0 12px;font-size:16px;font-weight:700;padding:12px 16px;background:#222;color:#ddd;border:1px solid #666;border-radius:10px;cursor:pointer}
+      #gfStart .gfAnnan[aria-expanded="true"]{border-color:#fff;color:#fff}
       #gfStart .gfRow{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
       #gfStart input{flex:1 1 260px;font-size:22px;padding:12px 14px;background:#000;color:#fff;border:1px solid #666;border-radius:10px}
       #gfStart .gfGo{font-size:18px;font-weight:800;padding:12px 22px;background:#AF2E32;color:#fff;border:2px solid #fff;border-radius:10px;cursor:pointer}
@@ -893,7 +1046,7 @@ window.SPOFF.get=get;draw();get();setInterval(()=>{if(typeof V!=='undefined'&&V=
       #gfStart #gfMsg{min-height:1.4em;margin-top:14px;text-align:center;color:#FFB000;font-size:16px;font-weight:700}
       #gfByt{display:none;margin-left:12px;font-size:14px;font-weight:800;padding:6px 12px;background:#222;color:#fff;border:1px solid #AF2E32;border-radius:8px;cursor:pointer;white-space:nowrap}
       body:not(.gf-empty) #gfByt{display:inline-block}
-      @media(max-width:700px){#gfStart{margin:20px 12px;padding:24px 16px}#gfStart h2{font-size:26px}#gfStart input{font-size:18px}}
+      @media(max-width:700px){#gfStart{margin:20px 12px;padding:24px 16px}#gfStart h2{font-size:26px}#gfStart input{font-size:18px}#gfStart .gfMatch .gfOpp{font-size:20px}}
     `;
     document.head.appendChild(st);
   }
@@ -907,16 +1060,25 @@ window.SPOFF.get=get;draw();get();setInterval(()=>{if(typeof V!=='undefined'&&V=
     box.id = 'gfStart';
     box.innerHTML = `
       <h2>SPEAKER</h2>
-      <p class="gfSub">Ange matchnummer</p>
-      <div class="gfRow">
-        <input id="gfGid" inputmode="numeric" autocomplete="off" spellcheck="false"
-          placeholder="t.ex. ${EXAMPLE.gid}" title="7-siffrigt matchnummer eller länk från stats.swehockey.se">
-        <button type="button" class="gfGo" id="gfGo">Ladda match</button>
-        <button type="button" class="gfGhost" id="gfCancel" style="display:none">Avbryt</button>
-        <button type="button" class="gfGhost" id="gfReset" style="display:none">Nollställ</button>
+      <p class="gfSub" id="gfSub">Dagens Piteå-matcher</p>
+      <div class="gfList" id="gfList"><p class="gfListMsg" id="gfListMsg">Hämtar dagens matcher…</p></div>
+      <button type="button" class="gfAnnan" id="gfAnnan" aria-expanded="false" aria-controls="gfManual">Annan match</button>
+      <div id="gfManual" hidden>
+        <p class="gfSub" style="margin:0 0 12px;font-size:18px">Ange matchnummer</p>
+        <div class="gfRow">
+          <input id="gfGid" inputmode="numeric" autocomplete="off" spellcheck="false"
+            placeholder="t.ex. ${EXAMPLE.gid}" title="7-siffrigt matchnummer eller länk från stats.swehockey.se">
+          <button type="button" class="gfGo" id="gfGo">Ladda match</button>
+          <button type="button" class="gfGhost" id="gfCancel" style="display:none">Avbryt</button>
+          <button type="button" class="gfGhost" id="gfReset" style="display:none">Nollställ</button>
+        </div>
+        <p class="gfHelp">Reservväg om matchen saknas i listan: öppna lagets spelschema på Swehockey
+          (<a href="${BASE}/ScheduleAndResults/Schedule/21043" target="_blank" rel="noopener">Hockeyettan Norra</a>,
+          <a href="${BASE}/ScheduleAndResults/Schedule/21300" target="_blank" rel="noopener">U18</a>,
+          <a href="${BASE}/ScheduleAndResults/Schedule/21294" target="_blank" rel="noopener">U20</a>),
+          klicka på matchen och klistra in adressen eller det 7-siffriga numret sist i den (t.ex. …/Game/LineUps/${EXAMPLE.gid}).</p>
+        <div class="gfEx">Exempel: <b>${EXAMPLE.gid}</b><br>${EXAMPLE.teams}<br>${EXAMPLE.meta}</div>
       </div>
-      <p class="gfHelp">Hitta matchnumret på <a href="https://stats.swehockey.se/" target="_blank" rel="noopener">stats.swehockey.se</a>: öppna serien → spelschemat → klicka på matchen. Numret står sist i adressen (t.ex. …/Game/LineUps/1132567). Du kan klistra in hela adressen.</p>
-      <div class="gfEx">Exempel från matchen i går: <b>${EXAMPLE.gid}</b><br>${EXAMPLE.teams}<br>${EXAMPLE.meta}</div>
       <div id="gfMsg"></div>`;
     document.body.appendChild(back);
     const header = document.querySelector('header');
@@ -937,7 +1099,72 @@ window.SPOFF.get=get;draw();get();setInterval(()=>{if(typeof V!=='undefined'&&V=
     });
     $('gfCancel').onclick = () => closeSwitch();
     $('gfReset').onclick = () => doReset();
+    $('gfAnnan').onclick = () => setManualOpen($('gfManual').hidden);
     byt.onclick = () => openSwitch();
+  }
+
+  function setManualOpen(open){
+    const man = $('gfManual');
+    const btn = $('gfAnnan');
+    if (!man) return;
+    man.hidden = !open;
+    if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open) setTimeout(() => { const i = $('gfGid'); if (i){ i.focus(); i.select && i.select(); } }, 50);
+  }
+
+  function renderToday(state){
+    const box = $('gfList');
+    if (!box) return;
+    if (state.loading){
+      box.innerHTML = '<p class="gfListMsg" id="gfListMsg">Hämtar dagens matcher…</p>';
+      return;
+    }
+    const bits = [];
+    if (state.fatal){
+      bits.push('<p class="gfListMsg" id="gfListMsg">Kunde inte hämta dagens matcher från Swehockey. Använd Annan match och ange matchnummer.</p>');
+      setManualOpen(true);
+    } else if (!(state.games || []).length){
+      bits.push('<p class="gfListMsg" id="gfListMsg">Inga Piteå-matcher idag (A, U18 eller U20).</p>');
+      setManualOpen(true);
+    } else {
+      if ((state.errors || []).length){
+        bits.push('<p class="gfListMsg" id="gfListMsg">Kunde inte hämta alla serier (' + esc(state.errors.join('; ')) + '). Visar de matcher som gick att läsa.</p>');
+      }
+      for (const g of state.games){
+        const home = isHome(g.teams);
+        bits.push(
+          '<button type="button" class="gfMatch' + (home ? ' gfHome' : '') + '" data-gid="' + esc(g.gid || '') + '">' +
+            '<span class="gfSerie">' + esc(g.series || g.lag || '') + '</span>' +
+            '<span class="gfOpp">' + esc(opponent(g.teams)) + '</span>' +
+            '<span class="gfMeta">' + (home ? 'Hemma' : 'Borta') + ' · nedsläpp ' + esc(g.time || '') + '</span>' +
+          '</button>'
+        );
+      }
+    }
+    box.innerHTML = bits.join('');
+    box.querySelectorAll('.gfMatch').forEach(btn => {
+      btn.onclick = () => applyGid(btn.getAttribute('data-gid'), $('gfMsg'));
+    });
+  }
+
+  async function loadTodayList(){
+    const day = todayStamp();
+    const sub = $('gfSub');
+    if (sub){
+      const [y, m, d] = day.split('-');
+      const pretty = d + '/' + m;
+      sub.textContent = 'Dagens Piteå-matcher · ' + pretty;
+    }
+    renderToday({loading:true});
+    try{
+      const state = await fetchTodayGames(day);
+      renderToday(state);
+      return state;
+    }catch(e){
+      const state = {fatal:true, games:[], errors:[((e && e.message) || 'nätverksfel')]};
+      renderToday(state);
+      return state;
+    }
   }
 
   function openSwitch(){
@@ -946,14 +1173,14 @@ window.SPOFF.get=get;draw();get();setInterval(()=>{if(typeof V!=='undefined'&&V=
     $('gfReset').style.display = '';
     $('gfGid').value = (D && (D.gid || D.id)) || '';
     $('gfMsg').textContent = D && D.teams ? ('Nuvarande: ' + D.teams.map(t => t.name).join(' – ') + ' (' + (D.gid || D.id) + ')') : '';
-    $('gfGid').focus();
-    $('gfGid').select();
+    loadTodayList();
   }
   function closeSwitch(){
     document.body.classList.remove('gf-switch');
     $('gfCancel').style.display = 'none';
     $('gfReset').style.display = 'none';
     $('gfMsg').textContent = '';
+    setManualOpen(false);
   }
 
   function doReset(){
@@ -997,10 +1224,10 @@ window.SPOFF.get=get;draw();get();setInterval(()=>{if(typeof V!=='undefined'&&V=
     document.body.classList.add('gf-empty');
     document.title = 'Speaker (fristående)';
     if ($('hM')) $('hM').textContent = '';
-    if ($('hW')) $('hW').textContent = 'Ladda en match från Swehockey';
+    if ($('hW')) $('hW').textContent = 'Välj dagens match';
     const g0 = $('g0');
     if (g0) g0.removeAttribute('autofocus');
-    setTimeout(() => { const i = $('gfGid'); if (i) i.focus(); }, 50);
+    loadTodayList();
   } else {
     document.body.classList.remove('gf-empty');
     if ($('hW') && D.series){

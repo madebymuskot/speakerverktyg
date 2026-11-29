@@ -132,7 +132,8 @@ function setSrc(mode,gid,h,a,date,time){const s=MK.state;s.src={mode,gid:String(
 function showSrc(){const r=MK.state.src,e=$('srcm');if(!e)return;if(!r){e.textContent=MK.state.gid?'Match '+MK.state.gid+' (källa okänd)':'Ingen match laddad';return}
  const dt=r.date?(+r.date.slice(8,10))+'/'+(+r.date.slice(5,7))+(r.time?' '+r.time:''):'';
  const wait=MK.state.gid&&!(((MK.state.rosters||[])[0]||[]).length||((MK.state.rosters||[])[1]||[]).length);
- e.textContent=(r.mode==='auto'?'Hämtat automatiskt':'Manuellt laddad')+': match '+(r.gid||'utan nummer')+', '+r.h+' – '+r.a+(dt?', '+dt:'')+' (hämtad '+hm(new Date(r.at))+')'+(wait?' · Laglista inte ute än – du kan förbereda och uppdatera när den släpps.':'')}
+ const luOn=wait&&$('luUpd')&&!$('luUpd').hidden;
+ e.textContent=(r.mode==='auto'?'Hämtat automatiskt':'Manuellt laddad')+': match '+(r.gid||'utan nummer')+', '+r.h+' – '+r.a+(dt?', '+dt:'')+' (hämtad '+hm(new Date(r.at))+')'+(luOn?' · Laguppställning släppt – tryck på knappen för att uppdatera.':(wait?' · Laglista inte ute än – du kan förbereda och uppdatera när den släpps.':''))}
 function loadAkt(){return new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='aktuell.js?t='+Date.now();sc.onload=()=>{const A=window.AKTUELL;if(A&&A.status==='waiting')return no(Object.assign(Error(A.message||'Väntar på laglista'),{waiting:true,match:A}));if(A&&A.gid)return ok(A);no(Error((A&&A.message)||'aktuell.js saknar match'))};sc.onerror=()=>no(Error('aktuell.js kunde inte läsas'));document.head.appendChild(sc)})}
 showSrc();
 async function hamtaMatch(raw,msgEl){const msg=msgEl||null;if(msg)msg.textContent='Hämtar match…';try{const t=await MK.loadGame(raw);const n0=(t[0]&&t[0].players||[]).length,n1=(t[1]&&t[1].players||[]).length;const names=((t[0]&&t[0].name)||MK.state.home||'')+' – '+((t[1]&&t[1].name)||MK.state.away||'');const ok=t.waiting?('Match '+MK.state.gid+' laddad ('+names+'). Laglista inte ute än – du kan förbereda och uppdatera när den släpps.'):('OK: '+names+' ('+n0+' / '+n1+')');if(msg)msg.textContent=ok;sig='';setSrc('manual',MK.state.gid||String(raw||'').trim(),(t[0]&&t[0].name)||MK.state.home,(t[1]&&t[1].name)||MK.state.away);try{if(window.LUWATCH)LUWATCH.check()}catch(e){}return t}catch(e){const err='Misslyckades ('+e.message+') – fyll i lagnamn/nummer manuellt';if(msg)msg.textContent=err;throw e}}
@@ -167,7 +168,8 @@ async function hamtaMatch(raw,msgEl){const msg=msgEl||null;if(msg)msg.textConten
       list.innerHTML='<div class="skEmpty">Kunde inte hämta listan just nu.</div>';
       showListErr((j&&j.error)||'Kunde inte hämta dagens matcher från hubben. Kontrollera att Klockan är öppnad via hubben, eller ange matchnummer nedan.');
       return}
-    const ms=Array.isArray(j.matches)?j.matches:[];
+    const day=j.date||'';
+    const ms=(Array.isArray(j.matches)?j.matches:[]).map(m=>Object.assign({},m,{date:m.date||day}));
     if(!ms.length){list.innerHTML='<div class="skEmpty">Inga Piteå-matcher idag.</div>';return}
     list.innerHTML=ms.map((m,i)=>'<button type="button" class="skMatch'+(m.homeGame?'':' borta')+'" data-i="'+i+'" data-gid="'+(m.game_id?esc(m.game_id):'')+'" data-sid="'+(m.schedule_id?esc(m.schedule_id):'')+'">'+btnLabel(m)+'</button>').join('');
     list.querySelectorAll('.skMatch').forEach((b,i)=>b.onclick=()=>loadFromMatch(ms[i]));
@@ -187,8 +189,8 @@ async function hamtaMatch(raw,msgEl){const msg=msgEl||null;if(msg)msg.textConten
 
 (()=>{const btn=()=>$('luUpd');let pending=null,lastGid='';
 const sig=r=> (typeof MK.rosterSig==='function')?MK.rosterSig(r):'';
-function hide(){pending=null;const b=btn();if(b)b.hidden=true}
-function show(t){pending=t;const b=btn();if(b)b.hidden=false}
+function hide(){pending=null;const b=btn();if(b)b.hidden=true;try{showSrc()}catch(e){}}
+function show(t){pending=t;const b=btn();if(b)b.hidden=false;try{showSrc()}catch(e){}}
 async function fillGid(){const s=MK.state,src=s&&s.src;if(!s||s.gid||!src||!(src.h||src.a))return;
   try{const r=await fetch('/api/dagens-matcher',{cache:'no-store'});const j=await r.json();const ms=(j&&j.matches)||[];
    const hit=ms.find(m=>m.game_id&&((src.h&&m.home===src.h&&m.away===src.a)||(src.time&&m.time===src.time&&m.home===src.h)));

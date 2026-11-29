@@ -39,10 +39,10 @@ window.fetch=function(input,init){
     return js(Object.assign({ok:true},window.__HUBDEMO_CFG));
   }
   if(/\/api\/dagens-matcher/i.test(url))return js({ok:true,date:'2026-11-29',demo:true,matches:[
-    {lag:'U14',series:'U14 Pojk Norra A',time:'12:00',home:'Piteå HC 1',away:'Kiruna IF Ungdom/KIF',homeGame:true,game_id:'1136372',schedule_id:null,arena:'Noliahallen',lineup_status:'ready'},
-    {lag:'U18',series:'U18 Div 1 Norr A',time:'15:30',home:'Piteå HC',away:'Lycksele SK',homeGame:true,game_id:'1116171',schedule_id:'96761061',arena:'Isstadion LF Arena',lineup_status:'ready'},
-    {lag:'U13',series:'U13 Pojk Norra B',time:'11:00',home:'IFK Arvidsjaur',away:'Piteå HC 2',homeGame:false,game_id:'1132544',schedule_id:null,arena:'Ringelhallen',lineup_status:'ready'},
-    {lag:'U13',series:'U13 Pojk Norra B',time:'14:30',home:'IFK Arvidsjaur',away:'Piteå HC 2',homeGame:false,game_id:'1132600',schedule_id:null,arena:'Ringelhallen',lineup_status:'ready'}
+    {lag:'U14',series:'U14 Pojk Norra A',time:'12:00',date:'2026-11-29',home:'Piteå HC 1',away:'Kiruna IF Ungdom/KIF',homeGame:true,game_id:'1136372',schedule_id:null,arena:'Noliahallen',lineup_status:'ready'},
+    {lag:'U18',series:'U18 Div 1 Norr A',time:'15:30',date:'2026-11-29',home:'Piteå HC',away:'Lycksele SK',homeGame:true,game_id:'1116171',schedule_id:'96761061',arena:'Isstadion LF Arena',lineup_status:'ready'},
+    {lag:'U13',series:'U13 Pojk Norra B',time:'11:00',date:'2026-11-29',home:'IFK Arvidsjaur',away:'Piteå HC 2',homeGame:false,game_id:'1132544',schedule_id:null,arena:'Ringelhallen',lineup_status:'ready'},
+    {lag:'U13',series:'U13 Pojk Norra B',time:'14:30',date:'2026-11-29',home:'IFK Arvidsjaur',away:'Piteå HC 2',homeGame:false,game_id:'1132600',schedule_id:null,arena:'Ringelhallen',lineup_status:'ready'}
   ]});
   if(/\/status(\?|$)/i.test(url))return js({ok:true,version:'demo',lan:false,lanEnheter:0,utgangar:0,feed:false});
   return raw(input,init);

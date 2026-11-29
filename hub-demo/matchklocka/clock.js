@@ -151,7 +151,13 @@ MK.overlay=s=>{const t=MK.cd(s.timeout),p=MK.cd(s.pb),f=MK.cd(s.pre);if(f>0){con
   if(t>0)return{k:'TIMEOUT '+(s.timeout.team?s.away:s.home).toUpperCase(),v:MK.fmtP(t)};if(p>0)return{k:'POWERBREAK',v:MK.fmtP(p)};return null};
 // Swehockey (CORS *): lagnamn + laglistor från /Game/LineUps/<gid>
 MK.fetchLineup=async gid=>{const id=String(gid||'');if(typeof window!=='undefined'&&window.__HUBDEMO_LINEUP){const t=window.__HUBDEMO_LINEUP(id);if(t&&t.length>=2)return t}const A=window.AKTUELL;if(A&&A.teams&&A.teams.length>=2&&String(A.gid)===id){const t=A.teams.slice();t.start={date:A.date,time:A.time};return t}throw Error('Demo – ingen Swehockey-anslutning')};
-MK.loadGame=async raw=>{const gid=(typeof GameId!=='undefined'&&GameId.resolveGameId)?await GameId.resolveGameId(raw):String(raw||'').trim();const t=await MK.fetchLineup(gid),s=MK.state;const same=s.gid===gid;if(!same)s.mid=MK.newMid();const sw=s.swName||[];if(!same||s.home===sw[0]||!sw[0])s.home=t[0].name;if(!same||s.away===sw[1]||!sw[1])s.away=t[1].name;if(!same)s.short=['',''];s.gid=gid;s.swName=[t[0].name,t[1].name];s.rosters=[t[0].players,t[1].players];if(t.start&&(!same||!s.startTime||s.startTime===s.swStart)){s.startTime=t.start.time;s.startDate=t.start.date}if(t.start)s.swStart=t.start.time;MK.save();return t};
+MK.loadGame=async raw=>{const gid=(typeof GameId!=='undefined'&&GameId.resolveGameId)?await GameId.resolveGameId(raw):String(raw||'').trim();
+  let t=null,waiting=false;try{t=await MK.fetchLineup(gid)}catch(e){if(e&&e.teams&&e.teams.length>=2){t=e.teams;waiting=true}else throw e}
+  const s=MK.state,same=s.gid===gid;if(!same){s.mid=MK.newMid();s.short=['','']}
+  const sw=s.swName||[];if(!same||s.home===sw[0]||!sw[0])s.home=t[0].name;if(!same||s.away===sw[1]||!sw[1])s.away=t[1].name;
+  s.gid=gid;s.swName=[t[0].name,t[1].name];s.rosters=[(t[0].players||[]).slice(),(t[1].players||[]).slice()];
+  if(t.start&&(!same||!s.startTime||s.startTime===s.swStart)){s.startTime=t.start.time;s.startDate=t.start.date}if(t.start)s.swStart=t.start.time;MK.save();
+  if(waiting){const err=Error('Väntar på laglista');err.waiting=true;err.teams=t;throw err}return t};
 MK.pname2=(s,t,nr)=>{const p=((s.rosters||[])[t]||[]).find(p=>p.no==nr);return p?p.name:''};
 // Automatiskt matchflöde: period slut -> paus (räknar ner) -> nästa period laddad, stoppad
 MK.nextOf=s=>({P1:'P2',P2:'P3',P3:s.goals[0]===s.goals[1]&&(s.len.OT??5)>0?'OT':'SLUT',OT:'SLUT'})[s.period]||null;

@@ -76,7 +76,7 @@ function rows(s,t){
     let mode;
     if(p.kind==='gm')mode='gm';
     else if(left<=0||p.done)mode=(p.coin&&s.clock.running)?'wait':'out';
-    else if(run&&left<=10000)mode='cd';
+    else if(run&&left<=10000&&!p.coin)mode='cd';
     else if(!run)mode='queue';
     else mode='run';
     return{p,left,run,mode};

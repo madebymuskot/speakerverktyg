@@ -31,7 +31,7 @@ let T;try{T=JSON.parse(localStorage.getItem(KEY))}catch(e){}T=Object.assign(empt
 const here=location.hostname;const isLocalPage=/^https?:$/.test(location.protocol)&&here&&!/github\.io$/.test(here)&&here!=='localhost'&&here!=='värd';
 const defUrl=()=>'';
 const url=()=>(T.url||'').trim()||defUrl();
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(T))}catch(e){}pushSoon()};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(T))}catch(e){}pushSoon();try{postCfg()}catch(e){}};
 /* ---------- WebSocket ---------- */
 let ws=null,status='off',detail='',tries=0,rt=null,logLines=[],lastMsg='';
 const blockedWhy=u=>{if(location.protocol!=='https:')return '';let h='';try{h=new URL(u.replace(/^ws/,'http')).hostname}catch(e){return 'Ogiltig adress'}
@@ -44,7 +44,7 @@ function later(){clearTimeout(rt);tries++;rt=setTimeout(connect,Math.min(10000,8
 const open=()=>ws&&ws.readyState===1;
 function tx(o){if(!open())return false;try{ws.send(JSON.stringify(o));return true}catch(e){return false}}
 let pt=null;function pushSoon(){clearTimeout(pt);pt=setTimeout(()=>{if(JSON.stringify(T.cfg)!==lastCfgJ)sendCfg(true)},400)}
-function sendCfg(force){if(!force&&!T.cfg.outputs.length)return;lastCfgJ=JSON.stringify(T.cfg);tx({type:'config',config:T.cfg})}
+function sendCfg(force){const pack={c:T.cfg,on:!!T.on,url:T.url||''};if(!force&&!T.cfg.outputs.length&&lastCfgJ===JSON.stringify(pack))return;lastCfgJ=JSON.stringify(pack);tx({type:'config',config:T.cfg,tvOn:!!T.on,tvUrl:T.url||''})}
 /* ---------- state + händelser ---------- */
 const play=p=>/^(P\d|OT\d*)$/.test(p);
 function mkVars(s,name,x){x=x||{};const t=x.t!=null?x.t:null,h=s.goals[0],a=s.goals[1],d=new Date(),p2=n=>String(n).padStart(2,'0');
@@ -119,7 +119,7 @@ ${c.outputs.length?'':'<div class="hint">Börja med att välja en mall under “
 <div class="hint">Klocka, period, ställning, utvisningar och löpflagga skickas som en JSON-rad per paket (klockan räknas av bridgen mellan uppdateringarna). Även tillgängligt som GET /state på bridgen.</div></details>
 <details data-s="tpl" ${openSec.tpl?'open':''}><summary>Mallar och JSON</summary><div class="or"><select id="tvPre"><option value="">– välj mall –</option>${Object.entries(PRESETS).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join('')}</select><button data-a="preset">Fyll i från mall</button><button data-a="export">Exportera JSON</button><button data-a="import">Importera JSON</button><input type="file" id="tvFile" accept=".json,application/json" hidden></div>
 <textarea id="tvJson" placeholder="JSON visas här vid export. Klistra in JSON här och tryck Importera." spellcheck="false"></textarea>
-<div class="hint">Mallarna fyller i exempelvärden (IP, token, ID) som du justerar själv. Konfigen sparas i Klocka och skickas till bridgen vid anslutning och vid varje ändring; bridgen sparar senast mottagna som reserv.</div></details>
+<div class="hint">Mallarna fyller i exempelvärden (IP, token, ID) som du justerar själv. Konfigen sparas på serverskärmen och skickas till bridgen vid anslutning och vid varje ändring; bridgen sparar senast mottagna som reserv.</div></details>
 <details data-s="log" ${openSec.log?'open':''}><summary>Senaste utskick (från bridgen)</summary><pre id="tvLog">${E(logLines.join('\n'))}</pre></details>
 <div class="hint" style="margin-top:10px">Det här är en visningsversion. TV-utgången visas som i Klocka men skickar inget till en bridge.</div>`;
   drawStatus();drawMsg()}
@@ -145,11 +145,23 @@ function hook(){const b=$('tvbox');
 function doImport(){let j;try{j=JSON.parse($('tvJson').value)}catch(e){lastMsg='Ogiltig JSON: '+e.message;drawMsg();return}if(j&&j.cfg)j=j.cfg;
   if(!j||!Array.isArray(j.outputs)){lastMsg='JSON saknar "outputs".';drawMsg();return}T.cfg=Object.assign(empty().cfg,{outputs:j.outputs.filter(o=>o&&o.id),events:j.events||{},feed:j.feed||empty().cfg.feed});save();openSec.tpl=true;draw();lastMsg='Importerad: '+T.cfg.outputs.length+' utgångar.';drawMsg()}
 /* ---------- start ---------- */
-function init(){if(!$('tvbox')||typeof MK==='undefined'||!MK.state)return;
-  const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
+function uiBusy(){const b=$('tvbox');return !!(b&&b.contains(document.activeElement))}
+function applyRemote(n){if(!n||typeof n!=='object')return;
+  if(Array.isArray(n.outputs)||n.events||n.feed){T.cfg=Object.assign(empty().cfg,{outputs:Array.isArray(n.outputs)?n.outputs:T.cfg.outputs,events:n.events&&typeof n.events==='object'?n.events:T.cfg.events,feed:Object.assign(empty().cfg.feed,n.feed||{})})}
+  if(n.tvOn!=null)T.on=!!n.tvOn;if(typeof n.tvUrl==='string')T.url=n.tvUrl;
+  try{localStorage.setItem(KEY,JSON.stringify(T))}catch(e){}
+  if($('tvbox')&&!uiBusy())draw();connect()}
+async function pullCfg(){if(uiBusy())return;try{const r=await fetch('/config',{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(!j||typeof j!=='object')return;if(!Array.isArray(j.outputs)&&j.tvOn==null)return;applyRemote(j)}catch(e){}}
+function postCfg(){try{fetch('/config',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({outputs:T.cfg.outputs,events:T.cfg.events,feed:T.cfg.feed,tvOn:!!T.on,tvUrl:T.url||''}),cache:'no-store'}).catch(function(){})}catch(e){}}
+const _save=save;/* wrap: also POST /config so serverskärm and Klocka delar bridgens kopia */
+void _save;
+function init(){if(typeof MK==='undefined'||!MK.state)return;
+  if($('tvbox')){const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);draw();hook()}
   const r=MK.reset;MK.reset=function(){inReset=true;try{return r.apply(this,arguments)}finally{prev=snap(MK.state);inReset=false;emit('gameReset')}};
   prev=snap(MK.state);MK.on(()=>{try{diff()}catch(e){}});setInterval(()=>{try{diff()}catch(e){}},250);
   let lt=0;MK.on(()=>{const n=Date.now();if(n-lt>150){lt=n;try{pushState()}catch(e){}}});setInterval(()=>pushState(),1000);
-  draw();hook();connect();window.TVOUT={emit,cfg:()=>T,status:()=>status}}
+  connect();pullCfg();setInterval(pullCfg,4000);
+  addEventListener('storage',e=>{if(e.key!==KEY||!e.newValue)return;try{const n=JSON.parse(e.newValue);T=Object.assign(empty(),n);T.cfg=Object.assign(empty().cfg,n.cfg||{});if($('tvbox')&&!uiBusy())draw();connect()}catch(x){}});
+  window.TVOUT={emit,cfg:()=>T,status:()=>status,applyRemote}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();

@@ -86,8 +86,8 @@ const mkPer=()=>live()&&/^(P[1-3]|OT)$/.test(S.period)?S.period:null;
 const ticking=()=>live()?!!S.clock.running&&/^(P[1-3]|OT)$/.test(S.period)&&!(S.pre&&S.pre.endsAt>Date.now()):!X.paused;
 function bank(){const n=Date.now();if(X.cur!=null&&X.on)X.d[X.per].pos[X.cur]+=n-X.since;X.since=n;X.on=ticking()}
 /* Klockan stannar => ingen markerad. Vid start sparas tekning+innehav; recall (recallEv) återställer dem. Skott lämnas orörda. */
-function checkRecall(){if(!live())return false;if(X.rid==null){X.rid=(S.recallEv&&S.recallEv.id)||'';sv()}if(!(S.recallEv&&S.recallEv.id)||S.recallEv.id===X.rid)return false;X.rid=S.recallEv.id;if(X.seg){const p=X.seg.per;if(X.d[p]){X.d[p].fo=X.seg.fo.slice();X.d[p].pos=X.seg.pos.slice();X.d[p].foPl=(X.seg.foPl||[]).map(x=>({t:x.t,no:x.no,name:x.name||''}))}}X.cur=null;X.foW=false;X.foT=0;X.seg=null;X.on=false;X.since=Date.now();sv();return true}
-function sync(){if(checkRecall()){render();return}const p=mkPer();if(p&&p!==X.per){bank();X.per=p;sv()}const o=ticking();if(o!==!!X.on){bank();if(live()){X.foW=o;X.foT=o?Date.now():0;if(o)X.seg={per:X.per,fo:X.d[X.per].fo.slice(),pos:X.d[X.per].pos.slice(),foPl:(X.d[X.per].foPl||[]).map(x=>({t:x.t,no:x.no,name:x.name||''}))}}if(!o&&X.cur!=null){X.cur=null;sv();render();return}sv();render()}}
+function checkRecall(){if(!live())return false;if(X.rid==null){X.rid=(S.recallEv&&S.recallEv.id)||'';sv()}if(!(S.recallEv&&S.recallEv.id)||S.recallEv.id===X.rid)return false;X.rid=S.recallEv.id;if(X.seg){const p=X.seg.per;if(X.d[p]){X.d[p].fo=X.seg.fo.slice();X.d[p].pos=X.seg.pos.slice();X.d[p].foPl=(X.seg.foPl||[]).map(x=>({t:x.t,no:x.no,name:x.name||''}))}}X.cur=null;X.foW=false;X.foT=0;X.seg=null;X.clkK=null;X.on=false;X.since=Date.now();sv();return true}
+function startKey(){return live()&&ticking()&&S.clock&&S.clock.startedAt?(mkPer()||X.per)+':'+S.clock.startedAt:null}function sync(){if(checkRecall()){render();return}const p=mkPer();if(p&&p!==X.per){bank();X.per=p;sv()}const o=ticking(),k=startKey();if(k&&k!==X.clkK){bank();X.clkK=k;if(live()){X.foW=true;X.foT=Date.now();X.seg={per:X.per,fo:X.d[X.per].fo.slice(),pos:X.d[X.per].pos.slice(),foPl:(X.d[X.per].foPl||[]).map(x=>({t:x.t,no:x.no,name:x.name||''}))}}sv();render();return}if(!k&&X.clkK)X.clkK=null;if(o!==!!X.on){bank();if(live()&&!o){X.foW=false;X.foT=0}if(!o&&X.cur!=null){X.cur=null;sv();render();return}sv();render()}}
 function snap(){X.undo.push(JSON.stringify({per:X.per,d:X.d,cur:X.cur,foW:!!X.foW,foT:X.foT||0}));if(X.undo.length>50)X.undo.shift()}
 let pick=null;
 function openPick(kind,t){pick={kind,t};const list=roster(t),titel=(kind==='fo'?'Vem vann tekningen?':'Vem sköt?')+' — '+sname(t);$('plHd').textContent=titel;$('plList').innerHTML=list.map((p,i)=>`<button type="button" onclick="pickPlayer(${i})">${esc(p.no)} ${esc(p.name||'')}</button>`).join('');$('plSkip').onclick=()=>pickPlayer(-1);$('plPick').hidden=false}
@@ -137,6 +137,7 @@ let rk='';function onMK(){sync();const k=[mkPer(),live(),S&&JSON.stringify([S.sh
 try{new BroadcastChannel('matchklocka_demo').addEventListener('message',e=>{S=e.data;onMK()})}catch(e){}
 addEventListener('storage',e=>{if(e.key===KEY){rd();onMK()}});
 if(!X.since)X.since=Date.now();if(X.on===undefined)X.on=ticking();
+if(X.clkK===undefined)X.clkK=startKey();
 sync();render();setInterval(()=>{rd();onMK()},1000);setInterval(()=>{sync();tickPos();},250);setInterval(render,2000);
 </script>
 <script>/* Matchklocka i headern: läser matchklockans state (BroadcastChannel/localStorage). Grön när klockan går. */

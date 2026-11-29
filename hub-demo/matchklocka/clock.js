@@ -222,6 +222,12 @@ MK.ALL_OUTPUTS=[['jumbo','Jumbotron'],['jumboNdi','NDI Jumbotron'],['tv','TV'],[
 MK.OUTPUTS=MK.ALL_OUTPUTS.filter(o=>!MK.HIDDEN_OUTPUTS.includes(o[0]));
 MK.outOn=k=>{if(MK.HIDDEN_OUTPUTS.includes(k))return true;/* NDI Jumbotron är en sändare – av tills den kryssas i (övriga skärmar är på tills de kryssas ur) */if(k==='jumboNdi')return !!(MK.state&&MK.state.outputs&&MK.state.outputs[k]===true);return !(MK.state&&MK.state.outputs&&MK.state.outputs[k]===false)};
 MK.setOutput=(k,on)=>{MK.state.outputs=Object.assign({},MK.state.outputs);MK.state.outputs[k]=!!on;MK.save()};
+MK.patchOutputs=(partial,ts)=>{if(!partial||typeof partial!=='object')return;MK.state.outputs=Object.assign({},MK.state.outputs||{},partial);MK.state.outputsTs=ts||Date.now();if(typeof LANSYNC!=='undefined'&&LANSYNC.role==='klocka')MK.save();else MK.emit()};
+(function(){let bc;try{bc=new BroadcastChannel('matchklocka_demo')}catch(e){return}
+  bc.addEventListener('message',e=>{const m=e.data;if(!m||m.t!=='outputs'||!m.outputs||!MK.state)return;
+    const prev=JSON.stringify(MK.state.outputs||{});MK.patchOutputs(m.outputs,m.outputsTs);
+    if(JSON.stringify(MK.state.outputs||{})===prev)return})})();
+
 MK.gate=(k,mode)=>{const st=document.createElement('style');st.textContent=mode==='clear'?'html.mkoff body>*{visibility:hidden!important}':'#mkoff{position:fixed;inset:0;z-index:2147483647;background:#000;cursor:none}#mkoff[hidden]{display:none}';document.head.appendChild(st);
   let d=null;if(mode!=='clear'){d=document.createElement('div');d.id='mkoff';d.hidden=true;(document.body||document.documentElement).appendChild(d)}
   const f=()=>{if(!MK.state){try{MK.state=Object.assign(MK.defaults(),MK.LocalTransport.load()||{})}catch(e){}}const off=!MK.outOn(k);document.documentElement.classList.toggle('mkoff',off);if(d&&d.hidden===off)d.hidden=!off};const g=()=>{f();requestAnimationFrame(g)};g();setInterval(f,250);addEventListener('storage',()=>setTimeout(f,0))};

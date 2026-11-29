@@ -66,6 +66,7 @@ function connect(){clearTimeout(rt);if(ws){try{ws.onopen=ws.onclose=ws.onerror=w
   w.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(_){return}lastHeard=origNow();
     if(m.t==='snapshot'){hubVer=m.version||hubVer;if(m.time!=null)setOff(m.time-origNow(),400);for(const k in m.items)apply(k,m.items[k].v,m.items[k].ts);status='ok';draw()}
     else if(m.t==='set'){apply(m.k,m.v,m.ts)}
+    else if(m.t==='outputs'&&m.outputs&&typeof MK!=='undefined'&&MK.patchOutputs)MK.patchOutputs(m.outputs,m.outputsTs)
     else if(m.t==='pong'){lastPong=origNow();const t=origNow();setOff(m.s-(m.c+t)/2,t-m.c)}
     else if(m.t==='hb'){hbSeen=true;if(m.k&&(ROLE!=='klocka'||busy)&&typeof m.k.v==='string'&&gi(KLOCKA_KEY)!==m.k.v){send({t:'resync'});/* admin-logg: meddelar hubben att detta läge avvek från Klocka */apply(KLOCKA_KEY,m.k.v,m.k.ts)}}
     else if(m.t==='peers'){peers=m.n;draw()}

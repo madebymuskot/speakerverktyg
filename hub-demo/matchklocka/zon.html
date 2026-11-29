@@ -126,4 +126,4 @@ $('modReset').onclick=()=>{if(!confirm('Nollställa Zon och innehav?\n\nStartar 
 $('posPer').addEventListener('click',e=>{const b=e.target.closest('button[data-p]');if(b)actPos(()=>I.setPer(Xs,S,b.dataset.p))});
 load();draw();tick();setInterval(tick,250);
 addEventListener('storage',e=>{if(e.key===ZK||e.key===I.XK){if(e.key===I.XK)Xs=I.load();render()}});
-</script><footer style="color:#777;font-size:12px;text-align:center;margin:24px 0 10px;opacity:.8">© 2026 Daniel Elfström · Demo</footer></body></html>
+</script><footer style="color:#777;font-size:12px;text-align:center;margin:24px 0 10px;opacity:.8">© 2026 Daniel Elfström · Demo</footer><script src="period-lock.js"></script></body></html>

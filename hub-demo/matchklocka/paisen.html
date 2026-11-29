@@ -260,23 +260,7 @@ const tick=()=>{const b=$('hClk');if(!b)return;const s=S,n=Date.now();
   sub=s.period==='SLUT'?'':u?'kvar '+up(r):(s.period==='PAUS'?'gått ':'spelat ')+up(L-r)}
  if(s.timeout&&s.timeout.endsAt>n)sub='TIMEOUT '+dn(s.timeout.endsAt-n);/* powerbreak visas i remsan överst (pbstrip) */
  set('hCp',per);set('hCk',k);set('hCs',sub);b.classList.toggle('run',run)};
-setInterval(tick,100);tick()})();</script><footer style="color:#777;font-size:12px;text-align:center;margin:24px 0 10px;opacity:.8">© 2026 Daniel Elfström · Demo</footer><script>/* POWERBREAK/PAUS-remsa: smal gul remsa överst med nedräkning medan Klockas powerbreak (state.pb) eller periodpaus pågår. Läser matchklocka_demo_state_v1 (storage + BroadcastChannel). Gör inget utan Klocka. */
-(()=>{const KEY='matchklocka_demo_state_v1';let S=null,el=null;const rd=()=>{try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}};rd();
-try{const bc=new BroadcastChannel('matchklocka_demo');bc.onmessage=e=>{S=e.data}}catch(e){}addEventListener('storage',e=>{if(e.key===KEY)rd()});
-const st=document.createElement('style');st.textContent='#pbstrip{position:sticky;top:0;z-index:2147483000;background:#FFB000;color:#000;font:900 18px/1.25 system-ui,Arial,sans-serif;letter-spacing:1px;text-align:center;padding:3px 10px;font-variant-numeric:tabular-nums;box-sizing:border-box}body.pbon .tabs{top:30px!important}@media print{#pbstrip{display:none!important}}';document.head.appendChild(st);
-const f=ms=>{const s=Math.ceil(Math.max(0,ms)/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
-const up=ms=>{const s=Math.floor(Math.max(0,ms)/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
-/* Prioritet som MK.current: förmatch > timeout > powerbreak > periodpaus. Förmatch/timeout visar ingen remsa. */
-const txt=n=>{if(!S||!S.clock)return null;if(S.pre&&S.pre.endsAt>n)return null;if(S.timeout&&S.timeout.endsAt>n)return null;
- if(S.pb&&S.pb.endsAt>n)return 'POWERBREAK '+f(S.pb.endsAt-n);
- if(S.period==='PAUS'){const nx=S.next;if(nx==='OT'&&S.openSince)return 'PAUS – OT, väntar på domare '+up(n-S.openSince);
-  const c=S.clock,r=Math.max(0,c.remain-(c.running?n-c.startedAt:0));return 'PAUS – '+(nx?nx+' om ':'')+f(r)}
- return null};
-const tick=()=>{const n=Date.now(),t=txt(n),on=t!==null;
- if(!on){if(el){el.remove();el=null;document.body.classList.remove('pbon')}return}
- if(!el){el=document.createElement('div');el.id='pbstrip';el.setAttribute('role','status');document.body.insertBefore(el,document.body.firstChild);document.body.classList.add('pbon')}
- if(el.textContent!==t)el.textContent=t;const bg=S.pb&&S.pb.endsAt>n?'#FFB000':'#FFD35C';if(el.style.background!==bg)el.style.background=bg};
-setInterval(tick,250);tick()})();</script>
+setInterval(tick,100);tick()})();</script><footer style="color:#777;font-size:12px;text-align:center;margin:24px 0 10px;opacity:.8">© 2026 Daniel Elfström · Demo</footer><script src="period-lock.js"></script>
 
 <div id="piPick" hidden role="listbox" aria-label="Välj spelare"></div>
 <script>

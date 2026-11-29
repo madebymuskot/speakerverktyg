@@ -997,23 +997,7 @@ g.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();$('lm
    tm.forEach(LUORD);o={id:gid,gid,u18:D0.u18,lag:D0.lag,title:tm[0].name+' – '+tm[1].name,date:'',time:'',arena:'',refs:[],shots:[],teams:tm,manual:1,fetched:n.getFullYear()+'-'+p(n.getMonth()+1)+'-'+p(n.getDate())+' '+p(n.getHours())+':'+p(n.getMinutes())+' (från matchklockan)'}}
   localStorage.setItem(OVK,JSON.stringify(o));msg.textContent='Synkad mot matchklockan: match '+gid+' – laddar om…';setTimeout(()=>location.reload(),400)};
 {const m=sessionStorage.getItem('lmSyncMsg');if(m){sessionStorage.removeItem('lmSyncMsg');msg.textContent=m+' · '+msg.textContent}}}</script>
-<script>/* POWERBREAK/PAUS-remsa: smal gul remsa överst med nedräkning medan Klockas powerbreak (state.pb) eller periodpaus pågår. Läser matchklocka_demo_state_v1 (storage + BroadcastChannel). Gör inget utan Klocka. */
-(()=>{const KEY='matchklocka_demo_state_v1';let S=null,el=null;const rd=()=>{try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}};rd();
-try{const bc=new BroadcastChannel('matchklocka_demo');bc.onmessage=e=>{S=e.data}}catch(e){}addEventListener('storage',e=>{if(e.key===KEY)rd()});
-const st=document.createElement('style');st.textContent='#pbstrip{position:sticky;top:0;z-index:2147483000;background:#FFB000;color:#000;font:900 18px/1.25 system-ui,Arial,sans-serif;letter-spacing:1px;text-align:center;padding:3px 10px;font-variant-numeric:tabular-nums;box-sizing:border-box}body.pbon .tabs{top:30px!important}@media print{#pbstrip{display:none!important}}';document.head.appendChild(st);
-const f=ms=>{const s=Math.ceil(Math.max(0,ms)/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
-const up=ms=>{const s=Math.floor(Math.max(0,ms)/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
-/* Prioritet som MK.current: förmatch > timeout > powerbreak > periodpaus. Förmatch/timeout visar ingen remsa. */
-const txt=n=>{if(!S||!S.clock)return null;if(S.pre&&S.pre.endsAt>n)return null;if(S.timeout&&S.timeout.endsAt>n)return null;
- if(S.pb&&S.pb.endsAt>n)return 'POWERBREAK '+f(S.pb.endsAt-n);
- if(S.period==='PAUS'){const nx=S.next;if(nx==='OT'&&S.openSince)return 'PAUS – OT, väntar på domare '+up(n-S.openSince);
-  const c=S.clock,r=Math.max(0,c.remain-(c.running?n-c.startedAt:0));return 'PAUS – '+(nx?nx+' om ':'')+f(r)}
- return null};
-const tick=()=>{const n=Date.now(),t=txt(n),on=t!==null;
- if(!on){if(el){el.remove();el=null;document.body.classList.remove('pbon')}return}
- if(!el){el=document.createElement('div');el.id='pbstrip';el.setAttribute('role','status');document.body.insertBefore(el,document.body.firstChild);document.body.classList.add('pbon')}
- if(el.textContent!==t)el.textContent=t;const bg=S.pb&&S.pb.endsAt>n?'#FFB000':'#FFD35C';if(el.style.background!==bg)el.style.background=bg};
-setInterval(tick,250);tick()})();</script>
+<script src="matchklocka/period-lock.js"></script>
 <script>/* MANUS-flik: shared entries in several existing categories. Storage v4, same keys. Images are speaker-only (never on screens). */
 (()=>{const KEY='speaker_manus_v1',SEL='speaker_manus_cat_v1',VER=4,CATS=[['pre','Pregame'],['pb','Match'],['paus','Paus'],['post','Postgame']],CK=CATS.map(c=>c[0]),CN=Object.fromEntries(CATS);
 const IDB_NAME='speaker_manus_img_v1',IDB_STORE='blobs',INLINE_MAX=180000,MAX_LOGO=800,MAX_PHOTO=1200,MAX_FILE=15*1024*1024;

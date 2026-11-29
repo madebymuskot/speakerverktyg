@@ -996,7 +996,7 @@ const tick=()=>{const n=Date.now(),t=txt(n),on=t!==null;
  if(el.textContent!==t)el.textContent=t;const bg=S.pb&&S.pb.endsAt>n?'#FFB000':'#FFD35C';if(el.style.background!==bg)el.style.background=bg};
 setInterval(tick,250);tick()})();</script>
 <script>/* MANUS-flik: shared entries in several existing categories. Storage v3, same keys. */
-(()=>{const KEY='speaker_manus_v1',SEL='speaker_manus_cat_v1',CATS=[['pre','Pregame'],['pb','Powerbreak'],['paus','Paus'],['post','Postgame']],CK=CATS.map(c=>c[0]),CN=Object.fromEntries(CATS);
+(()=>{const KEY='speaker_manus_v1',SEL='speaker_manus_cat_v1',CATS=[['pre','Pregame'],['pb','Match'],['paus','Paus'],['post','Postgame']],CK=CATS.map(c=>c[0]),CN=Object.fromEntries(CATS);
 let B=[],cat='pre',ed=null,selected=['pre'],sure=null,st=null;
 const $=id=>document.getElementById(id);
 const normalCats=b=>{const a=Array.isArray(b.cats)?b.cats:[b.cat];const v=[...new Set(a.filter(c=>CK.includes(c)))];return v.length?v:['pre']};

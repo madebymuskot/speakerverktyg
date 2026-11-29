@@ -6,7 +6,7 @@ MK.LocalTransport={ // BroadcastChannel + localStorage (samma dator)
     if(this.bc)this.bc.onmessage=e=>onRemote(e.data);
     addEventListener('storage',e=>{if(e.key===MK.KEY&&e.newValue)onRemote(JSON.parse(e.newValue))});},
   load(){try{return JSON.parse(localStorage.getItem(MK.KEY))}catch(e){return null}},
-  publish(s){localStorage.setItem(MK.KEY,JSON.stringify(s));if(this.bc)this.bc.postMessage(s)}
+  publish(s){const raw=JSON.stringify(s);localStorage.setItem(MK.KEY,raw);if(this.bc){try{this.bc.postMessage(JSON.parse(raw))}catch(e){}}}
 };
 // Exempel på framtida transport: {init(onRemote){...ws.onmessage...}, load(){return null}, publish(s){ws.send(JSON.stringify(s))}}
 MK.defaults=()=>({v:0,home:'Piteå HC',away:'Kalix HC',goals:[0,0],shots:[0,0],period:'P1',
@@ -17,7 +17,7 @@ MK.init=function(transports){MK.transports=transports||[MK.LocalTransport];let s
 MK.on=f=>MK.listeners.push(f);MK.emit=()=>MK.listeners.forEach(f=>f(MK.state));
 MK.shotSync=s=>{const P=/^(P[1-9]|OT\d*)$/;if(!P.test(s.period))return;const o=s.shotPer||'P1';if(o===s.period)return;s.shotsBy=s.shotsBy||{};s.shotsBy[o]=s.shots.slice();s.shots=(s.shotsBy[s.period]||[0,0]).slice();s.shotPer=s.period};
 MK.shotTot=(s,t)=>{const b=s.shotsBy||{},o=s.shotPer||'P1';let n=s.shots[t];for(const k in b)if(k!==o)n+=b[k][t];return n};
-MK.save=function(){MK.state.v=Date.now();try{MK.evSync(MK.state)}catch(e){};MK.shotSync(MK.state);MK.transports.forEach(t=>t.publish(MK.state));MK.emit()};
+MK.save=function(){MK.state.v=Math.max(Date.now(),(MK.state.v||0)+1);try{MK.evSync(MK.state)}catch(e){};MK.shotSync(MK.state);MK.transports.forEach(t=>t.publish(MK.state));MK.emit()};
 // Tidsberäkning (Date.now-baserad, ingen intervalldrift)
 MK.elapsed=s=>s.clock.running?Date.now()-s.clock.startedAt:0;
 MK.remain=s=>Math.max(0,s.clock.remain-MK.elapsed(s));
@@ -112,9 +112,7 @@ MK.presetKeyFromSeries=(series,lag)=>{const t=(String(series||'')+' '+String(lag
 MK.presetLabel=s=>{s=s||MK.state;if(!s)return '';const k=MK.presetShown(s);if(k==='__custom')return 'Förinställning: Anpassad (ändrade tider)';if(!k)return '';const v=MK.PRESETS[k],times=v?('3×'+v.P):'';const lag=String(s.presetLag||'').trim();let short=/^U\d+$/i.test(lag)?lag.toUpperCase():k.split(' (')[0];return 'Förinställning: '+short+(times?' ('+times+')':'')};
 MK.applyPresetFromMatch=m=>{if(MK.matchInPlay())return '';const key=MK.presetKeyFromSeries(m&&m.series,m&&m.lag);if(!key||!MK.PRESETS[key])return '';const s=MK.state,full=(s.len&&s.len.P?s.len.P:20)*60000;const atStart=(!s.clock||!s.clock.running)&&(s.period==='P1'||!s.period)&&(s.clock.remain==null||s.clock.remain===full);MK.preset(key);s.presetLag=String((m&&m.lag)||'').trim();if(atStart){s.clock=s.clock||{};s.clock.remain=s.len.P*60000}MK.save();return key};
 MK.setPeriod=p=>{MK.commit();const s=MK.state;s.recall=null;s.openSince=null;s.clock.running=false;s.period=p;s.next=null;s.clock.remain=p==='SLUT'?0:MK.periodLen(p);MK.save()};
-// Mål (R16.2/R17.2): om det insläppande laget är i numerärt underläge (R16.2 "short-handed") avslutas det räknande
-// mindre straffet med minst tid kvar. 5 min (R20.2), 10 min (R22) och samtidiga (R19) avslutas aldrig av mål.
-// Dubbel 2+2: bara pågående del avslutas (andra delen startar då direkt). 2+10: 10:an startar direkt (R22.3).
+// Mål släpper aldrig en utvisning automatiskt (mål kan dömas bort; spelaren ska sitta kvar tills klockskötaren tar bort utvisningen manuellt).
 /* Händelser (källa till sanning för MÅL och UTVISNING): s.ev=[{id,typ:'Mål'|'Utvisning',t,per,el,rem,ts,del?,nr?,lbl?,min?,pids?,end?}] */
 MK.evT=(s,rem)=>{const L=(s.period==='OT'?s.len.OT||5:s.len.P||20)*60000,f=ms=>{const x=Math.round(Math.max(0,ms)/1000);return String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0')};rem=rem==null?MK.remain(s):rem;return{per:s.period,el:f(L-rem),rem:f(rem)}};
 MK.evAdd=(s,o)=>{s.ev=s.ev||[];const e=Object.assign({id:o.typ[0]+Date.now().toString(36)+Math.random().toString(36).slice(2,5),ts:Date.now()},MK.evT(s),o);s.ev.push(e);return e};
@@ -124,8 +122,6 @@ MK.evSync=s=>{(s.ev||[]).forEach(e=>{if(e.typ!=='Utvisning'||e.del||e.end||!e.pi
   e.end=MK.evT(s,at==null?MK.remain(s):at)})};
 MK.goal=(t,d)=>{MK.commit();const s=MK.state;if(d<0&&s.goals[t]<=0)return;s.goals[t]=Math.max(0,s.goals[t]+d);
   if(d>0){if(!s.mid)s.mid=MK.newMid();MK.evAdd(s,{typ:'Mål',t,sH:s.goals[0],sA:s.goals[1],gid:s.gid||'',home:s.home,away:s.away,mid:s.mid})}else{const g=(s.ev||[]).filter(e=>e.typ==='Mål'&&e.t===t&&!e.del).pop();if(g){g.del=1;g.delTs=Date.now()}}
-  if(d>0){const o=1-t,st=MK.strength(s);
-    if(st&&st.pp===t){const two=MK.activePens(s,o).filter(p=>p.kind==='min').sort((a,b)=>a.left-b.left)[0];if(two){MK.noteDel(o,two.id);s.pens[o]=s.pens[o].filter(p=>p!==two)}}}
   MK.save()};
 MK.shot=(t,d)=>{MK.state.shots[t]=Math.max(0,MK.state.shots[t]+d);MK.save()};
 MK.PENTYPES={'2':[[2,'min']],'2+2':[[2,'min'],[2,'min']],'5':[[5,'maj']],'10':[[10,'mis']],'2+10':[[2,'min'],[10,'mis']],'5+20':[[5,'maj'],[20,'gm']]};
@@ -139,7 +135,7 @@ MK.setTimeout_=t=>{MK.stop();MK.state.timeout=t==null?null:{team:t,endsAt:Date.n
 MK.newMid=()=>'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 MK.reset=()=>{const s=MK.defaults();s.mid=MK.newMid();s.home=MK.state.home;s.away=MK.state.away;s.len=MK.state.len;s.preset=MK.state.preset;s.gid=MK.state.gid;s.rosters=MK.state.rosters;s.dir=MK.state.dir;s.swName=MK.state.swName;s.short=MK.state.short;s.homeLogo=MK.state.homeLogo;s.awayLogo=MK.state.awayLogo;s.startTime=MK.state.startTime;s.startDate=MK.state.startDate;s.swStart=MK.state.swStart;s.clock.remain=s.len.P*60000;MK.state=s;MK.save()};
 // Gemensam vy-hjälp för outputs
-MK.view=function(render){MK.init();MK.on(render);const loop=()=>{render(MK.state);requestAnimationFrame(loop)};loop()};
+MK.view=function(render){MK.init();MK.on(render);const pull=()=>{try{const raw=localStorage.getItem(MK.KEY);if(!raw)return;const r=JSON.parse(raw);if(r&&r.v!=null&&(!MK.state||r.v>MK.state.v)){MK.state=r;MK.emit()}}catch(e){}};const loop=()=>{pull();render(MK.state);requestAnimationFrame(loop)};loop()};
 MK.pensHTML=(s,t,cls)=>s.pens[t].filter(p=>!p.coin&&MK.penLeft(s,p,t)>0).map(p=>{const a=MK.penRunning(s,t,p)||p.kind==='gm';
   return `<div class="${cls}${a?'':' q'}">#${p.nr} <b>${MK.penTxt(s,p,t)}</b></div>`}).join('');
 // Tillägg: räkna upp/ner, redigera utvisning, powerbreak

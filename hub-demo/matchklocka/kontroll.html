@@ -42,7 +42,7 @@ details.fold{font-size:20px}
 details.fold>summary{cursor:pointer;font-weight:700;color:#fff;font-size:20px}
 details.fold.sgrp>summary{margin:0 0 6px}
 #kact .actrow{display:grid;grid-template-columns:minmax(11.5em,auto) 1fr;gap:8px 16px;align-items:center;margin:12px 0}
-#kact .actrow>button{justify-self:start;margin:0;white-space:nowrap}
+#kact .actrow>button{justify-self:start;margin:0;white-space:nowrap;width:16.5em;min-width:16.5em;min-height:48px;box-sizing:border-box}
 #kact .acthelp{margin:0;color:#bbb;font-size:15px;line-height:1.4}
 #ktbox{text-align:left}
 @media(max-width:700px){#kact .actrow{grid-template-columns:1fr}}
@@ -72,10 +72,10 @@ details.fold.sgrp>summary{margin:0 0 6px}
 </div>
 <div class="box full"><details class="fold"><summary>Kortkommandon</summary><table style="font-size:20px;margin-top:8px;border-collapse:collapse"><tr><th align="left">Funktion</th><th align="left">Knapplåda</th><th align="left">Tangentbord</th></tr><tr><td>Starta / stoppa klockan</td><td>F13</td><td>Mellanslag</td></tr><tr><td>Hemma mål +1</td><td>F14</td><td>Q</td></tr><tr><td>Hemma mål −1</td><td>F15</td><td>A</td></tr><tr><td>Borta mål +1</td><td>F16</td><td>P</td></tr><tr><td>Borta mål −1</td><td>F17</td><td>L</td></tr><tr><td>Signal (håll in)</td><td>–</td><td>B</td></tr></table><p style="font-size:18px">Knapparna fungerar inte medan du skriver i ett textfält. Klicka utanför fältet först. Knappen som trycks blinkar gult.</p></details></div>
 <div class="box full" id="kact">
+<div class="actrow" id="ktbox"><button id="kommtestb" type="button" title="Kontrollerar att alla anslutna enheter svarar och har samma match laddad som Klockan. Påverkar inte matchen.">Kommunikationstest</button><p class="acthelp">Kontrollerar att anslutna moduler svarar och har samma match som Klockan. Påverkar inte matchen.</p></div>
 <div class="actrow"><button id="perT" title="Visa knappar för att tvinga en period (normalt sköts perioder automatiskt)">Tvinga period…</button><p class="acthelp">Byter period manuellt om klockan hamnat fel. Klockan stoppas och sätts till den periodens längd. Normalt sköts perioder och paus automatiskt.</p></div>
 <div id="perbox" hidden><span class="plh">Tvinga period – klockan stoppas och sätts till periodens längd. Normalt sköts perioder/paus automatiskt:</span> <span id="per"></span> <button id="perX">Stäng</button></div>
 <div class="actrow"><button id="rst">Nollställ match</button><p class="acthelp">Rensar matchen (protokoll arkiveras) och öppnar startrutan. Inställningar behålls. En bekräftelse visas först.</p></div>
-<div class="actrow" id="ktbox"><button id="kommtestb" type="button" title="Kontrollerar att alla anslutna enheter svarar och har samma match laddad som Klockan. Påverkar inte matchen.">Kommunikationstest</button><p class="acthelp">Kontrollerar att anslutna moduler svarar och har samma match som Klockan. Påverkar inte matchen.</p></div>
 </div>
 <div id="pnPick" hidden role="listbox" aria-label="Välj spelare"></div>
 <div id="skStart" role="dialog" aria-modal="true" aria-labelledby="skTit"><div class="skb"><h2 id="skTit">KLOCKA</h2><p class="skSub">Välj dagens match</p><div id="skList" class="skList" aria-live="polite">Hämtar dagens matcher…</div><p class="skListErr" id="skListErr" hidden></p><div class="skManual"><p class="skManualTit">Annan match – ange matchnummer</p><div class="skRow"><input id="skGid" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="Matchnr eller grupp + match (96210 031)" title="7-siffrigt matchnummer eller grupp + match från rapporten, till exempel 96210 031"><button type="button" class="skGo" id="skGo">Ladda match</button></div><p class="skHelp" id="skHelp"></p></div><button type="button" class="skSkip" id="skSkip">Starta utan matchnummer</button><div id="skMsg"></div></div></div>
@@ -299,7 +299,7 @@ const isTouch=()=>{try{return !!(window.matchMedia&&window.matchMedia('(pointer:
 const usePad=()=>isTouch();
 const isNum=el=>el&&((el.classList&&el.classList.contains('pnr'))||/^pn[01]$/.test(el.id||''));
 const digits=v=>String(v||'').replace(/\D/g,'').slice(0,2);
-function close(){const el=box();if(!el)return;el.classList.remove('on','pad','dock');el.hidden=true;el.innerHTML='';el.style.height='';cur=null;gest=null}
+function close(){armPickLock();const el=box();if(!el)return;el.classList.remove('on','pad','dock');el.hidden=true;el.innerHTML='';el.style.height='';cur=null;gest=null}
 function roster(t){return((MK.state&&MK.state.rosters)||[])[t]||[]}
 function place(){
   if(!cur)return;
@@ -384,17 +384,22 @@ function tapKey(k){
   paint();
 }
 const gestClear=()=>{gest=null};
+let pickLockUntil=0;
+const armPickLock=()=>{pickLockUntil=Date.now()+500};
+const pickLocked=()=>Date.now()<pickLockUntil;
+document.addEventListener('click',e=>{if(!pickLocked())return;e.preventDefault();e.stopPropagation()},{capture:true});
+document.addEventListener('touchend',e=>{if(pickLocked()&&e.cancelable)e.preventDefault()},{passive:false});
 const isTap=e=>{
   if(!gest)return false;
-  const dx=e.clientX-gest.x, dy=e.clientY-gest.y;
+  const dx=(e.clientX||gest.x)-gest.x, dy=(e.clientY||gest.y)-gest.y;
   const moved=Math.hypot(dx,dy)>=10;
-  const scrolled=gest.list&&Math.abs((gest.list.scrollTop||0)-gest.scroll)>=1;
+  const scrolled=gest.list&&Math.abs((gest.list.scrollTop||0)-gest.scroll)>=8;
   return !moved&&!scrolled;
 };
 document.addEventListener('pointerdown',e=>{
   if(e.button)return;
   const el=box();
-  if(isTouch()&&isNum(e.target)){e.preventDefault();open(e.target,true);return}
+  if(isTouch()&&isNum(e.target)){if(pickLocked()){e.preventDefault();return}e.preventDefault();open(e.target,true);return}
   if(!el||!el.classList.contains('on'))return;
   if(el.contains(e.target)){
     const list=e.target.closest('.pnList')||el.querySelector('.pnList');
@@ -407,15 +412,31 @@ document.addEventListener('pointerdown',e=>{
 document.addEventListener('pointerup',e=>{
   const el=box();
   if(!el||!el.classList.contains('on')||!gest){gestClear();return}
-  const ok=isTap(e);const src=e.target;gestClear();
+  const ok=isTap(e);
+  const src=(e.target&&e.target.closest&&(e.target.closest('button[data-no],[data-k]')||e.target))||gest.target;
+  gestClear();
   if(!ok)return;
-  if(!(el.contains(src)||el.contains(e.target)))return;
+  if(!(el.contains(src)||(e.target&&el.contains(e.target))))return;
+  if(e.cancelable)e.preventDefault();
+  const b=src.closest&&src.closest('button[data-no]');
+  if(b){pick(b.getAttribute('data-no'));return}
+  const k=src.closest&&src.closest('[data-k]');
+  if(k)tapKey(k.getAttribute('data-k'));
+},{passive:false});
+document.addEventListener('pointercancel',e=>{
+  if(!gest)return;
+  const el=box();
+  if(!el||!el.classList.contains('on')){gestClear();return}
+  const ok=isTap(e);
+  const src=(e.target&&e.target.closest&&(e.target.closest('button[data-no],[data-k]')||e.target))||gest.target;
+  gestClear();
+  if(!ok)return;
+  if(!src||!el.contains(src))return;
   const b=src.closest&&src.closest('button[data-no]');
   if(b){pick(b.getAttribute('data-no'));return}
   const k=src.closest&&src.closest('[data-k]');
   if(k)tapKey(k.getAttribute('data-k'));
 });
-document.addEventListener('pointercancel',gestClear);
 document.addEventListener('focusin',e=>{
   if(!isNum(e.target))return;
   prep(e.target);

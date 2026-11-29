@@ -287,7 +287,7 @@ const isTouch=()=>{try{return !!(window.matchMedia&&window.matchMedia('(pointer:
 const usePad=()=>isTouch();
 const isAdd=el=>el&&/^add[01]$/.test(el.id||'');
 const digits=v=>String(v||'').replace(/\D/g,'').slice(0,2);
-function close(){const el=box();if(!el)return;el.classList.remove('on','pad','dock');el.hidden=true;el.innerHTML='';el.style.height='';cur=null;gest=null}
+function close(){armPickLock();const el=box();if(!el)return;el.classList.remove('on','pad','dock');el.hidden=true;el.innerHTML='';el.style.height='';cur=null;gest=null}
 function tname(t){return(typeof team==='function'&&team(t))||(t?'Borta':'Hemma')}
 function place(){
   if(!cur)return;
@@ -376,17 +376,22 @@ function tapKey(k){
   paint();
 }
 const gestClear=()=>{gest=null};
+let pickLockUntil=0;
+const armPickLock=()=>{pickLockUntil=Date.now()+500};
+const pickLocked=()=>Date.now()<pickLockUntil;
+document.addEventListener('click',e=>{if(!pickLocked())return;e.preventDefault();e.stopPropagation()},{capture:true});
+document.addEventListener('touchend',e=>{if(pickLocked()&&e.cancelable)e.preventDefault()},{passive:false});
 const isTap=e=>{
   if(!gest)return false;
-  const dx=e.clientX-gest.x, dy=e.clientY-gest.y;
+  const dx=(e.clientX||gest.x)-gest.x, dy=(e.clientY||gest.y)-gest.y;
   const moved=Math.hypot(dx,dy)>=10;
-  const scrolled=gest.list&&Math.abs((gest.list.scrollTop||0)-gest.scroll)>=1;
+  const scrolled=gest.list&&Math.abs((gest.list.scrollTop||0)-gest.scroll)>=8;
   return !moved&&!scrolled;
 };
 document.addEventListener('pointerdown',e=>{
   if(e.button)return;
   const el=box();
-  if(isTouch()&&isAdd(e.target)){e.preventDefault();open(e.target,true);return}
+  if(isTouch()&&isAdd(e.target)){if(pickLocked()){e.preventDefault();return}e.preventDefault();open(e.target,true);return}
   if(!el||!el.classList.contains('on'))return;
   if(el.contains(e.target)){
     const list=e.target.closest('.pnList')||el.querySelector('.pnList');
@@ -399,15 +404,31 @@ document.addEventListener('pointerdown',e=>{
 document.addEventListener('pointerup',e=>{
   const el=box();
   if(!el||!el.classList.contains('on')||!gest){gestClear();return}
-  const ok=isTap(e);const src=e.target;gestClear();
+  const ok=isTap(e);
+  const src=(e.target&&e.target.closest&&(e.target.closest('button[data-no],[data-k]')||e.target))||gest.target;
+  gestClear();
   if(!ok)return;
-  if(!(el.contains(src)||el.contains(e.target)))return;
+  if(!(el.contains(src)||(e.target&&el.contains(e.target))))return;
+  if(e.cancelable)e.preventDefault();
+  const b=src.closest&&src.closest('button[data-no]');
+  if(b){pick(b.getAttribute('data-no'));return}
+  const k=src.closest&&src.closest('[data-k]');
+  if(k)tapKey(k.getAttribute('data-k'));
+},{passive:false});
+document.addEventListener('pointercancel',e=>{
+  if(!gest)return;
+  const el=box();
+  if(!el||!el.classList.contains('on')){gestClear();return}
+  const ok=isTap(e);
+  const src=(e.target&&e.target.closest&&(e.target.closest('button[data-no],[data-k]')||e.target))||gest.target;
+  gestClear();
+  if(!ok)return;
+  if(!src||!el.contains(src))return;
   const b=src.closest&&src.closest('button[data-no]');
   if(b){pick(b.getAttribute('data-no'));return}
   const k=src.closest&&src.closest('[data-k]');
   if(k)tapKey(k.getAttribute('data-k'));
 });
-document.addEventListener('pointercancel',gestClear);
 document.addEventListener('focusin',e=>{
   if(!isAdd(e.target))return;
   prep(e.target);

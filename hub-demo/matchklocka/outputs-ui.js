@@ -29,14 +29,10 @@ async function patchOutputs(partial){
   }catch(e){}
 }
 
-async function ndiFetch(qs){const ctrl=new AbortController();const t=setTimeout(()=>ctrl.abort(),2500);
-  const tryOne=async url=>{try{const r=await fetch(url,{signal:ctrl.signal,cache:"no-store"});if(!r.ok)throw new Error("HTTP "+r.status);return await r.json()}catch(e){return null}};
-  try{let j=await tryOne(ndiProxy+(qs||""));if(j&&j.ndi){clearTimeout(t);return j}
-    j=await tryOne(ndiDirect+(qs||""));clearTimeout(t);return j}
-  catch(e){clearTimeout(t);return null}}
+async function ndiFetch(qs){return {ndi:{on:false,available:false,status:"Demo – ingen NDI"}}}
 async function ndiPoll(){if(ndiBusy)return;ndiBusy=true;
   try{const j=await ndiFetch("");
-    if(!j||!j.ndi){ndiStatusTxt=MK.outOn(NDI_KEY)?"NDI-hjälpare svarar inte (starta ndi-sender / Starta-Hubben på Mac)":"Av";return}
+    if(!j||!j.ndi){ndiStatusTxt=MK.outOn(NDI_KEY)?"Demo – ingen NDI":"Av";return}
     const n=j.ndi;ndiStatusTxt=n.status||(n.on||n.running?"Sänder":"Av");
     if(n.available===false)ndiStatusTxt=n.status||"NDI Runtime saknas – installera NDI Tools/Runtime från ndi.video"}
   finally{ndiBusy=false}}

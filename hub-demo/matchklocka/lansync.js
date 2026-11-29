@@ -69,12 +69,27 @@ function connect(){clearTimeout(rt);if(ws){try{ws.onopen=ws.onclose=ws.onerror=w
     else if(m.t==='outputs'&&m.outputs&&typeof MK!=='undefined'&&MK.patchOutputs)MK.patchOutputs(m.outputs,m.outputsTs)
     else if(m.t==='pong'){lastPong=origNow();const t=origNow();setOff(m.s-(m.c+t)/2,t-m.c)}
     else if(m.t==='hb'){hbSeen=true;if(m.k&&(ROLE!=='klocka'||busy)&&typeof m.k.v==='string'&&gi(KLOCKA_KEY)!==m.k.v){send({t:'resync'});/* admin-logg: meddelar hubben att detta läge avvek från Klocka */apply(KLOCKA_KEY,m.k.v,m.k.ts)}}
+    else if(m.t==='diag-ping'){send({t:'diag-pong',id:m.id,match:myMatch(),v:'diag1'})}
+    else if(m.t==='commtest-result'){const f=commCb[m.id];if(f){delete commCb[m.id];clearTimeout(f.t);f(m.r)}}
     else if(m.t==='peers'){peers=m.n;draw()}
     else if(m.t==='busy'){showBusy(m)}
     else if(m.t==='ok'){hideBusy(m.reload)}
     else if(m.t==='ledig'){if(busy)busyRetry()}};
   w.onclose=()=>{if(ws!==w)return;wsOpen=false;ws=null;status='retry';if(!downSince)downSince=origNow();draw();later()};w.onerror=()=>{}}
 const ID=Math.random().toString(36).slice(2,8);
+/* ---------- kommunikationstest / diagnostik ----------
+   Hubben skickar {t:'diag-ping'}; sidan svarar med den match den har laddad. Ändrar ingenting i sidan eller i delade nycklar.
+   Sidor med egen match kan sätta window.MODUL_MATCH=()=>({gid,home,away}). Speaker svarar med sin inbyggda match (D.id); övriga med Klockans läge. */
+function myMatch(){
+  try{if(typeof window.MODUL_MATCH==='function'){const r=window.MODUL_MATCH();if(r)return Object.assign({src:'modul'},r)}}catch(e){}
+  try{if(typeof D!=='undefined'&&D&&D.id&&Array.isArray(D.teams))return{gid:String(D.id),home:(D.teams[0]||{}).name||'',away:(D.teams[1]||{}).name||'',src:'speaker'}}catch(e){}
+  try{const s=JSON.parse(gi(KLOCKA_KEY)||'null');if(s)return{gid:String(s.gid||''),mid:String(s.mid||''),home:(s.home&&s.home.name)||'',away:(s.away&&s.away.name)||'',src:'klocka'}}catch(e){}
+  return{gid:'',home:'',away:'',src:'ingen'}}
+const commCb={};
+/* Bara Klocka: be hubben pinga alla enheter. cb(resultat) eller cb(null,'fel') */
+function commTest(cb){if(ROLE!=='klocka')return cb(null,'Bara Klocka kan starta testet');if(!wsOpen||status!=='ok')return cb(null,'Ingen kontakt med hubben');
+  const id='k'+origNow().toString(36);const f=r=>cb(r);f.t=setTimeout(()=>{if(commCb[id]){delete commCb[id];cb(null,'Hubben svarade inte – har den senaste versionen?')}},6000);commCb[id]=f;
+  if(!send({t:'commtest',id})){clearTimeout(f.t);delete commCb[id];cb(null,'Kunde inte skicka till hubben')}}
 /* cid: flikens id (sessionStorage) – överlever omladdning så att hubben ger tillbaka platsen direkt */
 let CID='';try{CID=sessionStorage.getItem('lansync_cid')||''}catch(e){}
 if(!CID){CID=Math.random().toString(36).slice(2,12);try{sessionStorage.setItem('lansync_cid',CID)}catch(e){}}
@@ -124,6 +139,6 @@ function drawMark(){if(!wantMark||!document.body)return;const on=silent();if(on=
     mk=document.createElement('div');mk.id='lanmk';mk.setAttribute('role','status');mk.textContent='frånkopplad';document.body.appendChild(mk)}
   mk.style.display=on?'':'none'}
 setInterval(()=>{draw();if(busy&&!wsOpen&&downSince&&origNow()-downSince>8000)hideBusy(false)},1000);setInterval(drawMark,500);addEventListener('DOMContentLoaded',drawMark);addEventListener('DOMContentLoaded',draw);
-window.LANSYNC={role:ROLE,page:PAGE,id:ID,host,get connected(){return wsOpen&&status==='ok'},get offset(){return off},get peers(){return peers},get silent(){return silent()},get hbSeen(){return hbSeen},get busy(){return busy},get sinceHeard(){return origNow()-lastHeard},get hubVersion(){return hubVer},SYNC,meta:()=>meta};
+window.LANSYNC={role:ROLE,page:PAGE,id:ID,host,get connected(){return wsOpen&&status==='ok'},get offset(){return off},get peers(){return peers},get silent(){return silent()},get hbSeen(){return hbSeen},get busy(){return busy},get sinceHeard(){return origNow()-lastHeard},get hubVersion(){return hubVer},SYNC,meta:()=>meta,commTest,myMatch};
 connect();
 })();

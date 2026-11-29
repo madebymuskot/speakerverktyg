@@ -18,14 +18,20 @@ a{color:#6db3ff}
 .det{white-space:pre-wrap;color:var(--mut);font-size:12px}
 #banner{display:none;background:#4a3a00;border:1px solid var(--warn);color:#ffe9a6;border-radius:8px;padding:8px 12px;margin:10px 0;cursor:pointer;font-weight:600}
 .tag{font-size:11px;padding:1px 6px;border-radius:8px;background:#2a323d;color:var(--mut)}.tag.avv{background:var(--warn);color:#000}
+#diag .dg td{padding:4px 8px}#diag .dgm td{background:#11161c;color:var(--mut);font-weight:700;font-size:12px;letter-spacing:.3px;text-transform:uppercase;padding-top:9px}#diag .st{display:inline-block;min-width:74px;text-align:center;padding:2px 8px;border-radius:10px;font-weight:700;font-size:12px;color:#fff}#diag .st.ok{background:var(--ok)}#diag .st.varning{background:var(--warn);color:#000}#diag .st.fel{background:var(--bad)}#diag tr.fel td{background:#3a1416}#diag tr.varning td{background:#2d2700}#dgbtn{font-weight:700;border-color:var(--ok);padding:7px 16px}#dgbtn:disabled{opacity:.6;cursor:wait}
 @media print{body{background:#fff;color:#000}.card,.noprint{display:none}#logcard{display:block;border:0;background:#fff}#logcard *{color:#000!important}#log tr.avvikelse td{background:#fff3c4!important}th{color:#000}.ctl{display:none}}
 </style><style>.demobadge{display:inline-block;margin-left:10px;background:#FFB000;color:#000;font:800 13px/1 system-ui,Arial,sans-serif;padding:5px 8px;border-radius:6px;letter-spacing:1px;vertical-align:middle}#demofoot{color:#777;font-size:12px;text-align:center;margin:24px 0 10px;opacity:.8}#jumbolink{font-size:16px;font-weight:700;margin:8px 0 0}#jumbolink a{color:#FFB000}#demomark{position:fixed;left:8px;top:8px;z-index:2147483000;background:#FFB000;color:#000;font:800 12px/1 system-ui,Arial,sans-serif;padding:5px 8px;border-radius:6px;letter-spacing:1px;pointer-events:none;opacity:.9}#demofootj{position:fixed;left:0;right:0;bottom:4px;z-index:2147483000;color:#777;font:12px/1 system-ui,Arial,sans-serif;text-align:center;opacity:.7;pointer-events:none}.demo-extra{grid-column:1/-1;margin:8px 0 0;color:#888;font-size:13px;letter-spacing:1px;text-transform:uppercase;font-weight:700}</style></head><body>
-<div class="row noprint" style="justify-content:space-between"><div><h1>Admin – Piteå HC Matchklocka <span class="demobadge">DEMO</span></h1><div class="sub" id="hdr">laddar…</div></div><div class="row"><form id="lo" method="post" action="#" style="display:none;margin:0"><button type="submit">Logga ut</button></form><a href="./" class="noprint" style="color:inherit;text-decoration:none;font-weight:700;margin-right:10px">← Hubb</a><div id="conn" class="pill warn">ansluter…</div></div></div>
+<div class="row noprint" style="justify-content:space-between"><div><h1>Admin – Piteå HC Matchklocka <span class="demobadge">DEMO</span></h1><div class="sub" id="hdr">laddar…</div></div><div class="row"><a href="server.html" style="color:#FFB000;font-weight:700;text-decoration:none;margin-right:12px">Serverskärm</a><form id="lo" method="post" action="#" style="display:none;margin:0"><button type="submit">Logga ut</button></form><a href="./" class="noprint" style="color:inherit;text-decoration:none;font-weight:700;margin-right:10px">← Hubb</a><div id="conn" class="pill warn">ansluter…</div></div></div>
 <div id="banner" class="noprint"></div>
 
 <div class="card" id="sparcard" style="display:none"><h2>PIN-spärrar <span class="sub">(för många felaktiga PIN-försök, spärr 1 min)</span></h2><table><thead><tr><th>IP-adress</th><th>Återstår</th><th></th></tr></thead><tbody id="spar"></tbody></table></div>
 
 <div class="card"><h2>Klocka</h2><div class="row" id="klocka">…</div></div>
+
+<div class="card" id="diag"><h2>Systemdiagnostik <span class="sub">(funktionstest av hela systemet: server, modulsidor, realtidskanal, enheter, utgångar/NDI, Swehockey, logg/disk och inställningar)</span></h2>
+<div class="ctl"><button id="dgbtn" type="button">Kör diagnostik</button><span id="dgsum" class="mut">Inte körd sedan hubben startade.</span></div>
+<table class="dg"><tbody id="dgres"></tbody></table>
+<div class="sub" style="margin-top:6px">Diagnostiken läser bara och testar anslutningar: den skickar en kontrollfråga till anslutna sidor och provar att utgångarnas adresser svarar, men skriver aldrig i matchdatan. Den kan köras under match, men helst i en paus. Resultatet sparas i loggen (typ diagnostik). Swehockey testas från servern; Klocka-enheten går aldrig själv ut på internet.</div></div>
 
 <div class="card" id="lascard"><h2>Spärrar – en enhet åt gången <span class="sub">(Klocka, Speaker, Skott &amp; puckinnehav, På isen hemma/borta. OVR och visningsskärmar är obegränsade.)</span></h2>
 <table><thead><tr><th>Plats</th><th>Hålls av</th><th>Sedan</th><th>Väntar</th><th></th></tr></thead><tbody id="las"></tbody></table>
@@ -41,7 +47,7 @@ a{color:#6db3ff}
 
 <div class="card" id="logcard"><h2>Logg <span class="sub" id="nlog"></span></h2>
 <div class="ctl noprint">
-<select id="f"><option value="alla">Alla händelser</option><option value="match">Bara matchhändelser</option><option value="avv">Bara avvikelser</option><option value="anslutning">Anslutningar</option><option value="synk">Synk</option><option value="klocka">Klocka</option><option value="spärr">Spärrar</option></select>
+<select id="f"><option value="alla">Alla händelser</option><option value="match">Bara matchhändelser</option><option value="avv">Bara avvikelser</option><option value="anslutning">Anslutningar</option><option value="synk">Synk</option><option value="klocka">Klocka</option><option value="spärr">Spärrar</option><option value="diagnostik">Diagnostik</option></select>
 <input id="q" placeholder="Sök i text…" size="18">
 <label><input type="checkbox" id="asc"> Äldst först</label>
 <label>Dag: <input type="date" id="dag"></label><button id="live" title="Tillbaka till livevy">Idag / live</button>
@@ -158,5 +164,17 @@ $('f').onchange=$('q').oninput=$('asc').onchange=drawLog;$('base').onchange=rend
 $('live').onclick=function(){$('dag').value=S.today;S.view='live';drawLog()};
 $('prn').onclick=function(){window.print()};$('csvm').onclick=function(ev){ev.preventDefault();dlCsv('matchhandelser.csv',csvOf(1))};$('csva').onclick=function(ev){ev.preventDefault();dlCsv('alla-handelser.csv',csvOf(0))};
 $('banner').onclick=function(){$('f').value='avv';$('dag').value=S.today;S.view='live';drawLog();$('logcard').scrollIntoView()};
+/* ---------- systemdiagnostik ---------- */
+var DGS={'ok':'OK','varning':'VARNING','fel':'FEL'};
+function diagFetch(post){return Promise.resolve({ok:true,ingen:true,resultat:[],antal:{},tid:Date.now(),ms:0})}
+function diagDraw(r){if(!r||r.ingen||!r.resultat)return;var a=r.antal||{},last='',h='';
+  r.resultat.forEach(function(x){if(x.modul!==last){last=x.modul;h+='<tr class="dgm"><td colspan="3">'+esc(x.modul)+'</td></tr>'}
+    h+='<tr class="'+esc(x.status)+'"><td class="nw"><span class="st '+esc(x.status)+'">'+(DGS[x.status]||esc(x.status))+'</span></td><td class="nw"><b>'+esc(x.kontroll)+'</b></td><td>'+esc(x.text)+'</td></tr>'});
+  $('dgres').innerHTML=h;
+  $('dgsum').innerHTML='Körd '+TF.format(new Date(r.tid))+' (svensk tid) på '+(r.ms/1000).toFixed(1).replace('.',',')+' s · <b style="color:#6fe08f">'+(a.ok||0)+' OK</b> · <b style="color:#f0b400">'+(a.varning||0)+' varning'+((a.varning||0)===1?'':'ar')+'</b> · <b style="color:#ff6b70">'+(a.fel||0)+' fel</b>'+(r.klockanGar?' · <b style="color:#f0b400">klockan gick under testet</b>':'')}
+$('dgbtn').onclick=function(){var b=this;if(S.d&&S.d.klocka&&S.d.klocka.running&&!confirm('Klockan går. Diagnostiken ändrar ingen matchdata, men kör den helst i en paus. Köra ändå?'))return;
+  b.disabled=true;b.textContent='Kör diagnostik…';$('dgsum').textContent='Testar alla moduler…';
+  diagFetch(true).then(function(r){if(!r||!r.ok)throw new Error((r&&r.fel)||'okänt fel');diagDraw(r)}).catch(function(e){$('dgsum').innerHTML='<b style="color:#ff6b70">Diagnostiken kunde inte köras: '+esc(e.message)+'</b>'}).then(function(){b.disabled=false;b.textContent='Kör diagnostik'})};
+diagFetch(false).then(diagDraw).catch(function(){});
 poll();setInterval(poll,1000);
 </script><p id="demofoot">© 2026 Daniel Elfström · Demo</p></body></html>

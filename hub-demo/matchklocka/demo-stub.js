@@ -9,6 +9,20 @@ window.fetch=function(input,init){
     const html=/swehockey\.se/i.test(url);
     return Promise.resolve(new Response(html?'':'{}',{status:200,headers:{'Content-Type':html?'text/html;charset=utf-8':'application/json'}}));
   }
+  const js=b=>Promise.resolve(new Response(JSON.stringify(b),{status:200,headers:{'Content-Type':'application/json'}}));
+  if(/\/api\/outputs/i.test(url)){
+    window.__HUBDEMO_OUT=window.__HUBDEMO_OUT||{};
+    const method=String((init&&init.method)||'GET').toUpperCase();
+    if(method==='POST'&&init&&init.body){try{Object.assign(window.__HUBDEMO_OUT,JSON.parse(init.body))}catch(e){}}
+    return js({ok:true,outputs:window.__HUBDEMO_OUT});
+  }
+  if(/\/config(\?|$)/i.test(url)){
+    window.__HUBDEMO_CFG=window.__HUBDEMO_CFG||{outputs:[],events:{},feed:{on:false}};
+    const method=String((init&&init.method)||'GET').toUpperCase();
+    if(method==='POST'&&init&&init.body){try{Object.assign(window.__HUBDEMO_CFG,JSON.parse(init.body))}catch(e){}}
+    return js(Object.assign({ok:true},window.__HUBDEMO_CFG));
+  }
+  if(/\/status(\?|$)/i.test(url))return js({ok:true,version:'demo',lan:false,lanEnheter:0,utgangar:0,feed:false});
   return raw(input,init);
 };
 window.WebSocket=function(url){

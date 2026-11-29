@@ -1,0 +1,60 @@
+<!doctype html><html lang="sv"><head><script src="demo-stub.js"></script><link rel="icon" href="favicon.svg" type="image/svg+xml"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="matchklocka/lansync.js" data-role="klient" data-indicator="1"></script>
+<title>Serverskärm – Demo</title>
+<link rel="stylesheet" href="matchklocka/style.css">
+<style>
+main{padding:12px;display:grid;gap:12px;grid-template-columns:1fr}.box{background:#151515;border-radius:12px;padding:12px;border-top:6px solid #AF2E32}
+.full{grid-column:1/-1}h2{margin:0 0 8px;color:#fff;font-size:18px}
+button{font-size:18px;padding:8px 14px;margin:3px;border:2px solid #AF2E32;background:#222;color:#fff;border-radius:8px;font-weight:700;cursor:pointer}
+button.on{background:#AF2E32;border-color:#fff}input{font-size:18px;padding:6px;border-radius:6px;border:2px solid #AF2E32;width:90px}input.w{width:200px}
+.plh{color:#bbb;font-size:13px;margin-top:4px}
+.sgrp{border-top:1px solid #333;padding:10px 0 6px;margin-top:4px}.sgrp:first-of-type{border-top:0;padding-top:0}.sgrp h3{margin:0 0 6px;font-size:14px;color:#fff;font-weight:700}
+.srow{display:grid;grid-template-columns:var(--lw,230px) 72px auto;gap:8px;align-items:center;margin:6px 0}.srow>input,.srow>select{width:100%;box-sizing:border-box}.srow>button{justify-self:start;white-space:nowrap}.srow>button{margin-left:0;grid-column:span 2;width:auto!important;max-width:240px;justify-self:start}.srow>span:first-child{white-space:nowrap}
+.outs{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin:6px 0}
+.outs label{display:flex;align-items:center;gap:12px;font-size:20px;font-weight:700;background:#222;border:2px solid #444;border-radius:8px;padding:10px 14px;cursor:pointer;min-height:36px}
+.outs label.off{background:#3a0d0d;border-color:#AF2E32;color:#ffb3b3}
+.outs input{width:28px;height:28px;margin:0;accent-color:#2e9e44;cursor:pointer}
+#stbar{display:flex;flex-wrap:wrap;gap:14px;align-items:center;color:#bbb;font-size:14px;padding:0 2px}
+#stbar b{color:#fff;font-weight:700}
+#hNav{margin-left:auto;display:flex;gap:10px;align-items:center}
+#hNav a{color:#FFB000;font-weight:700;text-decoration:none;font-size:15px}
+#hNav a:hover{text-decoration:underline}
+#clkmini{font-variant-numeric:tabular-nums;color:#FFB000;font-weight:800}
+.demobadge{display:inline-block;margin-left:10px;background:#FFB000;color:#000;font:800 13px/1 system-ui,Arial,sans-serif;padding:5px 8px;border-radius:6px;letter-spacing:1px;vertical-align:middle}#demofoot{color:#777;font-size:12px;text-align:center;margin:24px 0 10px;opacity:.8}#jumbolink{font-size:16px;font-weight:700;margin:8px 0 0}#jumbolink a{color:#FFB000}#demomark{position:fixed;left:8px;top:8px;z-index:2147483000;background:#FFB000;color:#000;font:800 12px/1 system-ui,Arial,sans-serif;padding:5px 8px;border-radius:6px;letter-spacing:1px;pointer-events:none;opacity:.9}#demofootj{position:fixed;left:0;right:0;bottom:4px;z-index:2147483000;color:#777;font:12px/1 system-ui,Arial,sans-serif;text-align:center;opacity:.7;pointer-events:none}.demo-extra{grid-column:1/-1;margin:8px 0 0;color:#888;font-size:13px;letter-spacing:1px;text-transform:uppercase;font-weight:700}</style>
+</head>
+<body>
+<header>
+  <div>
+    <div id="hT">MATCHKLOCKA <span class="demobadge">DEMO</span></div>
+    <div id="hM">Serverskärm</div>
+    <div id="hW">Utgångar och TV-utgång · inte klockoperatörens vy</div>
+  </div>
+  <div id="hNav">
+    <span id="clkmini"></span>
+    <a href="admin.html">Admin</a>
+    <a href="index.html">Start</a>
+  </div>
+</header>
+<main>
+  <div id="stbar" class="plh">Hämtar serverstatus…</div>
+  <div class="box full" id="outbox"><h2>Utgångar – aktiva skärmar</h2><div id="jumbolink"><a href="matchklocka/jumbotron.html" target="_blank" rel="noopener">Öppna jumbotron (ny flik)</a></div><div class="outs" id="outs"></div><div class="plh" style="font-size:16px">Ej ikryssad skärm blir svart tills du kryssar i den igen.<!-- HIDDEN-SCREENS originaltext: Ej ikryssad skärm blir svart (NDI och TV blir genomskinliga) tills du kryssar i den igen. --></div></div>
+  <div class="box full" id="tvbox"></div>
+</main>
+<script src="matchklocka/clock.js"></script>
+<script>
+const $=i=>document.getElementById(i);
+MK.init();
+function hdr(){const s=MK.state||{},hm=s.home||s.swName&&s.swName[0]||'',aw=s.away||s.swName&&s.swName[1]||'';
+  const g=((s.goals||[])[0]||0)+'–'+((s.goals||[])[1]||0);
+  $('hM').textContent=(hm&&aw)?(hm+' – '+aw+'  '+g):'Serverskärm';
+  const clk=$('clkmini');if(clk){let t='';try{t=MK.fmtShown?MK.fmtShown(s):''}catch(e){t=''}clk.textContent=[s.period||'',t].filter(Boolean).join(' · ')}}
+MK.on(hdr);hdr();
+async function st(){try{const r=await fetch('/status',{cache:'no-store'});if(!r.ok)return;const j=await r.json();
+  const el=$('stbar');if(!el)return;
+  el.innerHTML='<b>Status</b> '+(j.version||'')+' · LAN '+(j.lan?'på':'av')+' · '+(j.lanEnheter||0)+' enheter · TV-utgångar '+(j.utgangar||0)+(j.feed?' · datafeed på':'')}catch(e){}}
+st();setInterval(st,2000);
+</script>
+<script src="matchklocka/outputs-ui.js"></script>
+<script src="matchklocka/tvout.js"></script>
+<footer style="color:#777;font-size:12px;text-align:center;margin:24px 0 10px;opacity:.8">© 2026 Daniel Elfström · Demo</footer>
+</body></html>

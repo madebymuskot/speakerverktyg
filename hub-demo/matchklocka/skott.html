@@ -23,7 +23,7 @@ main{padding:10px 12px;max-width:900px;margin:0 auto}h2{color:#fff;font-size:17p
 .fo{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .fo{justify-items:center;margin-top:14px}.fo button{width:120px;height:120px;font-size:16px;font-weight:800;line-height:1.15;background:#2a2a2a;color:#fff;border:2px solid #444;border-radius:50%;overflow:hidden;padding:0 10px;touch-action:manipulation;word-break:break-word}
 @keyframes foblink{0%,100%{background:#2a2a2a;border-color:#444}50%{background:#7a5a00;border-color:#FFB000}}
-.fo.wait button{animation:foblink .8s ease-in-out infinite}.fo.lock button{opacity:.35;cursor:default}
+.fo.wait button{animation:foblink .8s ease-in-out infinite}.fo.lock button{opacity:.35;cursor:default}.fo button.got{background:#1E8E32!important;border-color:#1E8E32!important;color:#fff!important;opacity:1}
 #foSt{color:#999;font-size:13px;margin-top:4px}#foSt b{color:#FFB000}
 .pbar{display:flex;height:28px;border-radius:8px;overflow:hidden;margin:10px 0 4px;background:#222;font-weight:800;font-size:14px}
 .pbar div{display:flex;align-items:center;justify-content:center;min-width:0;overflow:hidden}
@@ -181,10 +181,13 @@ function shot(t,d){if(d>0&&pickLocked())return;if(d>0&&roster(t).length){openPic
 function shotCommit(t,d,pl){snap();const rec=X.d[X.per],a=rec.sog,prev=a[t];a[t]=Math.max(0,a[t]+d);rec.sogPl=rec.sogPl||[];if(d>0&&a[t]>prev)rec.sogPl.push({t,no:pl&&pl.no||null,name:pl&&pl.name||''});else if(d<0&&a[t]<prev){for(let i=rec.sogPl.length-1;i>=0;i--)if(rec.sogPl[i].t===t){rec.sogPl.splice(i,1);break}}sv();render()}
 /* Tekning: när klockan startar blinkar båda knapparna tills vinnande lag trycks. Finns laglista öppnas den för att välja spelare; annars registreras bara laget. Vinnaren får också pucken (innehav). */
 function fo(t){if(pickLocked())return;if(live()&&!X.foW)return;if(roster(t).length){openPick('fo',t);return}foCommit(t,null)}
-function foCommit(t,pl){snap();const rec=X.d[X.per];rec.fo[t]++;(rec.foPl=rec.foPl||[]).push({t,no:pl&&pl.no||null,name:pl&&pl.name||''});if(live()&&ticking()){if(X.foW&&X.foT&&X.cur==null)rec.pos[t]+=Math.max(0,Date.now()-X.foT);X.cur=t;X.since=Date.now()}X.foW=false;X.foT=0;sv();render()}
+let foFlashT=null;
+function foFlashClear(){clearTimeout(foFlashT);foFlashT=null;[0,1].forEach(i=>{const b=$('f'+i);if(b)b.classList.remove('got')})}
+function foFlash(t){foFlashClear();const b=$('f'+t);if(b){b.classList.remove('tapfx');b.classList.add('got')}foFlashT=setTimeout(foFlashClear,5000)}
+function foCommit(t,pl){snap();const rec=X.d[X.per];rec.fo[t]++;(rec.foPl=rec.foPl||[]).push({t,no:pl&&pl.no||null,name:pl&&pl.name||''});if(live()&&ticking()){if(X.foW&&X.foT&&X.cur==null)rec.pos[t]+=Math.max(0,Date.now()-X.foT);X.cur=t;X.since=Date.now()}X.foW=false;X.foT=0;sv();render();foFlash(t)}
 function setPer(p){if(mkPer())return;snap();X.per=p;sv();render()}
-function undo(){const u=X.undo.pop();if(!u)return;const o=JSON.parse(u);X.per=o.per;X.d=o.d;X.cur=o.cur;if(live()&&X.on){X.foW=!!o.foW;X.foT=o.foT||0}X.since=Date.now();sv();render()}
-function clr(){if(!confirm('Rensa skott och tekningar? Puckinnehav i Zon och innehav lämnas orört.'))return;PER.forEach(p=>{const r=X.d[p]||z();r.sog=[0,0];r.fo=[0,0];r.foPl=[];r.sogPl=[];X.d[p]=r});X.undo=[];if(!mkPer())X.per='P1';sv();render()}
+function undo(){const u=X.undo.pop();if(!u)return;const o=JSON.parse(u);X.per=o.per;X.d=o.d;X.cur=o.cur;if(live()&&X.on){X.foW=!!o.foW;X.foT=o.foT||0}X.since=Date.now();sv();render();foFlashClear()}
+function clr(){if(!confirm('Rensa skott och tekningar? Puckinnehav i Zon och innehav lämnas orört.'))return;PER.forEach(p=>{const r=X.d[p]||z();r.sog=[0,0];r.fo=[0,0];r.foPl=[];r.sogPl=[];X.d[p]=r});X.undo=[];if(!mkPer())X.per='P1';sv();render();foFlashClear()}
 const cur=p=>{const v=X.d[p].pos.slice();if(p===X.per&&X.cur!=null&&X.on)v[X.cur]+=Date.now()-X.since;return v};
 /* Klockans registrerade skott (matchklocka_demo_state_v1, skrivskyddat): visas grått bredvid egna siffror. Perioden som är aktiv ligger i s.shots, övriga i s.shotsBy. */
 const kOk=()=>!!(S&&S.shots&&S.shots.length>1);

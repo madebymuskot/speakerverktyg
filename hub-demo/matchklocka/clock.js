@@ -10,7 +10,7 @@ MK.LocalTransport={ // BroadcastChannel + localStorage (samma dator)
 };
 // Exempel på framtida transport: {init(onRemote){...ws.onmessage...}, load(){return null}, publish(s){ws.send(JSON.stringify(s))}}
 MK.defaults=()=>({v:0,home:'Piteå HC',away:'Kalix HC',goals:[0,0],shots:[0,0],period:'P1',
-  len:{P:20,PAUS:18,PRE:60,WU:40,WUL:20,OT:5,PB:70,PBS:60,PBN:0,WUN:0},clock:{running:false,remain:20*60000,startedAt:0},pens:[[],[]],timeout:null,pid:1,ev:[],startTime:'19:00',startDate:'2026-11-27',gid:'1112977'});
+  len:{P:20,PAUS:18,PRE:60,WU:40,WUL:20,OT:5,PB:70,PBS:60,PBN:0,WUN:0},clock:{running:false,remain:20*60000,startedAt:0},pens:[[],[]],timeout:null,pid:1,ev:[],startTime:'19:00',startDate:'2026-11-27'});
 MK.init=function(transports){MK.transports=transports||[MK.LocalTransport];let s=null;
   for(const t of MK.transports){t.init(r=>{if(!MK.state||r.v>=MK.state.v){MK.state=r;MK.emit()}});s=s||t.load()}
   MK.state=Object.assign(MK.defaults(),s||{});if(!MK.state.len.v18){if(MK.state.len.PAUS===15)MK.state.len.PAUS=18;MK.state.len.v18=1}MK.state.pens.forEach(a=>a.forEach(p=>{p.kind=p.kind||(p.min===10?'mis':p.min===5?'maj':'min')}));return MK.state};
@@ -150,7 +150,7 @@ MK.cd=x=>x?Math.max(0,x.endsAt-Date.now()):0;
 MK.overlay=s=>{const t=MK.cd(s.timeout),p=MK.cd(s.pb),f=MK.cd(s.pre);if(f>0){const w=MK.warm(s);return{k:'MATCHSTART OM',v:MK.fmtH(f),pre:1,w:w.txt,wph:w.ph}}
   if(t>0)return{k:'TIMEOUT '+(s.timeout.team?s.away:s.home).toUpperCase(),v:MK.fmtP(t)};if(p>0)return{k:'POWERBREAK',v:MK.fmtP(p)};return null};
 // Swehockey (CORS *): lagnamn + laglistor från /Game/LineUps/<gid>
-MK.fetchLineup=async gid=>{const A=window.AKTUELL;if(A&&A.teams){const t=A.teams.slice();t.start={date:A.date,time:A.time};return t}throw Error('Demo – ingen Swehockey-anslutning')};
+MK.fetchLineup=async gid=>{const id=String(gid||'');if(typeof window!=='undefined'&&window.__HUBDEMO_LINEUP){const t=window.__HUBDEMO_LINEUP(id);if(t&&t.length>=2)return t}const A=window.AKTUELL;if(A&&A.teams&&A.teams.length>=2&&String(A.gid)===id){const t=A.teams.slice();t.start={date:A.date,time:A.time};return t}throw Error('Demo – ingen Swehockey-anslutning')};
 MK.loadGame=async raw=>{const gid=(typeof GameId!=='undefined'&&GameId.resolveGameId)?await GameId.resolveGameId(raw):String(raw||'').trim();const t=await MK.fetchLineup(gid),s=MK.state;const same=s.gid===gid;if(!same)s.mid=MK.newMid();const sw=s.swName||[];if(!same||s.home===sw[0]||!sw[0])s.home=t[0].name;if(!same||s.away===sw[1]||!sw[1])s.away=t[1].name;if(!same)s.short=['',''];s.gid=gid;s.swName=[t[0].name,t[1].name];s.rosters=[t[0].players,t[1].players];if(t.start&&(!same||!s.startTime||s.startTime===s.swStart)){s.startTime=t.start.time;s.startDate=t.start.date}if(t.start)s.swStart=t.start.time;MK.save();return t};
 MK.pname2=(s,t,nr)=>{const p=((s.rosters||[])[t]||[]).find(p=>p.no==nr);return p?p.name:''};
 // Automatiskt matchflöde: period slut -> paus (räknar ner) -> nästa period laddad, stoppad

@@ -1,6 +1,30 @@
 /* Visningsversion: inga anrop till Swehockey, NDI-hjälpare eller LAN-hubb. */
 (()=>{
 if(window.__HUBDEMO_STUB)return;window.__HUBDEMO_STUB=1;
+const pl=(no,name,pos,ln)=>({no:String(no),name,pos:pos||'–',ln:ln||0});
+const U18={
+  start:{date:'2026-11-29',time:'15:30'},
+  teams:[
+    {name:'Piteå HC',players:[
+      pl(1,'Albin Holmgren','M',0),pl(30,'Noah Berg','M',0),
+      pl(4,'Liam Andersson','B',1),pl(8,'Hugo Nilsson','B',1),pl(10,'Elias Lindgren','F',1),pl(16,'Melvin Karlsson','F',1),pl(19,'Axel Pettersson','F',1),
+      pl(5,'Viktor Holm','B',2),pl(7,'Filip Bergström','B',2),pl(11,'Isak Johansson','F',2),pl(17,'Noel Lind','F',2),pl(21,'Theo Sandström','F',2)
+    ]},
+    {name:'Lycksele SK',players:[
+      pl(1,'Oscar Nygren','M',0),pl(31,'Wilmer Ek','M',0),
+      pl(3,'Hugo Lindahl','B',1),pl(6,'Alfred Ström','B',1),pl(9,'Elliot Holm','F',1),pl(14,'Leo Wikström','F',1),pl(22,'Nils Forsberg','F',1),
+      pl(2,'Melker Åberg','B',2),pl(8,'Anton Lund','B',2),pl(12,'Gustav Holmgren','F',2),pl(15,'Samuel Berg','F',2),pl(18,'William Norberg','F',2)
+    ]}
+  ]
+};
+window.__HUBDEMO_LINEUP=function(gid){
+  gid=String(gid||'');
+  const pack=(teams,start)=>{const t=teams.map(tm=>({name:tm.name,players:tm.players.slice()}));t.start=start||null;return t};
+  const A=window.AKTUELL;
+  if(A&&String(A.gid)===gid&&A.teams&&A.teams.length>=2)return pack(A.teams,{date:A.date,time:A.time});
+  if(gid==='1116171')return pack(U18.teams,U18.start);
+  return null;
+};
 const raw=window.fetch.bind(window);
 window.fetch=function(input,init){
   const url=String((input&&input.url)||input||'');

@@ -307,11 +307,24 @@ input[id^=xp]::-webkit-calendar-picker-indicator,#p0::-webkit-calendar-picker-in
 #vX .xcs input[type=checkbox]{width:22px;height:22px;margin:0;padding:0;accent-color:#AF2E32}
 #vX .xhint,#vX .xwhere{font:400 14px/1.5 system-ui,Arial,sans-serif;color:#999;letter-spacing:0}
 #vX .xwhere{margin-top:10px}#vX #xerr{color:#ff9292;font-size:16px}
+#vX .ximg-wrap{margin-top:18px}
+#vX .ximg-bg{background:#f3f3f3;border-radius:10px;padding:14px 18px;display:inline-flex;align-items:center;justify-content:center;max-width:100%;box-sizing:border-box}
+#vX .ximg-bg img{max-width:100%;max-height:160px;width:auto;height:auto;object-fit:contain;display:block;cursor:zoom-in}
+#vX .ximg-ed .ximg-bg img{cursor:default;max-height:120px}
+#vX .ximg-ed input[type=file]{width:100%;color:#ddd;font:400 16px system-ui,Arial,sans-serif}
+#vX #xrmimg{margin-top:8px;min-height:40px;height:auto;padding:8px 14px;font:600 15px system-ui,Arial,sans-serif}
+#vX .ximg-lg{position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:12000;display:flex;align-items:center;justify-content:center;padding:24px;cursor:zoom-out}
+#vX .ximg-lg[hidden]{display:none!important}
+#vX .ximg-lg .ximg-bg{padding:28px 32px;border-radius:14px;max-width:min(92vw,900px);max-height:88vh;cursor:default}
+#vX .ximg-lg .ximg-bg img{max-width:min(86vw,860px);max-height:80vh;cursor:default}
+
 </style>
 <div class="xh">MANUS <small id="xcnt"></small></div>
 <div class="xs" id="xsub"></div>
 <div class="xl" id="xlist"></div>
 <div class="xf" id="xform"><div class="xfh" id="xfh"></div><div class="xhint">Visa i (välj en eller flera). Samma block redigeras i alla valda flikar. Pilar flyttar bara i aktuell flik. Ta bort raderar överallt efter bekräftelse.</div><div class="xcs" id="xcs" role="group" aria-label="Visa blocket i kategorier"></div><div id="xerr" role="alert"></div><label for="xti">RUBRIK</label><input id="xti" maxlength="80" placeholder="t.ex. Halva potten" autocomplete="off"><label for="xtx">TEXT</label><textarea id="xtx" placeholder="Texten som ska läsas upp"></textarea>
+<div class="ximg-ed"><label for="xfile">BILD</label><p class="xhint">Bara i manuset, visas inte på skärm eller jumbotron. Logotyper behåller transparens.</p><input id="xfile" type="file" accept="image/*,image/png,image/jpeg,image/svg+xml,image/webp"><div id="xprev" class="ximg-wrap" hidden><span class="ximg-bg"><img id="xprevimg" alt="Förhandsvisning"></span><button type="button" id="xrmimg">Ta bort bild</button></div></div>
+
 <div class="xb"><button class="pri" id="xadd">LÄGG TILL BLOCK</button><button id="xcan" style="display:none">AVBRYT</button></div></div></main>
 <div class="bar"><button id="save">SPARA TILL PROTOKOLL<small>Ctrl+Enter</small></button><span style="color:#777;align-self:center;font-size:15px">Enter/Tab = nästa fält (mål: mål → assist → assist → tid; utvisning: nummer → typ → tid → nästa lag) · Ctrl+Enter/Ctrl+S = spara till protokoll · ↑/↓ eller P i tidsfält = byt period · Esc = rensa fliken · byt flik: <span class="kh">Alt+1–4 eller F1–F4 (1–4</span>, ←/→ när du inte står i ett fält) · + = stega utvisningstid</span></div>
 <div id="roster"></div>
@@ -579,49 +592,89 @@ g.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();$('lm
  del.forEach(k=>localStorage.removeItem(k));sessionStorage.setItem('lmSyncMsg','Modulen nollställd ('+del.length+' poster rensade)');location.reload()}})();</script>
 
 
-<script>/* MANUS-flik: shared entries in several existing categories. Storage v3, same keys. */
-(()=>{const KEY='speaker_manus_v1',SEL='speaker_manus_cat_v1',CATS=[['pre','Pregame'],['pb','Match'],['paus','Paus'],['post','Postgame']],CK=CATS.map(c=>c[0]),CN=Object.fromEntries(CATS);
-let B=[],cat='pre',ed=null,selected=['pre'],sure=null,st=null;
+<script>/* MANUS-flik: shared entries in several existing categories. Storage v4, same keys. Images are speaker-only (never on screens). */
+(()=>{const KEY='speaker_manus_v1',SEL='speaker_manus_cat_v1',VER=4,CATS=[['pre','Pregame'],['pb','Match'],['paus','Paus'],['post','Postgame']],CK=CATS.map(c=>c[0]),CN=Object.fromEntries(CATS);
+const IDB_NAME='speaker_manus_img_v1',IDB_STORE='blobs',INLINE_MAX=180000,MAX_LOGO=800,MAX_PHOTO=1200,MAX_FILE=15*1024*1024;
+let B=[],cat='pre',ed=null,selected=['pre'],sure=null,st=null,draftImg=null,imgGone=false;
+const imgCache=new Map();
 const $=id=>document.getElementById(id);
 const normalCats=b=>{const a=Array.isArray(b.cats)?b.cats:[b.cat];const v=[...new Set(a.filter(c=>CK.includes(c)))];return v.length?v:['pre']};
-const load=()=>{let raw=null;try{raw=localStorage.getItem(KEY);const o=JSON.parse(raw);B=o&&Array.isArray(o.blocks)?o.blocks.filter(b=>b&&typeof b.text==='string').map((b,i)=>{const cats=normalCats(b),order={};cats.forEach(c=>order[c]=b.order&&Number.isFinite(b.order[c])?b.order[c]:i);return{id:b.id||Date.now()+'-'+i,title:String(b.title||''),text:b.text,cats,cat:cats[0],order}}):[];
- if(o&&o.v!==3){if(raw&&localStorage.getItem(KEY+'_bak_v3')==null)localStorage.setItem(KEY+'_bak_v3',raw);save()}
+const normImg=img=>{if(!img||typeof img!=='object')return null;const mime=String(img.mime||'');const ok=/^image\/(png|jpeg|jpg|svg\+xml|webp|gif)$/i.test(mime)||(typeof img.data==='string'&&img.data.startsWith('data:image/'));if(!ok)return null;const rec={id:String(img.id||('i'+Date.now().toString(36))),mime:mime||'image/png',name:String(img.name||'').slice(0,80),w:Number(img.w)||0,h:Number(img.h)||0,kind:img.kind==='photo'?'photo':'logo'};if(typeof img.data==='string'&&img.data.indexOf('data:image/')===0&&img.data.length<=250000)rec.data=img.data;return rec};
+const load=()=>{let raw=null;try{raw=localStorage.getItem(KEY);const o=JSON.parse(raw);B=o&&Array.isArray(o.blocks)?o.blocks.filter(b=>b&&typeof b.text==='string').map((b,i)=>{const cats=normalCats(b),order={};cats.forEach(c=>order[c]=b.order&&Number.isFinite(b.order[c])?b.order[c]:i);const img=normImg(b.img);const row={id:b.id||Date.now()+'-'+i,title:String(b.title||''),text:b.text,cats,cat:cats[0],order};if(img)row.img=img;return row}):[];
+ if(o&&o.v!==VER){if(raw&&localStorage.getItem(KEY+'_bak_v'+VER)==null)localStorage.setItem(KEY+'_bak_v'+VER,raw);save()}
  }catch(e){B=[]}
  try{const c=localStorage.getItem(SEL);if(CK.includes(c))cat=c}catch(e){}selected=[cat]};
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({v:3,blocks:B}))}catch(e){$('xerr').textContent='Kunde inte spara lokalt. Kontrollera webbläsarens lagring.'}};
+const persistable=()=>B.map(b=>{if(!b.img)return b;const img={id:b.img.id,mime:b.img.mime,name:b.img.name,w:b.img.w,h:b.img.h,kind:b.img.kind};if(b.img.data&&b.img.data.length<=INLINE_MAX)img.data=b.img.data;return{...b,img}});
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({v:VER,blocks:persistable()}))}catch(e){try{const slim=B.map(b=>{if(!b.img)return b;const{data,...img}=b.img;return{...b,img};});localStorage.setItem(KEY,JSON.stringify({v:VER,blocks:slim}))}catch(e2){$('xerr').textContent='Kunde inte spara lokalt. Kontrollera webbläsarens lagring.'}}};
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const inCat=c=>B.filter(b=>b.cats.includes(c)).sort((a,b)=>a.order[c]-b.order[c]);
 const nextOrder=c=>Math.max(-1,...B.filter(b=>b.cats.includes(c)).map(b=>b.order[c]))+1;
-const reset=()=>{ed=null;selected=[cat];$('xti').value='';$('xtx').value='';$('xerr').textContent='';$('xadd').textContent='LÄGG TILL BLOCK';$('xcan').style.display='none';$('xform').classList.remove('edit');form()};
+const idbOpen=()=>new Promise((res,rej)=>{if(typeof indexedDB==='undefined'){res(null);return}const r=indexedDB.open(IDB_NAME,1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains(IDB_STORE))r.result.createObjectStore(IDB_STORE)};r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)});
+const idbGet=async id=>{try{const db=await idbOpen();if(!db)return null;return await new Promise(res=>{const q=db.transaction(IDB_STORE,'readonly').objectStore(IDB_STORE).get(id);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)})}catch(e){return null}};
+const idbPut=async(id,rec)=>{try{const db=await idbOpen();if(!db)return false;return await new Promise(res=>{const q=db.transaction(IDB_STORE,'readwrite').objectStore(IDB_STORE).put(rec,id);q.onsuccess=()=>res(true);q.onerror=()=>res(false)})}catch(e){return false}};
+const idbDel=async id=>{try{const db=await idbOpen();if(!db)return;await new Promise(res=>{const q=db.transaction(IDB_STORE,'readwrite').objectStore(IDB_STORE).delete(id);q.onsuccess=()=>res();q.onerror=()=>res()})}catch(e){}};
+const dropImg=async img=>{if(!img||!img.id)return;imgCache.delete(img.id);await idbDel(img.id)};
+const srcOf=async img=>{if(!img)return '';if(imgCache.has(img.id))return imgCache.get(img.id);if(typeof img.data==='string'&&img.data.indexOf('data:')===0){imgCache.set(img.id,img.data);return img.data}const rec=await idbGet(img.id);if(rec&&typeof rec.data==='string'){imgCache.set(img.id,rec.data);if(!img.data)img.data=rec.data;return rec.data}return ''};
+const persistImg=async rec=>{if(!rec)return null;const meta={id:rec.id,mime:rec.mime,name:rec.name||'',w:rec.w||0,h:rec.h||0,kind:rec.kind||'logo'};if(rec.data){imgCache.set(rec.id,rec.data);const ok=await idbPut(rec.id,{mime:rec.mime,data:rec.data,name:meta.name,w:meta.w,h:meta.h,kind:meta.kind});if(!ok){if(rec.data.length<=INLINE_MAX)meta.data=rec.data;else throw new Error('Kunde inte spara bilden lokalt.')}}return meta};
+function canvasHasAlpha(c){try{const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;for(let i=3;i<d.length;i+=4)if(d[i]<255)return true;return false}catch(e){return true}}
+function loadBitmap(file){if(typeof createImageBitmap==='function')return createImageBitmap(file);return new Promise((res,rej)=>{const url=URL.createObjectURL(file);const img=new Image();img.onload=()=>{URL.revokeObjectURL(url);res(img)};img.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('Kunde inte läsa bilden.'))};img.src=url})}
+async function processFile(file){if(!file)throw new Error('Ingen fil vald.');if(file.size>MAX_FILE)throw new Error('Bilden är för stor (max 15 MB).');const type=(file.type||'').toLowerCase();const name=file.name||'bild';
+ if(type==='image/svg+xml'||/\.svg$/i.test(name)){const text=await file.text();if(text.length>400000)throw new Error('SVG-filen är för stor.');const safe=text.replace(/<script[\s\S]*?<\/script>/gi,'').replace(/\bon\w+\s*=/gi,' data-x=');return{id:'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,8),mime:'image/svg+xml',name,w:0,h:0,kind:'logo',data:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(safe)}}
+ const bmp=await loadBitmap(file);const srcW=bmp.naturalWidth||bmp.width,srcH=bmp.naturalHeight||bmp.height;if(!srcW||!srcH)throw new Error('Kunde inte läsa bilden.');
+ let keepAlpha=type!=='image/jpeg'&&type!=='image/jpg';
+ if(keepAlpha){const probe=document.createElement('canvas');const ps=Math.min(1,200/Math.max(srcW,srcH));probe.width=Math.max(1,Math.round(srcW*ps));probe.height=Math.max(1,Math.round(srcH*ps));probe.getContext('2d').drawImage(bmp,0,0,probe.width,probe.height);keepAlpha=canvasHasAlpha(probe)}
+ const max=keepAlpha?MAX_LOGO:MAX_PHOTO;const scale=Math.min(1,max/Math.max(srcW,srcH));const w=Math.max(1,Math.round(srcW*scale)),h=Math.max(1,Math.round(srcH*scale));
+ const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(bmp,0,0,w,h);if(bmp.close)try{bmp.close()}catch(e){}
+ const mime=keepAlpha?'image/png':'image/jpeg';const data=keepAlpha?c.toDataURL('image/png'):c.toDataURL('image/jpeg',0.85);
+ if(!data||data.length<20)throw new Error('Kunde inte behandla bilden.');
+ return{id:'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,8),mime,name,w,h,kind:keepAlpha?'logo':'photo',data}}
+function showPrev(img){const wrap=$('xprev'),pic=$('xprevimg');if(!wrap||!pic)return;if(!img){wrap.hidden=true;pic.removeAttribute('src');return}wrap.hidden=false;srcOf(img).then(s=>{if(!s){wrap.hidden=true;return}pic.src=s})}
+function clearFile(){const f=$('xfile');if(f)f.value=''}
+const reset=()=>{ed=null;selected=[cat];draftImg=null;imgGone=false;clearFile();showPrev(null);$('xti').value='';$('xtx').value='';$('xerr').textContent='';$('xadd').textContent='LÄGG TILL BLOCK';$('xcan').style.display='none';$('xform').classList.remove('edit');form()};
 const form=()=>{$('xfh').textContent=ed!=null?'ÄNDRA GEMENSAMT BLOCK':'NYTT BLOCK';$('xcs').querySelectorAll('input').forEach(b=>b.checked=selected.includes(b.value))};
 const move=(id,d)=>{const L=inCat(cat),i=L.findIndex(b=>b.id===id),n=L[i+d];if(!n)return;[L[i].order[cat],n.order[cat]]=[n.order[cat],L[i].order[cat]];save();draw()};
 const goBlock=id=>{const e=[...$('xlist').children].find(k=>String(k.dataset.id)===String(id));if(e)e.scrollIntoView({block:'center',behavior:'smooth'})};
 const pick=c=>{if(c===cat)return;cat=c;try{localStorage.setItem(SEL,c)}catch(e){}reset();sure=null;draw()};
+function closeLight(){const lg=$('xlight');if(lg)lg.hidden=true}
+function openLight(img){const lg=$('xlight'),pic=$('xlightimg');if(!lg||!pic||!img)return;srcOf(img).then(s=>{if(!s)return;pic.src=s;lg.hidden=false})}
+function fillImgs(root){(root||$('xlist')).querySelectorAll('img[data-img]').forEach(pic=>{const id=pic.getAttribute('data-img');const b=B.find(x=>x.img&&x.img.id===id);if(!b)return;srcOf(b.img).then(s=>{if(s)pic.src=s})})}
 function draw(){const L=$('xlist'),T=inCat(cat);L.innerHTML='';$('xcnt').textContent=B.length?B.length+' block totalt':'';
  [...$('xsub').children].forEach(b=>{b.classList.toggle('on',b.dataset.c===cat);b.querySelector('small').textContent=inCat(b.dataset.c).length});form();
  if(!T.length){L.appendChild(el('div','xe','Inga block i '+CN[cat]+' ännu. Skriv en rubrik och en text nedanför och tryck Lägg till block.'));return}
  T.forEach((b,i)=>{const k=el('div','xk');k.dataset.id=b.id;
- const m=el('div'),hd=el('div','xm');hd.appendChild(el('div','xt',b.title||'(utan rubrik)'));m.appendChild(hd);m.appendChild(el('div','xwhere',b.cats.map(c=>CN[c]).join(' · ')));m.appendChild(el('div','xx',b.text));k.appendChild(m);
+ const m=el('div'),hd=el('div','xm');hd.appendChild(el('div','xt',b.title||'(utan rubrik)'));m.appendChild(hd);m.appendChild(el('div','xwhere',b.cats.map(c=>CN[c]).join(' · ')));m.appendChild(el('div','xx',b.text));
+ if(b.img){const wrap=el('div','ximg-wrap'),bg=el('span','ximg-bg'),pic=document.createElement('img');pic.alt=b.img.name||'Bild i manus';pic.setAttribute('data-img',b.img.id);pic.onclick=e=>{e.stopPropagation();openLight(b.img)};bg.appendChild(pic);wrap.appendChild(bg);wrap.title='Visa större';m.appendChild(wrap)}
+ k.appendChild(m);
  const c=el('div','xc'),up=el('button','up','▲'),dn=el('button','dn','▼'),ea=el('button','ed','Redigera'),de=el('button','dl',sure===b.id?'Radera överallt?':'Ta bort');
  up.title='Flytta upp endast i '+CN[cat];dn.title='Flytta ned endast i '+CN[cat];up.setAttribute('aria-label',up.title);dn.setAttribute('aria-label',dn.title);up.disabled=i===0;dn.disabled=i===T.length-1;de.title='Radera blocket från alla valda kategorier: '+b.cats.map(c=>CN[c]).join(', ');
  up.onclick=()=>move(b.id,-1);dn.onclick=()=>move(b.id,1);
- ea.onclick=()=>{ed=b.id;selected=[...b.cats];$('xti').value=b.title;$('xtx').value=b.text;$('xerr').textContent='';$('xadd').textContent='SPARA ÄNDRING';$('xcan').style.display='';$('xform').classList.add('edit');form();$('xform').scrollIntoView({block:'end',behavior:'smooth'});$('xtx').focus({preventScroll:true})};
+ ea.onclick=()=>{ed=b.id;selected=[...b.cats];draftImg=b.img?{...b.img}:null;imgGone=false;clearFile();showPrev(draftImg);$('xti').value=b.title;$('xtx').value=b.text;$('xerr').textContent='';$('xadd').textContent='SPARA ÄNDRING';$('xcan').style.display='';$('xform').classList.add('edit');form();$('xform').scrollIntoView({block:'end',behavior:'smooth'});$('xtx').focus({preventScroll:true})};
  if(sure===b.id)de.classList.add('sure');
- de.onclick=()=>{if(sure===b.id){clearTimeout(st);sure=null;B=B.filter(x=>x.id!==b.id);if(ed===b.id)reset();save();draw()}else{sure=b.id;clearTimeout(st);st=setTimeout(()=>{sure=null;draw()},4000);draw()}};
- c.append(up,dn,ea,de);hd.appendChild(c);L.appendChild(k)})}
-$('xadd').onclick=()=>{const t=$('xti').value.trim(),x=$('xtx').value.replace(/\s+$/,'');if(!t&&!x.trim()){$('xti').focus();return}
+ de.onclick=()=>{if(sure===b.id){clearTimeout(st);sure=null;const gone=B.find(x=>x.id===b.id);B=B.filter(x=>x.id!==b.id);if(gone&&gone.img)dropImg(gone.img);if(ed===b.id)reset();save();draw()}else{sure=b.id;clearTimeout(st);st=setTimeout(()=>{sure=null;draw()},4000);draw()}};
+ c.append(up,dn,ea,de);hd.appendChild(c);L.appendChild(k)});
+ fillImgs(L)}
+async function submit(){const t=$('xti').value.trim(),x=$('xtx').value.replace(/\s+$/,'');if(!t&&!x.trim()){$('xti').focus();return}
  if(!selected.length){$('xerr').textContent='Välj minst en kategori för blocket.';$('xcs').querySelector('input').focus();return}
- let id;if(ed!=null){const b=B.find(z=>z.id===ed);id=ed;if(b){const order={};selected.forEach(c=>order[c]=b.cats.includes(c)?b.order[c]:nextOrder(c));b.title=t;b.text=x;b.cats=[...selected];b.cat=selected[0];b.order=order;if(!selected.includes(cat)){cat=selected[0];try{localStorage.setItem(SEL,cat)}catch(e){}}}}
- else{id=Date.now()+'-'+Math.random().toString(36).slice(2);const order={};selected.forEach(c=>order[c]=nextOrder(c));B.push({id,title:t,text:x,cats:[...selected],cat:selected[0],order})}
- reset();save();draw();goBlock(id)};
+ const prev=ed!=null?B.find(z=>z.id===ed):null;let imgField=null;
+ if(imgGone){if(prev&&prev.img)await dropImg(prev.img)}
+ else if(draftImg&&draftImg.data&&(!prev||!prev.img||draftImg.id!==prev.img.id||!prev.img.data&&draftImg.data)){if(prev&&prev.img&&prev.img.id!==draftImg.id)await dropImg(prev.img);imgField=await persistImg(draftImg)}
+ else if(prev&&prev.img&&!imgGone)imgField=await persistImg({...prev.img,data:prev.img.data||draftImg&&draftImg.data});
+ let id;if(ed!=null){const b=prev;id=ed;if(b){const order={};selected.forEach(c=>order[c]=b.cats.includes(c)?b.order[c]:nextOrder(c));b.title=t;b.text=x;b.cats=[...selected];b.cat=selected[0];b.order=order;if(imgField)b.img=imgField;else delete b.img;if(!selected.includes(cat)){cat=selected[0];try{localStorage.setItem(SEL,cat)}catch(e){}}}}
+ else{id=Date.now()+'-'+Math.random().toString(36).slice(2);const order={};selected.forEach(c=>order[c]=nextOrder(c));const row={id,title:t,text:x,cats:[...selected],cat:selected[0],order};if(imgField)row.img=imgField;B.push(row)}
+ reset();save();draw();goBlock(id)}
+$('xadd').onclick=()=>{submit().catch(e=>$('xerr').textContent=(e&&e.message)||'Kunde inte spara.')};
 $('xcan').onclick=reset;
+if($('xfile'))$('xfile').onchange=()=>{const f=$('xfile').files&&$('xfile').files[0];if(!f)return;$('xerr').textContent='Behandlar bild…';processFile(f).then(rec=>{draftImg=rec;imgGone=false;showPrev(rec);$('xerr').textContent=''}).catch(e=>{clearFile();$('xerr').textContent=(e&&e.message)||'Kunde inte läsa bilden.'})};
+if($('xrmimg'))$('xrmimg').onclick=()=>{draftImg=null;imgGone=true;clearFile();showPrev(null)};
+if(!$('xlight')){const lg=el('div','ximg-lg');lg.id='xlight';lg.hidden=true;lg.setAttribute('role','dialog');lg.setAttribute('aria-label','Bild i manus');const bg=el('span','ximg-bg');const pic=document.createElement('img');pic.id='xlightimg';pic.alt='';bg.appendChild(pic);lg.appendChild(bg);lg.addEventListener('click',e=>{if(e.target!==pic)closeLight()});($('vX')||document.body).appendChild(lg)}
+addEventListener('keydown',e=>{if(e.key==='Escape')closeLight()});
 CATS.forEach(([k,n])=>{const b=el('button','',n);b.dataset.c=k;b.appendChild(el('small','','0'));b.onclick=()=>pick(k);$('xsub').appendChild(b);const label=el('label','xchoice'),s=el('input');s.type='checkbox';s.value=k;s.id='xcat-'+k;label.append(s,document.createTextNode(n));s.onchange=()=>{selected=CK.filter(c=>c===k?s.checked:selected.includes(c));$('xerr').textContent=''};$('xcs').appendChild(label)});
 const tb=$('tabs'),b=document.createElement('button');b.id='xtab';b.innerHTML='<span class="tl">Manus</span><span class="ts">Manus</span>';tb.appendChild(b);
 const VS=['vG','vM','vP','vS','vR','vL'];
-const show=()=>{VS.forEach(v=>$(v).style.display='none');$('vX').style.display='';$('save').style.display='none';$('roster').style.display='none';V='X';[...tb.children].forEach(x=>x.classList.toggle('on',x===b));draw()};
-b.onclick=show;const sv=setView;setView=function(v){$('vX').style.display='none';b.classList.remove('on');return sv.apply(this,arguments)};
+const show=()=>{VS.forEach(v=>$(v).style.display='none');$('vX').style.display='';$('save').style.display='none';$('roster').style.display='none';const sp=$('spPick');if(sp){sp.classList.remove('on');sp.hidden=true}V='X';[...tb.children].forEach(x=>x.classList.toggle('on',x===b));draw()};
+b.onclick=show;const sv=setView;setView=function(v){$('vX').style.display='none';b.classList.remove('on');closeLight();return sv.apply(this,arguments)};
 addEventListener('keydown',e=>{if(V!=='X')return;if(/^F\d+$/.test(e.key)||e.altKey)return;e.stopPropagation()},true);
 addEventListener('storage',e=>{if(e.key===KEY||e.key===SEL){load();if(V==='X')draw()}});
-load();form();window.MANUS={get blocks(){return B},get cat(){return cat}}})();
+load();form();window.MANUS={get blocks(){return B},get cat(){return cat},VER,processFile,srcOf,CATS}})();
 </script>
 <footer id="demofoot">© 2026 Daniel Elfström · Demo</footer></body></html>

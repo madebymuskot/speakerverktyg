@@ -10,7 +10,7 @@ MK.LocalTransport={ // BroadcastChannel + localStorage (samma dator)
 };
 // Exempel på framtida transport: {init(onRemote){...ws.onmessage...}, load(){return null}, publish(s){ws.send(JSON.stringify(s))}}
 MK.defaults=()=>({v:0,home:'Piteå HC',away:'Kalix HC',goals:[0,0],shots:[0,0],period:'P1',
-  len:{P:20,PAUS:18,PRE:60,WU:40,WUL:20,OT:5,PB:70,PBS:60,PBN:0,WUN:0},clock:{running:false,remain:20*60000,startedAt:0},pens:[[],[]],timeout:null,pid:1,ev:[],startTime:'19:00',startDate:'2026-11-27'});
+  len:{P:20,PAUS:18,PRE:60,WU:40,WUL:20,OT:5,PB:70,PBS:60,PBN:0,WUN:0},clock:{running:false,remain:20*60000,startedAt:0},pens:[[],[]],timeout:null,pid:1,ev:[],startTime:'19:00',startDate:'2026-11-27',gid:'1112977'});
 MK.init=function(transports){MK.transports=transports||[MK.LocalTransport];let s=null;
   for(const t of MK.transports){t.init(r=>{if(!MK.state||r.v>=MK.state.v){MK.state=r;MK.emit()}});s=s||t.load()}
   MK.state=Object.assign(MK.defaults(),s||{});if(!MK.state.len.v18){if(MK.state.len.PAUS===15)MK.state.len.PAUS=18;MK.state.len.v18=1}MK.state.pens.forEach(a=>a.forEach(p=>{p.kind=p.kind||(p.min===10?'mis':p.min===5?'maj':'min')}));return MK.state};
@@ -218,7 +218,7 @@ MK.todHide=id=>{const f=()=>{const e=document.getElementById(id);if(e&&MK.state)
 // HIDDEN-SCREENS: skärmar som Daniel lagt åt sidan. De döljs i Klockas Utgångar-lista (och i startsidornas länkar, se index.html/matchklocka/index.html)
 // men sidorna fungerar vid direkt URL och räknas alltid som PÅ. Ta bort en nyckel ur listan nedan för att få tillbaka den i Utgångar.
 MK.HIDDEN_OUTPUTS=['tv','scorebug','mal','utv'];
-MK.ALL_OUTPUTS=[['jumbo','Jumbotron'],['jumboNdi','NDI Jumbotron'],['tv','TV'],['scorebug','NDI Scorebug'],['mal','NDI Målgrafik'],['utv','NDI Utvisningsgrafik'],['omkl','Omklädningsrum'],['domare','Domarskärm']];
+MK.ALL_OUTPUTS=[['jumbo','Jumbotron'],['jumboNdi','NDI Jumbotron'],['tv','TV'],['scorebug','NDI Scorebug'],['mal','NDI Målgrafik'],['utv','NDI Utvisningsgrafik'],['omkl','Omklädningsrum'],['domare','Domarskärm'],['bas0','Båsskärm hemma'],['bas1','Båsskärm borta']];
 MK.OUTPUTS=MK.ALL_OUTPUTS.filter(o=>!MK.HIDDEN_OUTPUTS.includes(o[0]));
 MK.outOn=k=>{if(MK.HIDDEN_OUTPUTS.includes(k))return true;/* NDI Jumbotron är en sändare – av tills den kryssas i (övriga skärmar är på tills de kryssas ur) */if(k==='jumboNdi')return !!(MK.state&&MK.state.outputs&&MK.state.outputs[k]===true);return !(MK.state&&MK.state.outputs&&MK.state.outputs[k]===false)};
 MK.setOutput=(k,on)=>{MK.state.outputs=Object.assign({},MK.state.outputs);MK.state.outputs[k]=!!on;MK.save()};

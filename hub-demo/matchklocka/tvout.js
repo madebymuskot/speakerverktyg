@@ -35,7 +35,7 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(T))}catch(e){}pushSo
 /* ---------- WebSocket ---------- */
 let ws=null,status='off',detail='',tries=0,rt=null,logLines=[],lastMsg='';
 const blockedWhy=u=>{if(location.protocol!=='https:')return '';let h='';try{h=new URL(u.replace(/^ws/,'http')).hostname}catch(e){return 'Ogiltig adress'}
-  if(/^ws:/i.test(u)&&!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(h))return 'Webbläsaren blockerar ws:// till annan dator från den här https-sidan. Kör bridgen på samma dator som Klocka (ws://bridge) eller öppna Klocka från bridgens egen adress (adressen till Klocka).';return ''};
+  if(/^ws:/i.test(u)&&!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(h))return 'Webbläsaren blockerar ws:// till annan dator från den här https-sidan. Kör bridgen på samma dator som Klocka (ws://bridge) eller öppna Klocka från bridgens egen adress (http://'+h+':'+PORT+'/matchklocka/kontroll.html).';return ''};
 function setStatus(s,d){status=s;detail=d||'';drawStatus()}
 function connect(){clearTimeout(rt);if(ws){try{ws.onclose=ws.onerror=ws.onmessage=ws.onopen=null;ws.close()}catch(e){}ws=null}
   if(!T.on){setStatus('off');return}setStatus('blocked','Demo – ingen TV-bridge')}

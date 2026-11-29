@@ -293,4 +293,4 @@ const tick=()=>{const b=$('hClk');if(!b)return;const s=S,n=Date.now();
   sub=s.period==='SLUT'?'':u?'kvar '+up(r):(s.period==='PAUS'?'gått ':'spelat ')+up(L-r)}
  if(s.timeout&&s.timeout.endsAt>n)sub='TIMEOUT '+dn(s.timeout.endsAt-n);/* powerbreak visas i remsan överst (pbstrip) */
  set('hCp',per);set('hCk',k);set('hCs',sub);b.classList.toggle('run',run)};
-setInterval(tick,100);tick()})();</script><script src="period-lock.js"></script></body></html><footer style="color:#777;font-size:12px;text-align:center;margin:24px 0 10px;opacity:.8">© 2026 Daniel Elfström · Demo</footer></body></html>
+setInterval(tick,100);tick()})();</script><script src="period-lock.js"></script><script src="demo-match.js"></script></body></html><footer style="color:#777;font-size:12px;text-align:center;margin:24px 0 10px;opacity:.8">© 2026 Daniel Elfström · Demo</footer></body></html>

@@ -357,7 +357,7 @@ let D={"id": "1112977", "refs": [{"role": "Huvuddomare", "name": "Marcus Rosenbe
 const LUORD=t=>{const P=t.players,ln=x=>parseInt(String(x.line||'').replace(/\D/g,''))||0,gk=P.filter(x=>x.pos==='Målvakt'),sk=P.filter(x=>x.pos!=='Målvakt'&&x.line),ex=P.filter(x=>x.pos!=='Målvakt'&&!x.line);
  if(sk.length>1&&ln(sk[0])>ln(sk[sk.length-1])){sk.reverse();gk.reverse()}
  if(t._num){const r=x=>x.pos==='Back'?0:1;sk.sort((a,b)=>ln(a)-ln(b)||r(a)-r(b))}t.players=gk.concat(sk,ex);delete t._num;return t};
-const LAG=D0.lag||(D0.u18?'U18':'A');const OVK='speakerapp_override_'+LAG.toLowerCase();D=(()=>{try{const o=JSON.parse(localStorage.getItem(OVK));if(o&&o.teams&&o.teams.length>1){if(String(o.gid||o.id)===String(D0.gid||D0.id))return D0;o.teams.forEach(t=>{(t.players||[]).forEach(p=>{if(/^\d+$/.test(p.line||''))p.line='Line '+p.line});t._num=1;LUORD(t)});return o}}catch(e){}return D0})();let T=0,V='G';
+const LAG=D0.lag||(D0.u18?'U18':'A');const OVK='speakerapp_override_'+LAG.toLowerCase();D=(()=>{try{const o=JSON.parse(localStorage.getItem(OVK));if(o&&o.teams&&o.teams.length>1){if(!o.demo&&String(o.gid||o.id)===String(D0.gid||D0.id))return D0;o.teams.forEach(t=>{(t.players||[]).forEach(p=>{if(/^\d+$/.test(p.line||''))p.line='Line '+p.line});t._num=1;LUORD(t)});return o}}catch(e){}return D0})();let T=0,V='G';
 const $=id=>document.getElementById(id);
 const S=D.teams.map(()=>({g:['','',''],p:['',''],t:['',''],y:''}));
 const NM=i=>{const w=D.teams[i].name.trim().split(/\s+/);return w.length>1&&/^(SK|IF|IK|BK|IFK|AIK|HC|HK)$/.test(w[0])?w[1]:w[0]};
@@ -707,7 +707,7 @@ function skRender(){const el=$('skott');if(!el)return;const d=SKD,n=4,hd=['P1','
  let h='<h2>Skott</h2><table><tr><th></th>'+hd.map(x=>'<th>'+x+'</th>').join('')+'<th>Totalt</th></tr>';
  D.teams.forEach((t,i)=>{const x=d&&d[i];h+='<tr><td>'+esc(NM(i))+'</td>'+hd.map((_,k)=>'<td>'+(x&&x.per[k]!=null?x.per[k]:'–')+'</td>').join('')+'<td class="tot">'+(x?x.tot:'–')+'</td></tr>'});
  el.innerHTML=h+'</table><div class="upd">'+(SKT?'uppdaterad '+SKT:'')+'</div>'}
-function skFetch(){if(!D.gid){skRender();return}fetch('https://stats.swehockey.se/Game/Events/'+D.gid,{cache:'no-store'}).then(r=>r.ok?r.text():Promise.reject()).then(h=>{const r=skParse(h);if(r){SKD=r;const z=new Date();SKT=String(z.getHours()).padStart(2,'0')+':'+String(z.getMinutes()).padStart(2,'0')}skRender()}).catch(()=>skRender())}
+function skFetch(){if(!D.gid){skRender();return}if(D.demo&&window.DEMO_MATCH&&DEMO_MATCH.shots){SKD=DEMO_MATCH.shots;SKT='demo 27/11';skRender();return}fetch('https://stats.swehockey.se/Game/Events/'+D.gid,{cache:'no-store'}).then(r=>r.ok?r.text():Promise.reject()).then(h=>{const r=skParse(h);if(r){SKD=r;const z=new Date();SKT=String(z.getHours()).padStart(2,'0')+':'+String(z.getMinutes()).padStart(2,'0')}skRender()}).catch(()=>skRender())}
 function skTick(){if(V=='R'&&!document.hidden)skFetch()}
 try{skRender();skFetch();setInterval(skTick,60000)}catch(e){}
 try{const _tt='Speaker';document.title=_tt;const _m=document.createElement('meta');_m.name='apple-mobile-web-app-title';_m.content=_tt;document.head.appendChild(_m)}catch(e){}</script><div style="text-align:center;font-size:11px;color:#777;padding:14px 0 10px;opacity:.8">© 2026 Daniel Elfström</div><script>/* Matchklocka-koppling: föreslår speltid (förfluten tid i perioden) vid senaste klockstopp. No-op utan klocka. */
@@ -729,7 +729,7 @@ const show=()=>{const n=v.value.replace(/\D/g,'');rd.textContent=n?'Dagens publi
 const saved=localStorage.getItem(K);if(saved)v.value=saved;show();
 v.oninput=()=>{v.value=v.value.replace(/\D/g,'');localStorage.setItem(K+'_m','1');localStorage.setItem(K,v.value);show()};
 const now=()=>{const z=new Date();return String(z.getHours()).padStart(2,'0')+':'+String(z.getMinutes()).padStart(2,'0')};
-const get=(force)=>{if(!D.gid){st.textContent='Inget matchnummer';return}st.textContent='Hämtar…';
+const get=(force)=>{if(!D.gid){st.textContent='Inget matchnummer';return}if(D.demo&&window.DEMO_MATCH&&DEMO_MATCH.spectators!=null){const n=String(DEMO_MATCH.spectators);if(force||!localStorage.getItem(K+'_m')||!v.value){v.value=n;localStorage.setItem(K,n);if(force)localStorage.removeItem(K+'_m');show()}st.textContent='demo 27/11: '+fmt(n);return}st.textContent='Hämtar…';
  fetch('https://stats.swehockey.se/Game/Events/'+D.gid,{cache:'no-store'}).then(r=>r.ok?r.text():Promise.reject()).then(h=>{
   const t=h.replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' '),m=t.match(/(?:Spectators|Publik|Åskådare)\s*:?\s*([\d\s.,]+\d)/i),n=m?m[1].replace(/\D/g,''):'';
   if(n&&(force||!localStorage.getItem(K+'_m')||!v.value)){v.value=n;localStorage.setItem(K,n);if(force)localStorage.removeItem(K+'_m');show()}
@@ -989,7 +989,9 @@ g.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();$('lm
   sessionStorage.setItem('lmSyncMsg','Synkad mot matchklockan: match '+gid+sc);
   if(gid===String(D0.gid||D0.id)){localStorage.removeItem(OVK);msg.textContent='Synkad mot matchklockan: match '+gid+' – laddar om…';setTimeout(()=>location.reload(),300);return}
   if(D.manual&&String(D.gid||D.id)===gid){msg.textContent='Synkad mot matchklockan: match '+gid+' (redan laddad)'+sc;sessionStorage.removeItem('lmSyncMsg');return}
-  msg.textContent='Hämtar match '+gid+' från swehockey…';let o;
+  let o;
+  if(S.demo&&window.MKDEMO){o=MKDEMO.speakerPayload();localStorage.setItem(OVK,JSON.stringify(o));msg.textContent='Synkad mot demomatchen: '+o.title+' – laddar om…';sessionStorage.setItem('lmSyncMsg','DEMO · '+o.title);setTimeout(()=>location.reload(),400);return}
+  msg.textContent='Hämtar match '+gid+' från swehockey…';
   try{o=await window.__fetchLineup(gid)}catch(e){
    const R=S.rosters||[];if(R.length<2||!R[0].length){sessionStorage.removeItem('lmSyncMsg');msg.textContent='Kunde inte hämta match '+gid+' ('+e.message+') och klockan saknar laglistor';return}
    const PS={M:'Målvakt',B:'Back',F:'Forward'},n=new Date(),p=x=>String(x).padStart(2,'0');
@@ -1114,4 +1116,4 @@ load();form();window.MANUS={get blocks(){return B},get cat(){return cat},VER,KEY
  const msg=$('lmMsg');if(msg){const k=kg();if(k&&k===cur())msg.textContent='Följer Klockan: match '+k+' – '+D.teams.map(t=>t.name).join(' – ')+(D.fetched?' · Hämtad '+D.fetched.replace(' (manuell)',''):'');else if(!k)msg.textContent='Klockan har ingen match laddad – visar '+D.teams.map(t=>t.name).join(' – ')+' ('+cur()+'). Ladda matchen i Klocka.'}
  function follow(){const k=kg();if(!k||k===cur())return;const gk='spkFollow_'+k;let t=0;try{t=+sessionStorage.getItem(gk)||0}catch(e){}if(Date.now()-t<60000)return;try{sessionStorage.setItem(gk,String(Date.now()))}catch(e){}const s=$('lmS');if(s)s.click()}
  addEventListener('storage',e=>{if(e.key===KEY)follow()});setInterval(follow,5000);setTimeout(follow,800)})();</script>
-<footer id="demofoot">© 2026 Daniel Elfström · Demo</footer></body></html>
+<footer id="demofoot">© 2026 Daniel Elfström · Demo</footer><script src="matchklocka/demo-match.js"></script></body></html>

@@ -38,7 +38,7 @@ const blockedWhy=u=>{if(location.protocol!=='https:')return '';let h='';try{h=ne
   if(/^ws:/i.test(u)&&!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(h))return 'Webbläsaren blockerar ws:// till annan dator från den här https-sidan. Kör bridgen på samma dator som Klocka (ws://bridge) eller öppna Klocka från bridgens egen adress (http://'+h+':'+PORT+'/matchklocka/kontroll.html).';return ''};
 function setStatus(s,d){status=s;detail=d||'';drawStatus()}
 function connect(){clearTimeout(rt);if(ws){try{ws.onclose=ws.onerror=ws.onmessage=ws.onopen=null;ws.close()}catch(e){}ws=null}
-  if(!T.on){setStatus('off');return}setStatus('blocked','Demo – ingen TV-bridge')}
+  if(!T.on){setStatus('off');return}setStatus('blocked',(typeof MK!=='undefined'&&MK&&MK.state&&MK.state.demo)?'DEMO – skickar inte till externa TV-utgångar':'Demo – ingen TV-bridge')}
 let bridgeVer='';
 function later(){clearTimeout(rt);tries++;rt=setTimeout(connect,Math.min(10000,800*Math.min(tries,12)))}
 const open=()=>ws&&ws.readyState===1;

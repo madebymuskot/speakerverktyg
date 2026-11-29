@@ -115,7 +115,7 @@ MK.setPeriod=p=>{MK.commit();const s=MK.state;s.recall=null;s.openSince=null;s.c
 // Mål släpper aldrig en utvisning automatiskt (mål kan dömas bort; spelaren ska sitta kvar tills klockskötaren tar bort utvisningen manuellt).
 /* Händelser (källa till sanning för MÅL och UTVISNING): s.ev=[{id,typ:'Mål'|'Utvisning',t,per,el,rem,ts,del?,nr?,lbl?,min?,pids?,end?}] */
 MK.evT=(s,rem)=>{const L=(s.period==='OT'?s.len.OT||5:s.len.P||20)*60000,f=ms=>{const x=Math.round(Math.max(0,ms)/1000);return String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0')};rem=rem==null?MK.remain(s):rem;return{per:s.period,el:f(L-rem),rem:f(rem)}};
-MK.evAdd=(s,o)=>{s.ev=s.ev||[];const e=Object.assign({id:o.typ[0]+Date.now().toString(36)+Math.random().toString(36).slice(2,5),ts:Date.now()},MK.evT(s),o);s.ev.push(e);return e};
+MK.evAdd=(s,o)=>{s.ev=s.ev||[];const e=Object.assign({id:o.typ[0]+Date.now().toString(36)+Math.random().toString(36).slice(2,5),ts:Date.now()},MK.evT(s),o);if(s&&s.demo)e.demo=1;s.ev.push(e);return e};
 MK.evSync=s=>{(s.ev||[]).forEach(e=>{if(e.typ!=='Utvisning'||e.del||e.end||!e.pids)return;const A=s.pens[e.t]||[];
   if(e.pids.some(id=>A.some(p=>p.id===id&&!p.done&&MK.penLeft(s,p,e.t)>0)))return;
   let at=null;((s.pgone||[])[e.t]||[]).forEach(g=>{if(e.pids.includes(g.p.id)&&g.per===s.period)at=at==null?g.at:Math.min(at,g.at)});
@@ -133,7 +133,7 @@ MK.noteDel=(t,id)=>{const s=MK.state;s.dels=(s.dels||[]).concat(t+':'+id).slice(
 MK.delPen=(t,id)=>{MK.commit();MK.state.recall=null;MK.noteDel(t,id);{const s=MK.state,e=(s.ev||[]).find(e=>e.pids&&e.pids.includes(id)&&!e.del&&!e.end);if(e&&e.pids.every(i=>{const p=s.pens[t].find(q=>q.id===i);return !p||p.left>=MK.fullLen(p)})){e.del=1;e.delTs=Date.now()}}MK.state.pens[t]=MK.state.pens[t].filter(p=>p.id!==id);MK.save()};
 MK.setTimeout_=t=>{MK.stop();MK.state.timeout=t==null?null:{team:t,endsAt:Date.now()+30000};MK.save()};
 MK.newMid=()=>'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
-MK.reset=()=>{const s=MK.defaults();s.mid=MK.newMid();s.home=MK.state.home;s.away=MK.state.away;s.len=MK.state.len;s.preset=MK.state.preset;s.gid=MK.state.gid;s.rosters=MK.state.rosters;s.dir=MK.state.dir;s.swName=MK.state.swName;s.short=MK.state.short;s.homeLogo=MK.state.homeLogo;s.awayLogo=MK.state.awayLogo;s.startTime=MK.state.startTime;s.startDate=MK.state.startDate;s.swStart=MK.state.swStart;s.clock.remain=s.len.P*60000;MK.state=s;MK.save()};
+MK.reset=()=>{const prev=MK.state,s=MK.defaults();s.mid=MK.newMid();s.home=prev.home;s.away=prev.away;s.len=prev.len;s.preset=prev.preset;s.gid=prev.gid;s.rosters=prev.rosters;s.dir=prev.dir;s.swName=prev.swName;s.short=prev.short;s.homeLogo=prev.homeLogo;s.awayLogo=prev.awayLogo;s.startTime=prev.startTime;s.startDate=prev.startDate;s.swStart=prev.swStart;s.demo=prev.demo;s.src=prev.src;s.homeColor=prev.homeColor;s.awayColor=prev.awayColor;s.clock.remain=s.len.P*60000;MK.state=s;MK.save()};
 // Gemensam vy-hjälp för outputs
 MK.view=function(render){MK.init();MK.on(render);const pull=()=>{try{const raw=localStorage.getItem(MK.KEY);if(!raw)return;const r=JSON.parse(raw);if(r&&r.v!=null&&(!MK.state||r.v>MK.state.v)){MK.state=r;MK.emit()}}catch(e){}};const loop=()=>{pull();render(MK.state);requestAnimationFrame(loop)};loop()};
 MK.pensHTML=(s,t,cls)=>s.pens[t].filter(p=>!p.coin&&MK.penLeft(s,p,t)>0).map(p=>{const a=MK.penRunning(s,t,p)||p.kind==='gm';
@@ -151,7 +151,7 @@ MK.cd=x=>x?Math.max(0,x.endsAt-Date.now()):0;
 MK.overlay=s=>{const t=MK.cd(s.timeout),p=MK.cd(s.pb),f=MK.cd(s.pre);if(f>0){const w=MK.warm(s);return{k:'MATCHSTART OM',v:MK.fmtH(f),pre:1,w:w.txt,wph:w.ph}}
   if(t>0)return{k:'TIMEOUT '+(s.timeout.team?s.away:s.home).toUpperCase(),v:MK.fmtP(t)};if(p>0)return{k:'POWERBREAK',v:MK.fmtP(p)};return null};
 // Swehockey (CORS *): lagnamn + laglistor från /Game/LineUps/<gid>
-MK.fetchLineup=async gid=>{const id=String(gid||'');if(typeof window!=='undefined'&&window.__HUBDEMO_LINEUP){const t=window.__HUBDEMO_LINEUP(id);if(t&&t.length>=2)return t}const A=window.AKTUELL;if(A&&A.teams&&A.teams.length>=2&&String(A.gid)===id){const t=A.teams.slice();t.start={date:A.date,time:A.time};return t}throw Error('Demo – ingen Swehockey-anslutning')};
+MK.fetchLineup=async gid=>{const id=String(gid||'');if(MK.state&&MK.state.demo&&window.MKDEMO&&id===MKDEMO.GID)return MKDEMO.lineupTeams();if(typeof window!=='undefined'&&window.__HUBDEMO_LINEUP){const t=window.__HUBDEMO_LINEUP(id);if(t&&t.length>=2)return t}const A=window.AKTUELL;if(A&&A.teams&&A.teams.length>=2&&String(A.gid)===id){const t=A.teams.slice();t.start={date:A.date,time:A.time};return t}throw Error('Demo – ingen Swehockey-anslutning')};
 MK.applyRosters=t=>{const s=MK.state;s.rosters=[((t&&t[0]&&t[0].players)||[]).slice(),((t&&t[1]&&t[1].players)||[]).slice()];if(t&&t[0]&&t[0].name&&t[1]&&t[1].name)s.swName=[t[0].name,t[1].name];MK.save();return s.rosters};
 MK.rosterSig=r=>((r||[]).map(a=>(a||[]).map(p=>String(p.no)+'\t'+(p.name||'')).join('\n')).join('\f'));
 MK.refreshRosters=async raw=>{const id=raw!=null&&String(raw).trim()?raw:(MK.state&&MK.state.gid)||'';const gid=(typeof GameId!=='undefined'&&GameId.resolveGameId)?await GameId.resolveGameId(id):String(id||'').trim();const t=await MK.fetchLineup(gid);MK.applyRosters(t);return t};

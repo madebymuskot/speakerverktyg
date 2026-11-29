@@ -222,4 +222,4 @@ const tick=()=>{let P=null,S=null;try{P=JSON.parse(localStorage.getItem('paisen_
   const x='TOM KASSE – '+nm+' har tagit ut målvakten · '+mmss(n-P.mvs[t]);if(els[t].textContent!==x)els[t].textContent=x});
  document.body.classList.toggle('mvon',!!(els[0]||els[1]));document.documentElement.style.setProperty('--mvh',w.offsetHeight+'px')};
 setInterval(tick,250);tick();addEventListener('storage',e=>{if(e.key==='paisen_v1')tick()})})();</script>
-<script src="zon-core.js"></script><script src="zon-ovr.js"></script><script src="period-lock.js"></script></body></html>
+<script src="zon-core.js"></script><script src="zon-ovr.js"></script><script src="period-lock.js"></script><script src="demo-match.js"></script></body></html>

@@ -38,6 +38,7 @@ window.fetch=function(input,init){
     if(method==='POST'&&init&&init.body){try{Object.assign(window.__HUBDEMO_CFG,JSON.parse(init.body))}catch(e){}}
     return js(Object.assign({ok:true},window.__HUBDEMO_CFG));
   }
+  if(/\/api\/demo-match/i.test(url)){if(window.DEMO_MATCH)return js(Object.assign({ok:true},window.DEMO_MATCH));return raw(new URL('matchklocka/demo-match.json', location.href)).then(r=>r.json()).then(d=>js(Object.assign({ok:true},d))).catch(()=>js({ok:false,error:'Demomatchen saknas'}))}
   if(/\/api\/dagens-matcher/i.test(url))return js({ok:true,date:'2026-11-29',demo:true,matches:[
     {lag:'U14',series:'U14 Pojk Norra A',time:'12:00',date:'2026-11-29',home:'Piteå HC 1',away:'Kiruna IF Ungdom/KIF',homeGame:true,game_id:'1136372',schedule_id:null,arena:'Noliahallen',lineup_status:'ready'},
     {lag:'U18',series:'U18 Div 1 Norr A',time:'15:30',date:'2026-11-29',home:'Piteå HC',away:'Lycksele SK',homeGame:true,game_id:'1116171',schedule_id:'96761061',arena:'Isstadion LF Arena',lineup_status:'ready'},

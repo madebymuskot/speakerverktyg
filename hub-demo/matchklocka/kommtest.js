@@ -34,7 +34,7 @@ function show(r,err){open();const t=new Date().toLocaleTimeString('sv-SE',{hour:
    '<table><thead><tr><th>Enhet / modul</th><th>Laddad match</th><th>Svarstid</th><th>Status</th></tr></thead><tbody>'+(rows||'<tr><td colspan="4" class="mut">Inga enheter anslutna.</td></tr>')+'</tbody></table>'+
    '<p class="mut" style="margin-top:8px">Testet skickar bara en kontrollfråga via hubben – matchdata och klocka påverkas inte. Djupare kontroller finns i diagnostiken på serverskärmen.</p>'+
    '<div class="ktbtn"><button id="ktagain" style="font-size:14px;padding:4px 10px">Kör igen</button><button id="ktclose" style="font-size:14px;padding:4px 10px">Stäng</button></div></div>'}
-function demo(cb){const s=(typeof MK!=='undefined'&&MK.state)||{},gid=String(s.gid||'1112977'),h=(s.home&&s.home.name)||'Piteå HC',aw=(s.away&&s.away.name)||'Kalix HC',m={gid,home:h,away:aw};
+function demo(cb){const s=(typeof MK!=='undefined'&&MK.state)||{},gid=String(s.gid||'1112977'),h=(typeof s.home==='string'&&s.home)||'Piteå HC',aw=(typeof s.away==='string'&&s.away&&s.away!=='Motståndare'&&s.away)||'Kalix HC',m={gid,home:h,away:aw};
   const E=(namn,enhet,ip,ms,st,mm,text,sj)=>({namn,enhet,ip,ms,status:st,match:mm,text:text||'',sjalv:!!sj});
   const list=[E('Klocka','iPad','192.168.1.20',4,'ok',m,'',1),E('Speaker','Mac','192.168.1.21',9,'ok',m),E('På isen (hemma)','iPad','192.168.1.22',12,'ok',m),E('På isen (borta)','iPad','192.168.1.23',14,'ok',m),
     E('Skott & puckinnehav','iPad','192.168.1.24',11,'ok',m),E('Zon & tekningspunkter','iPad','192.168.1.25',10,'ok',m),E('OVR Rapport','Mac','192.168.1.26',8,'ok',m),

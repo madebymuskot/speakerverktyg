@@ -166,7 +166,31 @@ $('prn').onclick=function(){window.print()};$('csvm').onclick=function(ev){ev.pr
 $('banner').onclick=function(){$('f').value='avv';$('dag').value=S.today;S.view='live';drawLog();$('logcard').scrollIntoView()};
 /* ---------- systemdiagnostik ---------- */
 var DGS={'ok':'OK','varning':'VARNING','fel':'FEL'};
-function diagFetch(post){return Promise.resolve({ok:true,ingen:true,resultat:[],antal:{},tid:Date.now(),ms:0})}
+function diagFetch(post){if(!post)return Promise.resolve({ok:true,ingen:true});
+  var s=readClock()||{},m=(s.home||'Piteå HC')+' – '+(s.away||'Kalix HC'),g='1112977',run=!!(s.clock&&s.clock.running),R=[];
+  function a(mo,k,st,t){R.push({modul:mo,kontroll:k,status:st,text:t})}
+  a('Hubben','Servern svarar','ok','/status svarar på 3 ms · version demo · igång 42 min');
+  a('Hubben','Synkhubb (LAN)','ok','WebSocket /lan igång, puls varje sekund · 11 anslutningar');
+  a('Klocka','Ansluten','ok','En Klocka ansluten, hörd för 1 s sedan');
+  a('Klocka','Klockläge','ok','Läget går att läsa · match '+g+' · '+m);
+  a('Klocka','Pågående match',run?'varning':'ok',run?'Klockan går. Diagnostiken skriver inget i matchdatan, men kör den helst i en paus.':'Klockan står still');
+  [['Klocka','/matchklocka/kontroll.html',1],['Speaker','/speaker.html',1],['På isen','/matchklocka/paisen.html',1],['Skott & innehav','/matchklocka/skott.html',1],['Zon & tekningspunkter','/matchklocka/zon.html',1],['OVR Rapport','/matchklocka/ovr.html',1],['Jumbotron','/screens/jumbotron',0],['Domarskärm','/screens/domare',0],['Utvisning (hemma)','/screens/bas-hemma?lag=hemma',0],['Utvisning (borta)','/screens/bas-borta?lag=borta',0],['Omklädningsrum','/screens/omkladningsrum',0],['Modulmeny','/',0],['Skärmmeny','/screens/',1]].forEach(function(p,i){a('Moduler',p[0],'ok',p[1]+(p[2]?' svarar (PIN-skyddad), skripten finns':' laddas med skript')+' · '+(3+i%4)+' ms')});
+  a('Moduler','Gemensamma skript','ok','8 skript och stilmall laddas (lansync, clock, gameid-resolve m.fl.)');
+  a('Realtidskanal','Svar från enheter','ok','11 av 11 svarade · svarstid 2–19 ms');
+  [['Klocka',4],['Speaker',9],['På isen (hemma)',12],['På isen (borta)',14],['Skott & puckinnehav',11],['Zon & tekningspunkter',10],['OVR Rapport',8],['Jumbotron',7],['Domarskärm',15],['Utvisning (hemma)',18],['Omklädningsrum',19]].forEach(function(e){a('Enheter',e[0],'ok',e[1]+' ms · '+g+' · '+m)});
+  a('Enheter','Senast sedda','ok','11 anslutna · alla hörda senaste 8 s');
+  a('Utgångar','CasparCG (TCP)','varning','Grafikdatorns port svarar inte (ECONNREFUSED) – grafiksystemet kanske inte är igång');
+  a('Utgångar','Companion (OSC)','ok','UDP har ingen kvittens, kan inte testas utan att skicka');
+  a('Utgångar','TV-utgång','ok','Av');a('Utgångar','NDI Jumbotron','ok','Av');
+  a('Swehockey','Nåbarhet','ok','stats.swehockey.se svarar (212 ms) – matchhämtning fungerar');
+  a('Swehockey','LF Arena-matchladdning','ok','aktuell.js svarade på 0,4 s · status ready');
+  a('Logg och disk','Loggmapp','ok','Skrivbar · 1.2 MB i 9 filer, tak 500 MB, sparas 180 dagar');a('Logg och disk','Diskutrymme','ok','212 GB ledigt');
+  a('Inställningar','Hubbens konfig','ok','config.json giltig · port 8787 · PIN satt');a('Inställningar','Mottagen utgångskonfig','ok','config.received.json giltig · 2 utgångar');
+  a('Inställningar','Sparat synkläge','ok','lan-state.json giltig · 9 nycklar');a('Inställningar','Matchnummer-cache','ok','gameid_cache.json giltig');a('Inställningar','Sessionsnyckel','ok','session.secret finns');
+  var n={ok:0,varning:0,fel:0};R.forEach(function(x){n[x.status]++});
+  var r={ok:true,demo:true,tid:Date.now(),ms:1840,klockanGar:run,antal:n,resultat:R};
+  S.ev.push({id:++S.seq,ts:Date.now(),dag:S.today,tid:TF.format(new Date()),typ:'diagnostik',niv:'info',m:0,text:'Diagnostik körd: '+n.ok+' OK, '+n.varning+' varning, 0 fel (1,8 s) – demo'});
+  return new Promise(function(res){setTimeout(function(){res(r)},900)})}
 function diagDraw(r){if(!r||r.ingen||!r.resultat)return;var a=r.antal||{},last='',h='';
   r.resultat.forEach(function(x){if(x.modul!==last){last=x.modul;h+='<tr class="dgm"><td colspan="3">'+esc(x.modul)+'</td></tr>'}
     h+='<tr class="'+esc(x.status)+'"><td class="nw"><span class="st '+esc(x.status)+'">'+(DGS[x.status]||esc(x.status))+'</span></td><td class="nw"><b>'+esc(x.kontroll)+'</b></td><td>'+esc(x.text)+'</td></tr>'});

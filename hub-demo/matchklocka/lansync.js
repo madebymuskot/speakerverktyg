@@ -83,7 +83,7 @@ const ID=Math.random().toString(36).slice(2,8);
 function myMatch(){
   try{if(typeof window.MODUL_MATCH==='function'){const r=window.MODUL_MATCH();if(r)return Object.assign({src:'modul'},r)}}catch(e){}
   try{if(typeof D!=='undefined'&&D&&D.id&&Array.isArray(D.teams))return{gid:String(D.id),home:(D.teams[0]||{}).name||'',away:(D.teams[1]||{}).name||'',src:'speaker'}}catch(e){}
-  try{const s=JSON.parse(gi(KLOCKA_KEY)||'null');if(s)return{gid:String(s.gid||''),mid:String(s.mid||''),home:(s.home&&s.home.name)||'',away:(s.away&&s.away.name)||'',src:'klocka'}}catch(e){}
+  try{const s=JSON.parse(gi(KLOCKA_KEY)||'null');if(s)return{gid:String(s.gid||''),mid:String(s.mid||''),home:typeof s.home==='string'?s.home:((s.home&&s.home.name)||''),away:typeof s.away==='string'?s.away:((s.away&&s.away.name)||''),src:'klocka'}}catch(e){}
   return{gid:'',home:'',away:'',src:'ingen'}}
 const commCb={};
 /* Bara Klocka: be hubben pinga alla enheter. cb(resultat) eller cb(null,'fel') */

@@ -57,11 +57,7 @@ table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:ta
 <div class="fo" id="fo"><button id="f0" onclick="fo(0)"></button><button id="f1" onclick="fo(1)"></button></div>
 <div id="foSt"></div>
 <div id="plPick" hidden><div class="plbg" onclick="pickCancel()"></div><div class="plbox" role="dialog" aria-modal="true" aria-labelledby="plHd"><div class="plhd" id="plHd"></div><div class="pllist" id="plList"></div><button type="button" class="plskip" id="plSkip">Okänd/hoppa över</button><button type="button" class="plcancel" onclick="pickCancel()">Avbryt</button></div></div>
-<h2>Puckinnehav</h2>
-<div class="pos" id="pos"><button id="p0" onclick="poss(0)"></button><button id="p1" onclick="poss(1)"></button></div>
-<div class="pbar"><div id="pbH"></div><div id="pbB"></div></div>
-<div id="posSt"></div>
-<div class="bar np"><button class="sm" onclick="undo()" id="undoB">Ångra senaste</button><label class="sw" id="pauseW"><input type="checkbox" id="mPause" onchange="manPause(this.checked)"> Pausa innehav</label></div>
+<div class="bar np"><button class="sm" onclick="undo()" id="undoB">Ångra senaste</button></div>
 <h2>Statistik</h2>
 <table id="tab"></table>
 <div class="bar np" style="margin-top:14px"><button class="sm" onclick="csv()">Ladda ner CSV</button><button class="sm" onclick="print()">Skriv ut</button><button class="sm rd" onclick="clr()">Rensa statistik</button></div>
@@ -84,25 +80,23 @@ const sname=t=>{const n=team(t);return n.length>14?n.split(' ')[0]:n};
 const mkPer=()=>live()&&/^(P[1-3]|OT)$/.test(S.period)?S.period:null;
 /* Innehav räknas bara när klockan går (om matchklocka finns), annars styrt av manuell paus */
 const ticking=()=>live()?!!S.clock.running&&/^(P[1-3]|OT)$/.test(S.period)&&!(S.pre&&S.pre.endsAt>Date.now()):!X.paused;
-function bank(){const n=Date.now();if(X.cur!=null&&X.on)X.d[X.per].pos[X.cur]+=n-X.since;X.since=n;X.on=ticking()}
+function bank(){/* puckinnehav bankas i Zon och innehav (innehav.js) – rör inte since/pos här */}
 /* Klockan stannar => ingen markerad. Vid start sparas tekning+innehav; recall (recallEv) återställer dem. Skott lämnas orörda. */
 function checkRecall(){if(!live())return false;if(X.rid==null){X.rid=(S.recallEv&&S.recallEv.id)||'';sv()}if(!(S.recallEv&&S.recallEv.id)||S.recallEv.id===X.rid)return false;X.rid=S.recallEv.id;if(X.seg){const p=X.seg.per;if(X.d[p]){X.d[p].fo=X.seg.fo.slice();X.d[p].pos=X.seg.pos.slice();X.d[p].foPl=(X.seg.foPl||[]).map(x=>({t:x.t,no:x.no,name:x.name||''}))}}X.cur=null;X.foW=false;X.foT=0;X.seg=null;X.clkK=null;X.on=false;X.since=Date.now();sv();return true}
-function startKey(){return live()&&ticking()&&S.clock&&S.clock.startedAt?(mkPer()||X.per)+':'+S.clock.startedAt:null}function sync(){if(checkRecall()){render();return}const p=mkPer();if(p&&p!==X.per){bank();X.per=p;sv()}const o=ticking(),k=startKey();if(k&&k!==X.clkK){bank();X.clkK=k;if(live()){X.foW=true;X.foT=Date.now();X.seg={per:X.per,fo:X.d[X.per].fo.slice(),pos:X.d[X.per].pos.slice(),foPl:(X.d[X.per].foPl||[]).map(x=>({t:x.t,no:x.no,name:x.name||''}))}}sv();render();return}if(!k&&X.clkK)X.clkK=null;if(o!==!!X.on){bank();if(live()&&!o){X.foW=false;X.foT=0}if(!o&&X.cur!=null){X.cur=null;sv();render();return}sv();render()}}
+function startKey(){return live()&&ticking()&&S.clock&&S.clock.startedAt?(mkPer()||X.per)+':'+S.clock.startedAt:null}function sync(){if(checkRecall()){render();return}const p=mkPer();if(p&&p!==X.per){X.per=p;sv()}const o=ticking(),k=startKey();if(k&&k!==X.clkK){X.clkK=k;if(live()){X.foW=true;X.foT=Date.now();X.seg={per:X.per,fo:X.d[X.per].fo.slice(),pos:X.d[X.per].pos.slice(),foPl:(X.d[X.per].foPl||[]).map(x=>({t:x.t,no:x.no,name:x.name||''}))}}sv();render();return}if(!k&&X.clkK)X.clkK=null;if(o!==!!X.on){X.on=o;if(live()&&!o){X.foW=false;X.foT=0}if(!o&&X.cur!=null){X.cur=null;sv();render();return}sv();render()}}
 function snap(){X.undo.push(JSON.stringify({per:X.per,d:X.d,cur:X.cur,foW:!!X.foW,foT:X.foT||0}));if(X.undo.length>50)X.undo.shift()}
 let pick=null;
 function openPick(kind,t){pick={kind,t};const list=roster(t),titel=(kind==='fo'?'Vem vann tekningen?':'Vem sköt?')+' — '+sname(t);$('plHd').textContent=titel;$('plList').innerHTML=list.map((p,i)=>`<button type="button" onclick="pickPlayer(${i})">${esc(p.no)} ${esc(p.name||'')}</button>`).join('');$('plSkip').onclick=()=>pickPlayer(-1);$('plPick').hidden=false}
 function pickCancel(){pick=null;$('plPick').hidden=true}
 function pickPlayer(i){if(!pick)return;const kind=pick.kind,t=pick.t;let pl=null;if(i>=0){const p=roster(t)[i];if(p)pl={no:String(p.no),name:p.name||''}}pick=null;$('plPick').hidden=true;if(kind==='fo')foCommit(t,pl);else shotCommit(t,1,pl)}
 function shot(t,d){if(d>0&&roster(t).length){openPick('sog',t);return}shotCommit(t,d,null)}
-function shotCommit(t,d,pl){bank();snap();const rec=X.d[X.per],a=rec.sog,prev=a[t];a[t]=Math.max(0,a[t]+d);rec.sogPl=rec.sogPl||[];if(d>0&&a[t]>prev)rec.sogPl.push({t,no:pl&&pl.no||null,name:pl&&pl.name||''});else if(d<0&&a[t]<prev){for(let i=rec.sogPl.length-1;i>=0;i--)if(rec.sogPl[i].t===t){rec.sogPl.splice(i,1);break}}sv();render()}
-function poss(t){if(t===X.cur)return;bank();snap();X.cur=t;sv();render()}
+function shotCommit(t,d,pl){snap();const rec=X.d[X.per],a=rec.sog,prev=a[t];a[t]=Math.max(0,a[t]+d);rec.sogPl=rec.sogPl||[];if(d>0&&a[t]>prev)rec.sogPl.push({t,no:pl&&pl.no||null,name:pl&&pl.name||''});else if(d<0&&a[t]<prev){for(let i=rec.sogPl.length-1;i>=0;i--)if(rec.sogPl[i].t===t){rec.sogPl.splice(i,1);break}}sv();render()}
 /* Tekning: när klockan startar blinkar båda knapparna tills vinnande lag trycks. Finns laglista öppnas den för att välja spelare; annars registreras bara laget. Vinnaren får också pucken (innehav). */
 function fo(t){if(live()&&!X.foW)return;if(roster(t).length){openPick('fo',t);return}foCommit(t,null)}
-function foCommit(t,pl){bank();snap();const rec=X.d[X.per];rec.fo[t]++;(rec.foPl=rec.foPl||[]).push({t,no:pl&&pl.no||null,name:pl&&pl.name||''});if(live()&&X.on){if(X.foW&&X.foT&&X.cur==null)rec.pos[t]+=Math.max(0,Date.now()-X.foT);X.cur=t}X.foW=false;X.foT=0;sv();render()}
-function setPer(p){if(mkPer())return;bank();snap();X.per=p;sv();render()}
-function manPause(v){bank();if(v)X.cur=null;X.paused=v;X.on=ticking();sv();render()}
-function undo(){const u=X.undo.pop();if(!u)return;bank();const o=JSON.parse(u);X.per=o.per;X.d=o.d;X.cur=o.cur;if(live()&&X.on){X.foW=!!o.foW;X.foT=o.foT||0}X.since=Date.now();sv();render()}
-function clr(){if(!confirm('Rensa all skott- och innehavsstatistik?'))return;X.d={};PER.forEach(p=>X.d[p]=z());X.cur=null;X.undo=[];X.since=Date.now();if(!mkPer())X.per='P1';sv();render()}
+function foCommit(t,pl){snap();const rec=X.d[X.per];rec.fo[t]++;(rec.foPl=rec.foPl||[]).push({t,no:pl&&pl.no||null,name:pl&&pl.name||''});if(live()&&ticking()){if(X.foW&&X.foT&&X.cur==null)rec.pos[t]+=Math.max(0,Date.now()-X.foT);X.cur=t;X.since=Date.now()}X.foW=false;X.foT=0;sv();render()}
+function setPer(p){if(mkPer())return;snap();X.per=p;sv();render()}
+function undo(){const u=X.undo.pop();if(!u)return;const o=JSON.parse(u);X.per=o.per;X.d=o.d;X.cur=o.cur;if(live()&&X.on){X.foW=!!o.foW;X.foT=o.foT||0}X.since=Date.now();sv();render()}
+function clr(){if(!confirm('Rensa skott och tekningar? Puckinnehav i Zon och innehav lämnas orört.'))return;PER.forEach(p=>{const r=X.d[p]||z();r.sog=[0,0];r.fo=[0,0];r.foPl=[];r.sogPl=[];X.d[p]=r});X.undo=[];if(!mkPer())X.per='P1';sv();render()}
 const cur=p=>{const v=X.d[p].pos.slice();if(p===X.per&&X.cur!=null&&X.on)v[X.cur]+=Date.now()-X.since;return v};
 /* Klockans registrerade skott (matchklocka_demo_state_v1, skrivskyddat): visas grått bredvid egna siffror. Perioden som är aktiv ligger i s.shots, övriga i s.shotsBy. */
 const kOk=()=>!!(S&&S.shots&&S.shots.length>1);
@@ -111,34 +105,29 @@ const kTot=t=>{if(!kOk())return null;let n=S.shots[t]|0;const o=S.shotPer||'P1';
 const sum=f=>PER.reduce((a,p)=>{const v=f(p);return[a[0]+v[0],a[1]+v[1]]},[0,0]);
 const mmss=ms=>{const s=Math.floor(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const pct=v=>{const t=v[0]+v[1];return t?[Math.round(v[0]*100/t),100-Math.round(v[0]*100/t)]:[0,0]};
-const used=p=>{const d=X.d[p];return d.sog[0]+d.sog[1]+d.pos[0]+d.pos[1]+d.fo[0]+d.fo[1]>0||p===X.per};
+const used=p=>{const d=X.d[p];return d.sog[0]+d.sog[1]+d.fo[0]+d.fo[1]>0||p===X.per};
 const kd=(p,t,v)=>{const k=kPer(p,t);return k==null||k===v?'':` <span class="kc">(klockan ${k})</span>`};const kdt=(t,v)=>{const k=kTot(t);return k==null||k===v?'':` <span class="kc">(klockan ${k})</span>`};
 function render(){const mp=mkPer();
  $('hM').textContent=sname(0)+' – '+sname(1);
  $('per').innerHTML=PER.map(p=>`<button class="${p===X.per?'on':''}" ${mp?'disabled':''} onclick="setPer('${p}')">${p}</button>`).join('');
  $('perInfo').textContent=mp?'Perioden följer matchklockan':'Välj period manuellt (matchklockan inte aktiv i denna webbläsare)';
- [0,1].forEach(t=>{$('n'+t).textContent=sname(t);$('s'+t).textContent=X.d[X.per].sog[t];$('t'+t).textContent='SOG '+X.per+' · tot '+sum(p=>X.d[p].sog)[t];$('k'+t).innerHTML=kOk()?'Klockan: <b>'+kPer(X.per,t)+'</b> · tot '+kTot(t):'';$('p'+t).textContent=sname(t);$('f'+t).innerHTML='Tekning<br>'+esc(sname(t))});
+ [0,1].forEach(t=>{$('n'+t).textContent=sname(t);$('s'+t).textContent=X.d[X.per].sog[t];$('t'+t).textContent='SOG '+X.per+' · tot '+sum(p=>X.d[p].sog)[t];$('k'+t).innerHTML=kOk()?'Klockan: <b>'+kPer(X.per,t)+'</b> · tot '+kTot(t):'';$('f'+t).innerHTML='Tekning<br>'+esc(sname(t))});
  $('fo').classList.toggle('wait',!!X.foW);$('fo').classList.toggle('lock',live()&&!X.foW);{const f=X.d[X.per].fo,ft=sum(p=>X.d[p].fo);$('foSt').innerHTML=X.foW?'<b>Vem vann tekningen?</b>':`${X.per}: ${esc(sname(0))} <b>${f[0]}</b> · ${esc(sname(1))} <b>${f[1]}</b> — totalt ${ft[0]}–${ft[1]}`}
- [0,1].forEach(i=>$('p'+i).classList.toggle('on',i===X.cur));
- $('pauseW').style.display=live()?'none':'';$('mPause').checked=!!X.paused;$('undoB').disabled=!X.undo.length;
- tickPos();
- const rows=PER.filter(used).map(p=>{const d=X.d[p],v=cur(p),q=pct(v);return`<tr class="${p===X.per?'cur':''}"><td>${p}</td><td>${d.sog[0]}${kd(p,0,d.sog[0])}</td><td>${d.sog[1]}${kd(p,1,d.sog[1])}</td><td>${d.fo[0]}–${d.fo[1]}</td><td>${q[0]}% (${mmss(v[0])})</td><td>${q[1]}% (${mmss(v[1])})</td></tr>`});
- const ts=sum(p=>X.d[p].sog),tv=sum(cur),tq=pct(tv),tf=sum(p=>X.d[p].fo);
- $('tab').innerHTML=`<tr><th>Period</th><th>SOG ${esc(sname(0))}</th><th>SOG ${esc(sname(1))}</th><th>Tekningar</th><th>Innehav ${esc(sname(0))}</th><th>Innehav ${esc(sname(1))}</th></tr>`+rows.join('')+`<tr class="tot"><td>Totalt</td><td>${ts[0]}${kdt(0,ts[0])}</td><td>${ts[1]}${kdt(1,ts[1])}</td><td>${tf[0]}–${tf[1]}</td><td>${tq[0]}% (${mmss(tv[0])})</td><td>${tq[1]}% (${mmss(tv[1])})</td></tr>`}
-function tickPos(){const v=cur(X.per),q=pct(v),t=v[0]+v[1];$('pbH').style.width=(t?q[0]:50)+'%';$('pbB').style.width=(t?q[1]:50)+'%';$('pbH').textContent=t?q[0]+'%':'';$('pbB').textContent=t?q[1]+'%':'';
- const who=X.cur==null?'–':sname(X.cur);
- $('posSt').innerHTML=`${X.per}: ${esc(sname(0))} <b>${mmss(v[0])}</b> · ${esc(sname(1))} <b>${mmss(v[1])}</b> — Innehav: <b>${esc(who)}</b>`+(X.cur!=null&&!X.on?' <span class="w">(pausad – klockan står)</span>':'')}
-function csv(){const q=x=>'"'+String(x).replace(/"/g,'""')+'"',s=x=>(x/1000).toFixed(0);
- const rows=[['Period','SOG '+team(0),'SOG '+team(1),'Tekningar '+team(0),'Tekningar '+team(1),'Innehav '+team(0)+' (s)','Innehav '+team(1)+' (s)','Innehav '+team(0)+' (%)','Innehav '+team(1)+' (%)']];
- PER.filter(used).forEach(p=>{const d=X.d[p],v=cur(p),pc=pct(v);rows.push([p,d.sog[0],d.sog[1],d.fo[0],d.fo[1],s(v[0]),s(v[1]),pc[0],pc[1]])});
- const ts=sum(p=>X.d[p].sog),tv=sum(cur),tq=pct(tv),tf=sum(p=>X.d[p].fo);rows.push(['Totalt',ts[0],ts[1],tf[0],tf[1],s(tv[0]),s(tv[1]),tq[0],tq[1]]);
+ $('undoB').disabled=!X.undo.length;
+ const rows=PER.filter(used).map(p=>{const d=X.d[p];return`<tr class="${p===X.per?'cur':''}"><td>${p}</td><td>${d.sog[0]}${kd(p,0,d.sog[0])}</td><td>${d.sog[1]}${kd(p,1,d.sog[1])}</td><td>${d.fo[0]}–${d.fo[1]}</td></tr>`});
+ const ts=sum(p=>X.d[p].sog),tf=sum(p=>X.d[p].fo);
+ $('tab').innerHTML=`<tr><th>Period</th><th>SOG ${esc(sname(0))}</th><th>SOG ${esc(sname(1))}</th><th>Tekningar</th></tr>`+rows.join('')+`<tr class="tot"><td>Totalt</td><td>${ts[0]}${kdt(0,ts[0])}</td><td>${ts[1]}${kdt(1,ts[1])}</td><td>${tf[0]}–${tf[1]}</td></tr>`}
+function csv(){const q=x=>'"'+String(x).replace(/"/g,'""')+'"';
+ const rows=[['Period','SOG '+team(0),'SOG '+team(1),'Tekningar '+team(0),'Tekningar '+team(1)]];
+ PER.filter(used).forEach(p=>{const d=X.d[p];rows.push([p,d.sog[0],d.sog[1],d.fo[0],d.fo[1]])});
+ const ts=sum(p=>X.d[p].sog),tf=sum(p=>X.d[p].fo);rows.push(['Totalt',ts[0],ts[1],tf[0],tf[1]]);
  const b=new Blob(['\ufeff'+rows.map(r=>r.map(q).join(';')).join('\r\n')],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='skott-'+new Date().toISOString().slice(0,10)+'.csv';a.click()}
 let rk='';function onMK(){sync();const k=[mkPer(),live(),S&&JSON.stringify([S.shots,S.shotsBy,S.shotPer])].join();if(k!==rk){rk=k;render()}}
 try{new BroadcastChannel('matchklocka_demo').addEventListener('message',e=>{S=e.data;onMK()})}catch(e){}
 addEventListener('storage',e=>{if(e.key===KEY){rd();onMK()}});
 if(!X.since)X.since=Date.now();if(X.on===undefined)X.on=ticking();
 if(X.clkK===undefined)X.clkK=startKey();
-sync();render();setInterval(()=>{rd();onMK()},1000);setInterval(()=>{sync();tickPos();},250);setInterval(render,2000);
+sync();render();setInterval(()=>{rd();onMK()},1000);setInterval(sync,250);setInterval(render,2000);
 </script>
 <script>/* Matchklocka i headern: läser matchklockans state (BroadcastChannel/localStorage). Grön när klockan går. */
 (()=>{const KEY='matchklocka_demo_state_v1';let S=null;const rd=()=>{try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}};rd();

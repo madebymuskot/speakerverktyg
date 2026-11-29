@@ -70,7 +70,7 @@ table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:ta
 <h2 class="stat">Statistik</h2>
 <table id="tab"></table>
 <div id="shotList"></div>
-<div class="bar np" style="margin-top:14px"><button class="sm" onclick="csv()">Ladda ner CSV</button><button class="sm" onclick="print()">Skriv ut</button><button class="sm rd" onclick="clr()">Rensa statistik</button></div>
+<div class="bar np" style="margin-top:14px"><button class="sm" onclick="csv()">Ladda ner CSV</button><button class="sm" onclick="print()">Skriv ut</button><button class="sm" onclick="resetMod()">↺ Nollställ modul</button></div>
 </main>
 <script src="aktuell.js"></script>
 <script>
@@ -188,7 +188,7 @@ function foFlash(t){foFlashClear();const b=$('f'+t);if(b){b.classList.remove('ta
 function foCommit(t,pl){snap();const rec=X.d[X.per];rec.fo[t]++;(rec.foPl=rec.foPl||[]).push({t,no:pl&&pl.no||null,name:pl&&pl.name||''});if(live()&&ticking()){if(X.foW&&X.foT&&X.cur==null)rec.pos[t]+=Math.max(0,Date.now()-X.foT);X.cur=t;X.since=Date.now()}X.foW=false;X.foT=0;sv();render();foFlash(t)}
 function setPer(p){if(mkPer())return;snap();X.per=p;sv();render()}
 function undo(){const u=X.undo.pop();if(!u)return;const o=JSON.parse(u);X.per=o.per;X.d=o.d;X.cur=o.cur;if(live()&&X.on){X.foW=!!o.foW;X.foT=o.foT||0}X.since=Date.now();sv();render();foFlashClear()}
-function clr(){if(!confirm('Rensa skott och tekningar? Puckinnehav i Zon och innehav lämnas orört.'))return;PER.forEach(p=>{const r=X.d[p]||z();r.sog=[0,0];r.fo=[0,0];r.foPl=[];r.sogPl=[];X.d[p]=r});X.undo=[];if(!mkPer())X.per='P1';sv();render();foFlashClear()}
+function resetMod(){if(!confirm('Nollställa Skott och tekning?\n\nStartar om modulens vy (öppna rutor och tillfälliga val). Skott, tekningar och övrig matchstatistik påverkas inte.\nFör att rensa all statistik, använd OVR Rapport.'))return;try{if(pick)pickCancel()}catch(e){}try{foFlashClear()}catch(e){}location.reload()}
 const cur=p=>{const v=X.d[p].pos.slice();if(p===X.per&&X.cur!=null&&X.on)v[X.cur]+=Date.now()-X.since;return v};
 /* Klockans registrerade skott (matchklocka_demo_state_v1, skrivskyddat): visas grått bredvid egna siffror. Perioden som är aktiv ligger i s.shots, övriga i s.shotsBy. */
 const kOk=()=>!!(S&&S.shots&&S.shots.length>1);

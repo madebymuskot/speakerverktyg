@@ -46,7 +46,7 @@ table.ist td.tt2{font-size:20px;font-weight:900;color:#fff}table.ist td:first-ch
 <script src="aktuell.js"></script>
 <script src="toi.js"></script>
 <script>
-/* OVR Rapport – skrivskyddad sammanställning. Läser matchklocka_demo_state_v1, paisen_v1, skott_v1, speakerapp_protokoll_<gid>. Skriver ingenting. */
+/* OVR Rapport – skrivskyddad sammanställning. Läser matchklocka_demo_state_v1, paisen_v1, skott_v1, zon_v1, speakerapp_protokoll_<gid>. Skriver bara vid Rensa statistik (skott_v1 och zon_v1). */
 const KEY='matchklocka_demo_state_v1',$=i=>document.getElementById(i),A=window.AKTUELL||null;let F='Alla';
 const J=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -149,8 +149,17 @@ function render(){$('hM').textContent=team(0)+' – '+team(1);
  h+=istid(pa);
  const E=((pa&&pa.log)||[]).filter(e=>e.type!=='Mål'&&pf(NP(e.per)));
  h+=`<h2>Händelser (På isen)</h2><table><tr><th>Tid (spelat)</th><th>Händelse</th><th>På isen ${esc(team(0))}</th><th>På isen ${esc(team(1))}</th></tr>`+(E.slice().sort((a,b)=>pk(NP(a.per),TS(a.sp))-pk(NP(b.per),TS(b.sp))).map(e=>`<tr>${TM(NP(e.per),e.sp)}<td>${esc(e.type)} ${esc(e.team||'')}</td><td class="${kc(0)} oi">${(e.h||[]).map(n=>`<div>${esc(nm(0,n))}</div>`).join('')||'–'}</td><td class="${kc(1)} oi">${(e.b||[]).map(n=>`<div>${esc(nm(1,n))}</div>`).join('')||'–'}</td></tr>`).join('')||'<tr><td colspan=4 class="mut">Inga händelser</td></tr>')+'</table>';
- h+=`<div class="bar np" style="margin-top:16px"><button class="sm" onclick="csv()">Ladda ner CSV</button><button class="sm" onclick="print()">Skriv ut</button><span class="mut">Skrivskyddad – ändras i respektive modul</span></div>`;
+ h+=`<div class="bar np" style="margin-top:16px"><button class="sm" onclick="csv()">Ladda ner CSV</button><button class="sm" onclick="print()">Skriv ut</button><button class="sm rd" onclick="clrStats()">Rensa statistik</button><span class="mut">Ändras i respektive modul – rensa statistik bara här</span></div>`;
  $('m').innerHTML=h}
+function clrStats(){if(!confirm('Rensa matchstatistik?\n\nRensar skott, tekningar, puckinnehav och zontid för matchen. Ändringen synkas till Skott och tekning samt Zon och innehav.\nKlockans skott, mål, utvisningar och På isen lämnas orörda.'))return;
+ const PER=['P1','P2','P3','OT'];
+ let X=J('skott_v1');if(!X||typeof X!=='object')X={per:'P1',d:{}};X.d=X.d||{};
+ PER.forEach(p=>{const r=X.d[p]||{};r.sog=[0,0];r.fo=[0,0];r.pos=[0,0];r.foPl=[];r.sogPl=[];X.d[p]=r});
+ X.undo=[];X.possUndo=[];X.cur=null;X.foW=false;X.foT=0;X.since=Date.now();
+ try{localStorage.setItem('skott_v1',JSON.stringify(X))}catch(e){}
+ let Z=J('zon_v1');
+ if(Z&&typeof Z==='object'){Z.acc={};Z.fo=[];Z.last=null;Z.pend=null;Z.seg=null;Z.foSeen={};Z.lastK=null;Z.z=null;Z.zp=null;try{localStorage.setItem('zon_v1',JSON.stringify(Z))}catch(e){}}
+ render()}
 function csv(){const q=x=>'"'+String(x==null?'':x).replace(/"/g,'""')+'"',R=[['Typ','Period','Tid','Lag','Ställning','Spelare','Assist 1','Assist 2','Min/Orsak',team(0)+' på isen',team(1)+' på isen']];
  const pl=(t,a)=>(a||[]).map(n=>nm(t,n)).join('; ');
  goals().forEach(g=>{const s=g.sp;R.push(['Mål',g.per,g.tid,team(g.t),g.sc,s&&s.sc?s.sc.no+'. '+s.sc.name:'(saknas i Speaker)',s&&s.a1?s.a1.no+'. '+s.a1.name:'',s&&s.a2?s.a2.no+'. '+s.a2.name:'','',g.pi?pl(0,g.pi.h):'(saknas i På isen)',g.pi?pl(1,g.pi.b):'(saknas i På isen)'])});

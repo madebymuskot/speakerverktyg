@@ -4,12 +4,13 @@
    Sidorna ändras knappt: inkommande ändringar skrivs till localStorage och skickas som samma storage-/BroadcastChannel-händelser som sidorna redan lyssnar på.
    Konflikter: senaste skrivning vinner (tidsstämplar i hubbens tid). Klockans state (matchklocka_demo_state_v1) får bara skrivas av Klocka (role=klocka).
    Klockskev: hubben ger serverns tid; Date.now()/new Date() utan argument korrigeras med mätt offset så att alla enheter räknar samma speltid.
-   <script src="lansync.js" data-role="klocka|klient" data-indicator="1"> – indikator (liten ruta nere till vänster) bara på operatörssidor. ?landebug=1 visar den överallt.
+   <script src="lansync.js" data-role="klocka|klient" data-indicator="1"> – indikator bara på operatörssidor: synklampa längst ned på sidan (grön/röd, se synklampa nedan); den fasta rutan nere till vänster visas där bara vid LAN OFFLINE (serverskärmen behåller rutan). ?landebug=1 visar den överallt.
    En-instans-spärr: hubben tillåter bara EN öppen Klocka, Speaker, Skott/innehav och På isen per lag (OVR och visningsskärmar obegränsat). Nekad sida får {t:'busy'} och visar en heltäckande ruta ('Försök igen' + automatiska försök var 3:e s); hubben ignorerar all skrivning från den. Samma flik som laddas om känns igen på cid (sessionStorage) och tar tillbaka sin plats direkt. Utan hubb (file://, ingen LAN) görs inget av detta.
    Puls (heartbeat): hubben skickar {t:'hb'} varje sekund med Klockas fulla läge. Klient som inte hört något på HB_TIMEOUT ms visar markeringen 'frånkopplad' (bara sidor med data-marker="1": omklädningsrum, domarskärm, jumbotron; aldrig NDI/TV/?ndi/?bg). Klockan fortsätter räkna lokalt (fryser inte); markeringen försvinner och läget synkas om när pulsen kommer tillbaka. */
 (()=>{
 if(window.LANSYNC)return;
 /* Visningsversion: ingen LAN-hubb */
+try{lampDemo(document.currentScript)}catch(e){}
 return;
 const SC=document.currentScript,DS=(SC&&SC.dataset)||{},ROLE=DS.role||'klient',PAGE=(location.pathname.split('/').pop()||'index').replace(/\.html$/,'');
 const Q=new URLSearchParams(location.search);
@@ -68,7 +69,7 @@ function connect(){clearTimeout(rt);if(ws){try{ws.onopen=ws.onclose=ws.onerror=w
     else if(m.t==='set'){apply(m.k,m.v,m.ts)}
     else if(m.t==='outputs'&&m.outputs&&typeof MK!=='undefined'&&MK.patchOutputs)MK.patchOutputs(m.outputs,m.outputsTs)
     else if(m.t==='pong'){lastPong=origNow();const t=origNow();setOff(m.s-(m.c+t)/2,t-m.c)}
-    else if(m.t==='hb'){hbSeen=true;if(m.k&&(ROLE!=='klocka'||busy)&&typeof m.k.v==='string'&&gi(KLOCKA_KEY)!==m.k.v){send({t:'resync'});/* admin-logg: meddelar hubben att detta läge avvek från Klocka */apply(KLOCKA_KEY,m.k.v,m.k.ts)}}
+    else if(m.t==='hb'){hbSeen=true;if(m.k&&typeof m.k.v==='string')klkV=m.k.v;if(m.k&&(ROLE!=='klocka'||busy)&&typeof m.k.v==='string'&&gi(KLOCKA_KEY)!==m.k.v){send({t:'resync'});/* admin-logg: meddelar hubben att detta läge avvek från Klocka */apply(KLOCKA_KEY,m.k.v,m.k.ts)}}
     else if(m.t==='diag-ping'){send({t:'diag-pong',id:m.id,match:myMatch(),v:'diag1'})}
     else if(m.t==='commtest-result'){const f=commCb[m.id];if(f){delete commCb[m.id];clearTimeout(f.t);f(m.r)}}
     else if(m.t==='peers'){peers=m.n;draw()}
@@ -129,6 +130,7 @@ function draw(){if(!(DS.indicator==='1'||Q.get('landebug')==='1'))return;if(!doc
   else if(wsOpen&&status==='ok'){c='wait';t='LAN – ingen kontakt med hubben…'}
   else if(downSince&&down>8000){c='off';t='LAN OFFLINE – ändringar delas inte'}
   else{c='wait';t=downSince?'LAN återansluter…':'LAN ansluter…'}
+  if(LAMP_ON&&c!=='off'){if(el.style.display!=='none')el.style.display='none';return}if(el.style.display)el.style.display='';
   if(el.className!==c)el.className=c;if(el.textContent!==t)el.textContent=t}
 /* ---------- 'frånkopplad'-markering (puls saknas) – bara sidor med data-marker="1" ---------- */
 const silent=()=>(hbSeen||!wsOpen)&&origNow()-lastHeard>HB_TIMEOUT;
@@ -138,7 +140,39 @@ function drawMark(){if(!wantMark||!document.body)return;const on=silent();if(on=
   if(!mk){const st=document.createElement('style');st.textContent='#lanmk{position:fixed;right:max(8px,.8vw);bottom:max(8px,.8vw);z-index:2147483300;font:700 clamp(12px,1.2vw,20px)/1 system-ui,Arial,sans-serif;padding:.45em .8em;border-radius:1em;background:rgba(175,46,50,.88);color:#fff;pointer-events:none;white-space:nowrap;border:1px solid #0006}#lanmk::before{content:"●";margin-right:.45em;animation:lanmkb 1.2s steps(1,end) infinite}@keyframes lanmkb{50%{opacity:.25}}@media print{#lanmk{display:none}}';document.head.appendChild(st);
     mk=document.createElement('div');mk.id='lanmk';mk.setAttribute('role','status');mk.textContent='frånkopplad';document.body.appendChild(mk)}
   mk.style.display=on?'':'none'}
-setInterval(()=>{draw();if(busy&&!wsOpen&&downSince&&origNow()-downSince>8000)hideBusy(false)},1000);setInterval(drawMark,500);addEventListener('DOMContentLoaded',drawMark);addEventListener('DOMContentLoaded',draw);
-window.LANSYNC={role:ROLE,page:PAGE,id:ID,host,get connected(){return wsOpen&&status==='ok'},get offset(){return off},get peers(){return peers},get silent(){return silent()},get hbSeen(){return hbSeen},get busy(){return busy},get sinceHeard(){return origNow()-lastHeard},get hubVersion(){return hubVer},SYNC,meta:()=>meta,commTest,myMatch};
+setInterval(()=>{draw();if(busy&&!wsOpen&&downSince&&origNow()-downSince>8000)hideBusy(false)},1000);setInterval(drawMark,500);setInterval(drawLamp,1000);addEventListener('DOMContentLoaded',drawLamp);addEventListener('storage',e=>{if(e.key===KLOCKA_KEY)drawLamp()});addEventListener('DOMContentLoaded',drawMark);addEventListener('DOMContentLoaded',draw);
+/* ---------- synklampa (HOC-24) ----------
+   Liten lampa längst ned på operatörssidorna (Klocka, Speaker, OVR, På isen, Skott och tekning, Zon och innehav; sidor med data-indicator="1", ej serverskärmen).
+   Grön = färsk puls från hubben OCH sidans laddade match = Klockans match (för Klocka själv: bara hubbkontakt). Röd = ingen kontakt eller fel match.
+   Tryck på lampan för kort förklaring. Sitter först i sidans <footer>, annars i en egen rad sist på sidan. data-lamp="0" stänger av. Fristående Speaker har ingen lansync och ingen lampa. */
+function lampMake(){let w=null,open=false,last=null;
+  function mount(){if(w||!document.body)return!!w;const st=document.createElement('style');
+    st.textContent='#lanlamp{display:flex;justify-content:center;align-items:center;gap:7px;margin:18px auto 6px;padding:4px 10px;font:600 12px/1.3 system-ui,Arial,sans-serif;color:#8a8a8a;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;max-width:92vw;text-align:left}'+
+    '#lanlamp i{flex:none;width:11px;height:11px;border-radius:50%;background:#555;box-shadow:0 0 0 2px #0006}#lanlamp.ok i{background:#2ecc5a;box-shadow:0 0 6px 1px #2ecc5a88}#lanlamp.bad i{background:#e0393f;box-shadow:0 0 6px 1px #e0393f99}'+
+    '#lanlamp.bad b{color:#ff8a8e}#lanlamp em{font-style:normal;font-weight:400;color:#aaa;display:none}#lanlamp.open em{display:inline}footer #lanlamp{margin:0 auto 6px}@media print{#lanlamp{display:none}}';
+    document.head.appendChild(st);w=document.createElement('div');w.id='lanlamp';w.setAttribute('role','status');w.tabIndex=0;w.innerHTML='<i></i><b></b><em></em>';
+    const t=()=>{open=!open;w.classList.toggle('open',open)};w.addEventListener('click',t);w.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();t()}});
+    const f=document.querySelector('body > footer')||document.querySelector('footer');if(f)f.insertBefore(w,f.firstChild);else document.body.appendChild(w);return true}
+  return function set(ok,short,long){if(!mount())return;const k=ok+'|'+short+'|'+long;if(k===last)return;last=k;
+    w.className=(ok?'ok':'bad')+(open?' open':'');w.title=long;w.setAttribute('aria-label',long);w.children[1].textContent=short;w.children[2].textContent='– '+long}}
+/* Demo (GitHub Pages, ingen hubb): simulerad synk, alltid grön. Anropas av demobygget. */
+function lampDemo(sc){const ds=(sc&&sc.dataset)||{};if(ds.lamp==='0'||ds.indicator!=='1'||/(^|\/)server(\.html)?$/.test(location.pathname))return;const set=lampMake();
+  const go=()=>{let g='1112977';try{const s=JSON.parse(localStorage.getItem('matchklocka_demo_state_v1')||'null');if(s&&s.gid)g=String(s.gid)}catch(e){}ds.role==='klocka'?set(true,'Hubbkontakt OK','Hubbkontakt OK – match '+g+' (demo, simulerad hubb)'):set(true,'Synk OK','Synk OK – match '+g+' (demo, simulerad synk med hubben)')};
+  if(document.body)go();else addEventListener('DOMContentLoaded',go);setInterval(go,5000)}
+const LAMP_ON=DS.lamp!=='0'&&DS.indicator==='1'&&PAGE!=='server',lampSet=LAMP_ON?lampMake():null;
+let klkV=null;
+const mtxt=m=>m?((m.gid?m.gid:'')+((m.home||m.away)?(m.gid?' ':'')+(m.home||'?')+' – '+(m.away||'?'):'')).trim():'';
+function klockaMatch(){try{const s=JSON.parse((ROLE!=='klocka'&&klkV)||gi(KLOCKA_KEY)||'null');if(!s)return null;
+  return{gid:String(s.gid||''),home:typeof s.home==='string'?s.home:((s.home&&s.home.name)||''),away:typeof s.away==='string'?s.away:((s.away&&s.away.name)||'')}}catch(e){return null}}
+function lampState(){const contact=wsOpen&&status==='ok'&&!silent()&&!busy;
+  if(!contact){const why=busy?'Sidan är spärrad (öppen på en annan enhet)':!wsOpen?(downSince&&origNow()-downSince>8000?'Ingen kontakt med hubben – ändringar delas inte':'Ingen kontakt med hubben – försöker ansluta…'):'Ingen kontakt med hubben – pulsen har uteblivit';return[false,'Ingen kontakt',why]}
+  const k=klockaMatch();
+  if(ROLE==='klocka')return[true,'Hubbkontakt OK','Hubbkontakt OK'+(k&&k.gid?' – match '+mtxt(k):' – ingen match laddad')];
+  if(!k||(!k.gid&&!k.home&&!k.away))return[true,'Synk OK','Synk OK – Klockan har ingen match laddad'];
+  const m=myMatch(),n=x=>String(x||'').trim().toLowerCase();
+  let same=true;if(m&&m.src!=='klocka'&&m.src!=='ingen'){if(m.gid&&k.gid)same=String(m.gid)===String(k.gid);else if((m.home||m.away)&&(k.home||k.away))same=n(m.home)===n(k.home)&&n(m.away)===n(k.away)}
+  return same?[true,'Synk OK','Synk OK – match '+mtxt(k)]:[false,'Fel match','Fel match: sidan har '+(mtxt(m)||'okänd match')+', Klockan har '+mtxt(k)]}
+function drawLamp(){if(!lampSet)return;try{const r=lampState();lampSet(r[0],r[1],r[2])}catch(e){}}
+window.LANSYNC={role:ROLE,page:PAGE,id:ID,host,get connected(){return wsOpen&&status==='ok'},get offset(){return off},get peers(){return peers},get silent(){return silent()},get hbSeen(){return hbSeen},get busy(){return busy},get sinceHeard(){return origNow()-lastHeard},get hubVersion(){return hubVer},SYNC,meta:()=>meta,commTest,myMatch,get lamp(){try{return lampState()}catch(e){return null}}};
 connect();
 })();

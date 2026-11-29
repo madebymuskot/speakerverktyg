@@ -494,11 +494,11 @@ $('lclr').onclick=()=>{if(confirm('Rensa line-up-listan för '+NM(LTm)+'?')){LS[
 /* ---- spelarväljare (ersätter datalist, även på iPad) ---- */
 (function(){
 const css=document.createElement('style');
-css.textContent='#spPick{position:fixed;z-index:500;display:none;box-sizing:border-box;flex-direction:column;min-width:240px;max-width:min(420px,calc(100vw - 16px));max-height:min(420px,50vh);overflow:hidden;background:#1a1a1a;border:1px solid #444;border-radius:10px;box-shadow:0 8px 28px rgba(0,0,0,.55);padding:4px;touch-action:manipulation;-webkit-user-select:none;user-select:none}'
+css.textContent='#spPick{position:fixed;z-index:500;display:none;box-sizing:border-box;flex-direction:column;min-width:240px;max-width:min(420px,calc(100vw - 16px));max-height:min(420px,50vh);overflow:hidden;background:#1a1a1a;border:1px solid #444;border-radius:10px;box-shadow:0 8px 28px rgba(0,0,0,.55);padding:4px;-webkit-user-select:none;user-select:none}'
 +'#spPick.on{display:flex}#spPick .pnHead{color:#bbb;font-size:13px;font-weight:700;padding:8px 12px 4px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-shrink:0}'
 +'#spPick .pnQ{color:#FFB000;font-size:22px;font-weight:800;letter-spacing:1px;min-width:1.5em;text-align:right}'
-+'#spPick .pnList{flex:1 1 auto;overflow:auto;-webkit-overflow-scrolling:touch;min-height:72px}'
-+'#spPick button.pnP{display:block;width:100%;box-sizing:border-box;text-align:left;margin:1px 0;padding:12px 14px;font-size:17px;line-height:1.25;min-height:44px;border:0;background:#222;color:#fff;border-radius:8px;font-weight:700}'
++'#spPick .pnList{flex:1 1 0;min-height:0;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain}'
++'#spPick button.pnP{display:block;width:100%;box-sizing:border-box;text-align:left;margin:1px 0;padding:12px 14px;font-size:17px;line-height:1.25;min-height:44px;border:0;background:#222;color:#fff;border-radius:8px;font-weight:700;touch-action:pan-y}'
 +'#spPick button.pnP:hover,#spPick button.pnP:focus-visible{background:#2a2a2a;outline:none}'
 +'#spPick button.pnP.on{background:#2a2a2a;box-shadow:inset 3px 0 0 #FFB000}'
 +'#spPick .pnNo{color:#FFB000;margin-right:8px;font-weight:800}#spPick .pnPos{color:#888;font-weight:600;font-size:14px}'
@@ -528,7 +528,7 @@ function teamOf(el){
   return null;
 }
 function digits(v){return String(v||'').replace(/\D/g,'').slice(0,2)}
-function close(){const el=box();el.classList.remove('on','pad','dock');el.hidden=true;el.innerHTML='';cur=null}
+function close(){const el=box();el.classList.remove('on','pad','dock');el.hidden=true;el.innerHTML='';el.style.height='';cur=null}
 function place(){
   if(!cur)return;
   const el=box(),input=cur.input,r=input.getBoundingClientRect();
@@ -543,13 +543,13 @@ function place(){
     el.style.width=width+'px';
     el.style.top='auto';
     el.style.bottom=Math.max(8,window.innerHeight-(vTop+vH)+8)+'px';
-    el.style.maxHeight=Math.min(vH-16,640)+'px';
+    el.style.maxHeight=Math.min(vH-16,640)+'px';el.style.height=el.style.maxHeight;
     return;
   }
   const maxW=Math.min(420,vW-16),width=Math.max(240,Math.min(maxW,Math.max(pad?300:280,r.width*2.2)));
   const left=Math.min(Math.max(vL+8,r.left),vL+vW-width-8);
   const maxH=Math.min(pad?560:420,Math.max(below,above,need),vH-16);
-  el.style.maxHeight=maxH+'px';el.style.width=width+'px';el.style.left=left+'px';
+  el.style.maxHeight=maxH+'px';el.style.height=pad?maxH+'px':'auto';el.style.width=width+'px';el.style.left=left+'px';
   if(below>=need||below>=above){el.style.top=(r.bottom+gap)+'px';el.style.bottom='auto'}
   else{el.style.top='auto';el.style.bottom=(window.innerHeight-r.top+gap)+'px'}
 }
@@ -622,18 +622,42 @@ function prep(el){
   }
 }
 ['g0','g1','g2','p0','p2','m0_0','m0_1','m0_2','m1_0','m1_1','m1_2'].forEach(id=>prep($(id)));
+let gest=null;
+const gestClear=()=>{gest=null};
+const isTap=e=>{
+  if(!gest)return false;
+  const dx=e.clientX-gest.x, dy=e.clientY-gest.y;
+  const moved=Math.hypot(dx,dy)>=10;
+  const scrolled=gest.list&&Math.abs((gest.list.scrollTop||0)-gest.scroll)>=1;
+  return !moved&&!scrolled;
+};
 document.addEventListener('pointerdown',e=>{
+  if(e.button)return;
   const el=box();
   if(isHub()&&isTouch()&&isNum(e.target)){e.preventDefault();open(e.target,true);return}
   if(!el.classList.contains('on'))return;
   if(el.contains(e.target)){
-    e.preventDefault();
-    const b=e.target.closest('button[data-no]');if(b){pick(b.getAttribute('data-no'));return}
-    const k=e.target.closest('[data-k]');if(k)tapKey(k.getAttribute('data-k'));
+    const list=e.target.closest('.pnList')||el.querySelector('.pnList');
+    gest={x:e.clientX,y:e.clientY,scroll:list?list.scrollTop:0,list:list,target:e.target};
     return;
   }
+  gestClear();
   if(!isNum(e.target))close();
 },{passive:false});
+document.addEventListener('pointerup',e=>{
+  const el=box();
+  if(!el.classList.contains('on')||!gest){gestClear();return}
+  const ok=isTap(e);
+  const src=e.target;
+  gestClear();
+  if(!ok)return;
+  if(!(el.contains(src)||el.contains(e.target)))return;
+  const b=src.closest&&src.closest('button[data-no]');
+  if(b){pick(b.getAttribute('data-no'));return}
+  const k=src.closest&&src.closest('[data-k]');
+  if(k)tapKey(k.getAttribute('data-k'));
+});
+document.addEventListener('pointercancel',gestClear);
 document.addEventListener('focusin',e=>{
   if(!isNum(e.target))return;
   prep(e.target);

@@ -1,4 +1,4 @@
-<!doctype html><html lang="sv"><head><script src="demo-stub.js"></script><link rel="icon" href="favicon.svg" type="image/svg+xml"><meta charset="utf-8"><script src="matchklocka/lansync.js" data-role="klient" data-indicator="1"></script><!--SP_HUB_KEYPAD--><script>window.SP_HUB_KEYPAD=1</script><!--/SP_HUB_KEYPAD--><script>
+<!doctype html><html lang="sv"><head><script src="demo-stub.js"></script><link rel="icon" href="favicon.svg" type="image/svg+xml"><meta charset="utf-8"><script src="matchklocka/lansync.js" data-role="klient" data-indicator="1"></script><script>
 /* Gemensam upplösning av matchnummer: 7-siffrigt game_id eller grupp + match (schedule_id).
    Schema-id används aldrig som LineUps-/Events-id. */
 (function (root) {
@@ -497,7 +497,7 @@ const css=document.createElement('style');
 css.textContent='#spPick{position:fixed;z-index:500;display:none;box-sizing:border-box;flex-direction:column;min-width:240px;max-width:min(420px,calc(100vw - 16px));max-height:min(420px,50vh);overflow:hidden;background:#1a1a1a;border:1px solid #444;border-radius:10px;box-shadow:0 8px 28px rgba(0,0,0,.55);padding:4px;-webkit-user-select:none;user-select:none}'
 +'#spPick.on{display:flex}#spPick .pnHead{color:#bbb;font-size:13px;font-weight:700;padding:8px 12px 4px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-shrink:0}'
 +'#spPick .pnQ{color:#FFB000;font-size:22px;font-weight:800;letter-spacing:1px;min-width:1.5em;text-align:right}'
-+'#spPick .pnList{flex:1 1 0;min-height:0;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain}'
++'#spPick .pnList{flex:1 1 auto;min-height:0;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain}'
 +'#spPick button.pnP{display:block;width:100%;box-sizing:border-box;text-align:left;margin:1px 0;padding:12px 14px;font-size:17px;line-height:1.25;min-height:44px;border:0;background:#222;color:#fff;border-radius:8px;font-weight:700;touch-action:pan-y}'
 +'#spPick button.pnP:hover,#spPick button.pnP:focus-visible{background:#2a2a2a;outline:none}'
 +'#spPick button.pnP.on{background:#2a2a2a;box-shadow:inset 3px 0 0 #FFB000}'
@@ -515,9 +515,8 @@ document.head.appendChild(css);
 const box=()=>{let el=document.getElementById('spPick');if(!el){el=document.createElement('div');el.id='spPick';el.hidden=true;el.setAttribute('role','listbox');el.setAttribute('aria-label','Välj spelare');document.body.appendChild(el)}return el};
 let cur=null;
 const isNum=el=>el&&(el.classList.contains('spNum')||/^(g[0-2]|p[02]|m[01]_[0-2]|xp)/.test(el.id||''));
-const isHub=()=>!!(window.SP_HUB_KEYPAD||document.querySelector('script[src*="lansync"]')||document.getElementById('hClk'));
 const isTouch=()=>{try{return !!(window.matchMedia&&window.matchMedia('(pointer: coarse)').matches)}catch(e){return false}};
-const usePad=()=>isHub()&&isTouch();
+const usePad=()=>isTouch();
 function teamOf(el){
   if(!el)return null;
   if(el.dataset&&el.dataset.team!=null&&el.dataset.team!=='')return +el.dataset.team;
@@ -613,7 +612,7 @@ function prep(el){
   el.setAttribute('autocomplete','off');el.setAttribute('autocorrect','off');
   el.setAttribute('autocapitalize','off');el.setAttribute('spellcheck','false');
   el.removeAttribute('list');el.removeAttribute('maxlength');
-  if(isHub()&&isTouch()){
+  if(isTouch()){
     el.setAttribute('inputmode','none');
     el.setAttribute('readonly','readonly');
   }else{
@@ -634,7 +633,7 @@ const isTap=e=>{
 document.addEventListener('pointerdown',e=>{
   if(e.button)return;
   const el=box();
-  if(isHub()&&isTouch()&&isNum(e.target)){e.preventDefault();open(e.target,true);return}
+  if(isTouch()&&isNum(e.target)){e.preventDefault();open(e.target,true);return}
   if(!el.classList.contains('on'))return;
   if(el.contains(e.target)){
     const list=e.target.closest('.pnList')||el.querySelector('.pnList');
@@ -661,10 +660,10 @@ document.addEventListener('pointercancel',gestClear);
 document.addEventListener('focusin',e=>{
   if(!isNum(e.target))return;
   prep(e.target);
-  if(isHub()&&isTouch()){try{e.target.blur()}catch(err){}return}
+  if(isTouch()){try{e.target.blur()}catch(err){}return}
   open(e.target,false);
 });
-document.addEventListener('input',e=>{if(cur&&e.target===cur.input&&!(isHub()&&isTouch())){cur.q=digits(e.target.value);paint()}});
+document.addEventListener('input',e=>{if(cur&&e.target===cur.input&&!(isTouch())){cur.q=digits(e.target.value);paint()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 const relayout=()=>{if(cur&&document.body.contains(cur.input))place();else if(cur)close()};
 addEventListener('resize',relayout);addEventListener('scroll',relayout,true);

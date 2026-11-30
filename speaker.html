@@ -427,6 +427,41 @@ function protoList(){
 }
 function pimMin(e){const s=String((e&&(e.min||e.lbl))||'');let n=0;s.replace(/(\d+)/g,(_,x)=>{n+=+x;return _});return n}
 function clkState(){const keys=(typeof CLKKEYS!=='undefined'&&CLKKEYS)||['matchklocka_state_v1','matchklocka_demo_state_v1'];for(const k of keys){const s=jget(k);if(s)return s}return null}
+
+function toiFmt(ms){const s=Math.round(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+function toiCompute(en,t,ctx){
+  ctx=ctx||{};const R={},by={};(en||[]).forEach(x=>(by[x.per]=by[x.per]||[]).push(x));
+  const PN=p=>{const m=/^P(\d)$/.exec(p||'');return m?+m[1]:/^OT/.test(p||'')?10+(+String(p).slice(2)||0):99};
+  const gp=(n,p)=>{const o=R[n]||(R[n]={no:String(n),per:{}});return o.per[p]||(o.per[p]={tot:0,sh:0,shl:0,pp:0,bp:0})};
+  Object.keys(by).sort((a,b)=>PN(a)-PN(b)).forEach(pk=>{
+    const L=by[pk].slice().sort((a,b)=>(a.ts-b.ts)||(a.id<b.id?-1:a.id>b.id?1:0));
+    let on=null,st=[0,0],e0=0;const sl={};
+    const adv=e=>{if(on&&e>e0){const dt=e-e0,own=st[t]||0,opp=st[1-t]||0;on.forEach(n=>{const o=gp(n,pk);o.tot+=dt;sl[n]=(sl[n]||0)+dt;if(opp>own)o.pp+=dt;else if(own>opp)o.bp+=dt})}e0=e};
+    const fin=n=>{const l=sl[n]||0;if(l>=1000){const o=gp(n,pk);o.sh++;o.shl+=l}delete sl[n]};
+    L.forEach(x=>{adv(x.e);if(x.k==='x'){if(on)on.forEach(fin);on=null;return}
+     const nw=(x.on||[]).map(String);if(on===null)on=[];
+     on.filter(n=>!nw.includes(n)).forEach(fin);nw.filter(n=>!on.includes(n)).forEach(n=>{sl[n]=0});on=nw;if(x.st)st=x.st});
+    if(on){let e=null;if(ctx.cur===pk&&ctx.e!=null)e=ctx.e;else if(ctx.cur&&PN(pk)<PN(ctx.cur)&&ctx.Lof)e=ctx.Lof(pk);if(e!=null)adv(e);on.forEach(fin)}
+  });return R;
+}
+function toiFor(tm,no){
+  const en=((jget('paisen_v1')||{}).toi||[[],[]])[tm]||[];
+  if(!en.length)return null;
+  const S=clkState();
+  const playing=p=>/^(P[1-9]|OT\d*)$/.test(p||'');
+  const Lms=p=>(/^OT/.test(p||'')?((S&&S.len)||{}).OT||5:((S&&S.len)||{}).P||20)*60000;
+  const live=S&&S.clock&&Date.now()-(S.v||0)<6*3600e3;
+  let ctx={};
+  if(live){
+    const eAt=()=>{if(!S.clock||!playing(S.period))return null;const c=S.clock,L=Lms(S.period),rem=Math.max(0,c.remain-(c.running?Date.now()-c.startedAt:0));return Math.min(L,Math.max(0,L-rem))};
+    ctx={cur:S.period,e:eAt(),Lof:Lms};
+  }
+  const R=(window.TOI&&TOI.compute)?TOI.compute(en,tm,ctx):toiCompute(en,tm,ctx);
+  let tot=0,sh=0;
+  Object.keys(R).forEach(k=>{if(!sameNo(k,no))return;const o=R[k];Object.keys(o.per||{}).forEach(p=>{tot+=o.per[p].tot||0;sh+=o.per[p].sh||0})});
+  if(tot<500)return null;
+  return {ms:tot,sh:sh};
+}
 function matchStat(tm,no){
   const out={g:0,a:0,pim:0,sog:0,fow:0,foTot:null,pm:null};
   const proto=protoList();
@@ -464,12 +499,14 @@ function matchStat(tm,no){
     if(gt===+tm)plus++;else minus++;
   });
   if(got)out.pm={p:plus,m:minus,v:plus-minus};
+  out.toi=toiFor(tm,no);
   return out;
 }
 function smatchPaint(){
   const el=$('smatch');if(!el)return;const v=SS&&SS.v;if(!v){el.innerHTML='';return}
   const no=String(parseInt(v,10));if(!no||isNaN(+no)){el.innerHTML='';return}
   const st=matchStat(SS.t,no),rows=[];
+  if(st.toi)rows.push(['ISTID',toiFmt(st.toi.ms),st.toi.sh?(st.toi.sh+' byte'+(st.toi.sh===1?'':'n')):'denna match']);
   if(st.g)rows.push(['MÅL',st.g,'denna match']);
   if(st.a)rows.push(['ASSIST',st.a,'denna match']);
   if(st.g||st.a)rows.push(['POÄNG',st.g+st.a,st.g+'+'+st.a]);

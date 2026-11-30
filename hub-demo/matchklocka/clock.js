@@ -136,8 +136,21 @@ MK.newMid=()=>'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 MK.reset=()=>{const prev=MK.state,s=MK.defaults();s.mid=MK.newMid();s.home=prev.home;s.away=prev.away;s.len=prev.len;s.preset=prev.preset;s.gid=prev.gid;s.rosters=prev.rosters;s.dir=prev.dir;s.swName=prev.swName;s.short=prev.short;s.homeLogo=prev.homeLogo;s.awayLogo=prev.awayLogo;s.startTime=prev.startTime;s.startDate=prev.startDate;s.swStart=prev.swStart;s.demo=prev.demo;s.src=prev.src;s.homeColor=prev.homeColor;s.awayColor=prev.awayColor;s.clock.remain=s.len.P*60000;MK.state=s;MK.save()};
 // Gemensam vy-hjälp för outputs
 MK.view=function(render){MK.init();MK.on(render);const pull=()=>{try{const raw=localStorage.getItem(MK.KEY);if(!raw)return;const r=JSON.parse(raw);if(r&&r.v!=null&&(!MK.state||r.v>MK.state.v)){MK.state=r;MK.emit()}}catch(e){}};const loop=()=>{pull();render(MK.state);requestAnimationFrame(loop)};loop()};
+MK.penLastName=(s,t,nr)=>{
+  const no=String(nr||'').replace(/\D/g,'');
+  if(!no)return '';
+  const list=(s&&s.rosters&&s.rosters[t])||[];
+  const pl=list.find(x=>String(x&&x.no||'').replace(/\D/g,'')===no);
+  const raw=String((pl&&(pl.last||pl.name))||'').trim();
+  if(!raw)return '';
+  const i=raw.indexOf(' ');
+  const last=i<0?raw:raw.slice(i+1);
+  const up=last.toLocaleUpperCase('sv-SE').trim();
+  return up.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+};
 MK.pensHTML=(s,t,cls)=>s.pens[t].filter(p=>!p.coin&&MK.penLeft(s,p,t)>0).map(p=>{const a=MK.penRunning(s,t,p)||p.kind==='gm';
-  return `<div class="${cls}${a?'':' q'}">#${p.nr} <b>${MK.penTxt(s,p,t)}</b></div>`}).join('');
+  const nm=MK.penLastName(s,t,p.nr);
+  return `<div class="${cls}${nm?' named':''}${a?'':' q'}">#${p.nr} <span class="na">${nm}</span> <b>${MK.penTxt(s,p,t)}</b></div>`}).join('');
 // Tillägg: räkna upp/ner, redigera utvisning, powerbreak
 MK.dir=s=>s.dir||'down';
 MK.shown=s=>MK.dir(s)==='up'&&s.period!=='PAUS'?MK.periodLen(s.period)-MK.remain(s):MK.remain(s);

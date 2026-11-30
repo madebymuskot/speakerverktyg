@@ -85,7 +85,7 @@ function mount(){
   let el=document.getElementById(pub?'mkdemoPub':'mkdemoOp');
   if(!el){
     const existing=pub?document.querySelector('#demomark,#demofootj'):document.querySelector('header .demobadge,.demobadge');
-    if(existing){el=existing;el.id=el.id||(pub?'mkdemoPub':'mkdemoOp');if(pub)el.classList.add('mkdemobadge-pub');else el.classList.add('mkdemobadge');}
+    if(existing){el=existing;const reused=/demobadge|demomark|demofootj/.test((el.className||'')+' '+(el.id||''));if(!reused){el.id=el.id||(pub?'mkdemoPub':'mkdemoOp');if(pub)el.classList.add('mkdemobadge-pub');else el.classList.add('mkdemobadge');}}
     else{
       el=document.createElement(pub?'div':'span');
       el.id=pub?'mkdemoPub':'mkdemoOp';

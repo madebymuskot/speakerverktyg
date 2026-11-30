@@ -1,7 +1,7 @@
-<!doctype html><html lang="sv"><head><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><script src="demo-stub.js?v=20261201-0029"></script><link rel="icon" href="favicon.svg" type="image/svg+xml"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="matchklocka/lansync.js?v=20261201-0029" data-role="klient" data-indicator="1"></script>
+<!doctype html><html lang="sv"><head><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><script src="demo-stub.js?v=20261201-0033"></script><link rel="icon" href="favicon.svg" type="image/svg+xml"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="matchklocka/lansync.js?v=20261201-0033" data-role="klient" data-indicator="1"></script>
 <title>Serverskärm</title>
-<link rel="stylesheet" href="matchklocka/style.css?v=20261201-0029">
+<link rel="stylesheet" href="matchklocka/style.css?v=20261201-0033">
 <style>
 main{padding:12px;display:grid;gap:12px;grid-template-columns:1fr}.box{background:#151515;border-radius:12px;padding:12px;border-top:6px solid #AF2E32}
 .full{grid-column:1/-1}h2{margin:0 0 8px;color:#fff;font-size:18px}
@@ -42,7 +42,7 @@ button.on{background:#AF2E32;border-color:#fff}input{font-size:18px;padding:6px;
   <div class="box full" id="diagbox"></div>
   <div class="box full" id="ktbox"></div>
 </main>
-<script src="matchklocka/clock.js?v=20261201-0029"></script>
+<script src="matchklocka/clock.js?v=20261201-0033"></script>
 <script>
 const $=i=>document.getElementById(i);
 MK.init();
@@ -56,9 +56,9 @@ async function st(){try{const r=await fetch('/status',{cache:'no-store'});if(!r.
   el.innerHTML='<b>Status</b> '+(j.version||'')+' · LAN '+(j.lan?'på':'av')+' · '+(j.lanEnheter||0)+' enheter · TV-utgångar '+(j.utgangar||0)+(j.feed?' · datafeed på':'')}catch(e){}}
 st();setInterval(st,2000);
 </script>
-<script src="matchklocka/outputs-ui.js?v=20261201-0029"></script>
-<script src="matchklocka/tvout.js?v=20261201-0029"></script>
-<script src="matchklocka/diag-ui.js?v=20261201-0029"></script>
-<script src="matchklocka/kedjetest-ui.js?v=20261201-0029"></script>
+<script src="matchklocka/outputs-ui.js?v=20261201-0033"></script>
+<script src="matchklocka/tvout.js?v=20261201-0033"></script>
+<script src="matchklocka/diag-ui.js?v=20261201-0033"></script>
+<script src="matchklocka/kedjetest-ui.js?v=20261201-0033"></script>
 <footer style="color:#777;font-size:12px;text-align:center;margin:24px 0 10px;opacity:.8">© 2026 Daniel Elfström · Demo</footer>
 </body></html>

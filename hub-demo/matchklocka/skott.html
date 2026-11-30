@@ -21,10 +21,10 @@ main{padding:10px 12px;max-width:900px;margin:0 auto}h2{color:#fff;font-size:17p
 
 .pos button.on{border-color:#1E8E32;background:#1E8E32;color:#fff}
 .fo{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.fo{justify-items:center;margin-top:14px}.fo button{width:120px;height:120px;font-size:16px;font-weight:800;line-height:1.15;background:#2a2a2a;color:#fff;border:2px solid #444;border-radius:50%;overflow:hidden;padding:0 10px;touch-action:manipulation;word-break:break-word}
+.fo{justify-items:center;margin-top:1em}.fo button{width:120px;height:120px;font-size:16px;font-weight:800;line-height:1.15;background:#2a2a2a;color:#fff;border:2px solid #444;border-radius:50%;overflow:hidden;padding:0 10px;touch-action:manipulation;word-break:break-word}
 @keyframes foblink{0%,100%{background:#2a2a2a;border-color:#444}50%{background:#7a5a00;border-color:#FFB000}}
 .fo.wait button{animation:foblink .8s ease-in-out infinite}.fo.lock button{opacity:.35;cursor:default}.fo button.got{background:#1E8E32!important;border-color:#1E8E32!important;color:#fff!important;opacity:1}
-#foSt{color:#999;font-size:13px;margin-top:4px}#foSt b{color:#FFB000}
+#foSt{color:#999;font-size:13px;margin-top:1.5em}#foSt b{color:#FFB000}
 .pbar{display:flex;height:28px;border-radius:8px;overflow:hidden;margin:10px 0 4px;background:#222;font-weight:800;font-size:14px}
 .pbar div{display:flex;align-items:center;justify-content:center;min-width:0;overflow:hidden}
 #pbH{background:#AF2E32}#pbB{background:#555}
@@ -134,7 +134,7 @@ function ensurePad(){
 }
 function openPick(kind,t){
   pick={kind,t,q:''};
-  const titel=(kind==='fo'?'Vem vann tekningen?':'Vem sköt?')+' — '+sname(t);
+  const titel=(kind==='fo'?'Tekning':'Skott')+' – '+sname(t);
   $('plHd').innerHTML=esc(titel)+'<span class="plQ" id="plQ"></span>';
   ensurePad();
   $('plSkip').onclick=()=>pickPlayer(-1);

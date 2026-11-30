@@ -151,7 +151,7 @@ function drawMark(){if(!wantMark||!document.body)return;const on=silent();if(on=
 setInterval(()=>{draw();if(busy&&!wsOpen&&downSince&&origNow()-downSince>8000)hideBusy(false)},1000);setInterval(drawMark,500);setInterval(drawLamp,1000);addEventListener('DOMContentLoaded',drawLamp);addEventListener('storage',e=>{if(e.key===KLOCKA_KEY)drawLamp()});addEventListener('DOMContentLoaded',drawMark);addEventListener('DOMContentLoaded',draw);
 /* ---------- synklampa (HOC-24) ----------
    Liten lampa längst ned på operatörssidorna (Klocka, Speaker, OVR, På isen, Skott och tekning, Zon och innehav; sidor med data-indicator="1", ej serverskärmen).
-   Grön = färsk puls från hubben OCH sidans laddade match = Klockans match (för Klocka själv: bara hubbkontakt). Röd = ingen kontakt eller fel match.
+   Grön = färsk puls från hubben OCH sidans laddade match = Klockans match (Klocka visar samma Synk OK när den har hubbkontakt; den är själv källan till matchen). Röd = ingen kontakt eller fel match.
    Tryck på lampan för kort förklaring. Sitter först i sidans <footer>, annars i en egen rad sist på sidan. data-lamp="0" stänger av. Fristående Speaker har ingen lansync och ingen lampa. */
 function lampMake(){let w=null,open=false,last=null;
   function mount(){if(w||!document.body)return!!w;const st=document.createElement('style');
@@ -160,12 +160,14 @@ function lampMake(){let w=null,open=false,last=null;
     '#lanlamp.bad b{color:#ff8a8e}#lanlamp em{font-style:normal;font-weight:400;color:#aaa;display:none}#lanlamp.open em{display:inline}footer #lanlamp{margin:0 auto 6px}@media print{#lanlamp{display:none}}';
     document.head.appendChild(st);w=document.createElement('div');w.id='lanlamp';w.setAttribute('role','status');w.tabIndex=0;w.innerHTML='<i></i><b></b><em></em>';
     const t=()=>{open=!open;w.classList.toggle('open',open)};w.addEventListener('click',t);w.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();t()}});
-    const f=document.querySelector('body > footer')||document.querySelector('footer');if(f)f.insertBefore(w,f.firstChild);else document.body.appendChild(w);return true}
+    const f=document.querySelector('body > footer')||document.querySelector('footer');if(f){f.insertBefore(w,f.firstChild);return true}
+    /* utan <footer> (t.ex. Speaker): direkt ovanför copyright-raden, så placeringen blir densamma som på övriga moduler */
+    const c=[...document.body.children].reverse().find(x=>x.tagName!=='SCRIPT'&&x.tagName!=='STYLE'&&/^\s*©/.test(x.textContent||''));if(c){w.style.margin='18px auto 0';c.parentNode.insertBefore(w,c)}else document.body.appendChild(w);return true}
   return function set(ok,short,long){if(!mount())return;const k=ok+'|'+short+'|'+long;if(k===last)return;last=k;
     w.className=(ok?'ok':'bad')+(open?' open':'');w.title=long;w.setAttribute('aria-label',long);w.children[1].textContent=short;w.children[2].textContent='– '+long}}
 /* Demo (GitHub Pages, ingen hubb): simulerad synk, alltid grön. Anropas av demobygget. */
 function lampDemo(sc){const ds=(sc&&sc.dataset)||{};if(ds.lamp==='0'||ds.indicator!=='1'||/(^|\/)server(\.html)?$/.test(location.pathname))return;const set=lampMake();
-  const go=()=>{let g='1112977';try{const s=JSON.parse(localStorage.getItem('matchklocka_demo_state_v1')||'null');if(s&&s.gid)g=String(s.gid)}catch(e){}ds.role==='klocka'?set(true,'Hubbkontakt OK','Hubbkontakt OK – match '+g+' (demo, simulerad hubb)'):set(true,'Synk OK','Synk OK – match '+g+' (demo, simulerad synk med hubben)')};
+  const go=()=>{let g='1112977';try{const s=JSON.parse(localStorage.getItem('matchklocka_demo_state_v1')||'null');if(s&&s.gid)g=String(s.gid)}catch(e){}set(true,'Synk OK','Synk OK – match '+g+' (demo, simulerad synk med hubben)')};
   if(document.body)go();else addEventListener('DOMContentLoaded',go);setInterval(go,5000)}
 const LAMP_ON=DS.lamp!=='0'&&DS.indicator==='1'&&PAGE!=='server',lampSet=LAMP_ON?lampMake():null;
 let klkV=null;
@@ -175,7 +177,7 @@ function klockaMatch(){try{const s=JSON.parse((ROLE!=='klocka'&&klkV)||gi(KLOCKA
 function lampState(){const contact=wsOpen&&status==='ok'&&!silent()&&!busy;
   if(!contact){const why=busy?'Sidan är spärrad (öppen på en annan enhet)':!wsOpen?(downSince&&origNow()-downSince>8000?'Ingen kontakt med hubben – ändringar delas inte':'Ingen kontakt med hubben – försöker ansluta…'):'Ingen kontakt med hubben – pulsen har uteblivit';return[false,'Ingen kontakt',why]}
   const k=klockaMatch();
-  if(ROLE==='klocka')return[true,'Hubbkontakt OK','Hubbkontakt OK'+(k&&k.gid?' – match '+mtxt(k):' – ingen match laddad')];
+  if(ROLE==='klocka')return[true,'Synk OK','Synk OK – kontakt med hubben'+(k&&k.gid?', match '+mtxt(k):', ingen match laddad')];
   if(!k||(!k.gid&&!k.home&&!k.away))return[true,'Synk OK','Synk OK – Klockan har ingen match laddad'];
   const m=myMatch(),n=x=>String(x||'').trim().toLowerCase();
   let same=true;if(m&&m.src!=='klocka'&&m.src!=='ingen'){if(m.gid&&k.gid)same=String(m.gid)===String(k.gid);else if((m.home||m.away)&&(k.home||k.away))same=n(m.home)===n(k.home)&&n(m.away)===n(k.away)}

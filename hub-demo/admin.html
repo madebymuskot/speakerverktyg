@@ -1,4 +1,4 @@
-<!doctype html><html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin</title><link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!doctype html><html lang="sv"><head><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin</title><link rel="icon" href="favicon.svg" type="image/svg+xml">
 <style>
 :root{--bg:#0f1216;--card:#181d24;--line:#2a323d;--tx:#e8edf3;--mut:#8b97a6;--ok:#2fb35a;--warn:#f0b400;--bad:#d9383c}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.4 system-ui,Arial,sans-serif;padding:14px;max-width:1500px;margin:auto}
@@ -53,7 +53,7 @@ a{color:#6db3ff}
 <table><thead><tr><th>Tid</th><th>Matchtid</th><th>Typ</th><th>Lag</th><th>Nr</th><th>Straff</th><th>Händelse</th></tr></thead><tbody id="log"></tbody></table>
 <div class="sub" id="loginfo" style="margin-top:8px"></div></div>
 
-<script src="demo-stub.js"></script><script>
+<script src="demo-stub.js?v=20261201-0009"></script><script>
 var S={ev:[],boot:0,seq:0,d:null,today:'',view:'live',day:[]};
 var $=function(i){return document.getElementById(i)};
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}

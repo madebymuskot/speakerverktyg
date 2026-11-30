@@ -62,7 +62,7 @@ document.addEventListener('click',e=>{const b=btn(e);if(!b)return;if(e.detail===
 <main id="vM" style="display:none"><div class="row perRow"><div class="lbl">PERIOD</div><div class="per" style="grid-column:2/-1"></div></div><div class="mcols"><section class="mc" id="mc0"><div class="mh" id="mh0"></div><div class="mr"><div class="lbl">MÅL</div><input id="m0_0" inputmode="numeric" maxlength="2"><div class="res" id="rm0_0"></div></div><div class="mr"><div class="lbl">ASSIST 1</div><input id="m0_1" inputmode="numeric" maxlength="2"><div class="res" id="rm0_1"></div></div><div class="mr"><div class="lbl">ASSIST 2</div><input id="m0_2" inputmode="numeric" maxlength="2"><div class="res" id="rm0_2"></div></div><div class="mr"><div class="lbl">TID</div><input id="mt0" class="tt" inputmode="numeric" maxlength="5" placeholder="mm:ss"><div class="res" id="rmt0" style="font-size:20px;color:#bbb"></div></div></section><section class="mc" id="mc1"><div class="mh" id="mh1"></div><div class="mr"><div class="lbl">MÅL</div><input id="m1_0" inputmode="numeric" maxlength="2"><div class="res" id="rm1_0"></div></div><div class="mr"><div class="lbl">ASSIST 1</div><input id="m1_1" inputmode="numeric" maxlength="2"><div class="res" id="rm1_1"></div></div><div class="mr"><div class="lbl">ASSIST 2</div><input id="m1_2" inputmode="numeric" maxlength="2"><div class="res" id="rm1_2"></div></div><div class="mr"><div class="lbl">TID</div><input id="mt1" class="tt" inputmode="numeric" maxlength="5" placeholder="mm:ss"><div class="res" id="rmt1" style="font-size:20px;color:#bbb"></div></div></section></div></main>
 <main id="vP" style="display:none"><datalist id="ptypes"><option value="Fällning"><option value="Hakning"><option value="Slashing"><option value="Crosschecking"><option value="Roughing"><option value="Interference"><option value="Fasthållning"><option value="Fasthållning av klubba"><option value="Armbågstackling"><option value="Boarding"><option value="Knätackling"><option value="Huvudtackling"><option value="Tackling bakifrån"><option value="Hög klubba"><option value="Spearing"><option value="Butt-ending"><option value="Slagsmål"><option value="Osportsligt uppträdande"><option value="Fördröjning av spelet"><option value="För många spelare på isen"><option value="Filmning"><option value="Tripping"><option value="Hooking"><option value="Tiominuters personligt straff"><option value="Matchstraff"></datalist><div class="row perRow"><div class="lbl">PERIOD</div><div class="per" style="grid-column:2/-1"></div></div><div class="lbl" style="font-size:24px;color:#fff" id="ph0"></div><div class="row pc" id="pr0"><div class="lbl">NUMMER</div><input id="p0" inputmode="numeric" maxlength="2"><div class="res" id="rp0"></div><div class="lbl">TYP</div><div class="utvtt"><input id="y0" class="ty" list="ptypes" autocomplete="off" placeholder="t.ex. Hakning"><span class="lbl utvtl">TID</span><input id="pt0" class="tt" inputmode="numeric" maxlength="5" placeholder="mm:ss"></div><div class="tm" data-i="0"></div></div><div class="pl" id="pl0"></div><div class="lbl" style="font-size:24px;color:#fff" id="ph1"></div><div class="row pc" id="pr1"><div class="lbl">NUMMER</div><input id="p2" inputmode="numeric" maxlength="2"><div class="res" id="rp2"></div><div class="lbl">TYP</div><div class="utvtt"><input id="y1" class="ty" list="ptypes" autocomplete="off" placeholder="t.ex. Hakning"><span class="lbl utvtl">TID</span><input id="pt1" class="tt" inputmode="numeric" maxlength="5" placeholder="mm:ss"></div><div class="tm" data-i="2"></div></div><div class="pl" id="pl1"></div></main>
 <main id="vS" style="display:none"><div class="row" style="grid-template-columns:110px 150px 1fr"><div class="lbl">LAG</div><div class="stb" id="stb" style="grid-column:2/-1;display:flex;gap:12px"></div></div>
-<div class="row"><div class="lbl">NUMMER</div><input id="s0" inputmode="numeric" maxlength="2"><div class="res" id="rs0"></div></div><div id="sc"></div><div style="color:#777;font-size:13px" id="ssrc"></div></main>
+<div class="row"><div class="lbl">NUMMER</div><input id="s0" inputmode="numeric" maxlength="2"><div class="res" id="rs0"></div></div><div id="sc"></div><div id="smatch"></div><div style="color:#777;font-size:13px" id="ssrc"></div></main>
 <main id="vL" style="display:none"><div class="row" style="grid-template-columns:110px 1fr"><div class="lbl">LAG</div><div class="stb" id="ltb" style="display:flex;gap:12px;flex-wrap:wrap"></div></div>
 <div class="lgrid"><section><div class="lh">LINE-UP <span id="lcnt"></span></div><ol id="lsel"></ol><div class="pbar"><button id="lclr">RENSA LISTAN</button></div></section>
 <section><div class="lh">TRUPP <small>klicka för att välja (max 6)</small></div><div id="lall"></div></section></div><div id="ltr" style="margin:28px 14px 0;color:#999;font-size:15px;line-height:1.6"></div><div id="ldom" style="margin:14px 14px 10px;color:#999;font-size:15px;line-height:1.6"></div><div id="lmBox" style="margin-top:28px;padding:14px;border-top:1px solid #333"><h2>Ladda match (swehockey)</h2><div class="lmRow"><span style="color:#ccc;font-size:16px">Matchnummer</span><input id="lmGid" style="font-size:18px;padding:8px;width:400px;box-sizing:border-box;background:#111;color:#fff;border:1px solid #555;border-radius:8px" placeholder="Matchnr eller grupp + match (96210 031)" title="7-siffrigt matchnummer eller grupp + match från rapporten, till exempel 96210 031"><button id="lmB" style="background:#2a2a2a;color:#ddd;border:1px solid #555;border-radius:8px;font-size:16px;padding:8px 14px;font-weight:600">Ladda match</button><button id="lmR" style="background:#2a2a2a;color:#ccc;border:1px dashed #888;border-radius:8px;font-size:14px;padding:8px 12px;margin-left:12px">↺ Nollställ modul</button></div><div class="lmDemoBox"><p class="lmDemoTit">Övning – inte en riktig match</p><button type="button" id="lmDemo2" class="lmDemoBtn js-lmDemo">DEMO – Piteå HC–Kalix HC (27/11)</button></div><div id="lmMsg" style="color:#bbb;font-size:14px;margin-top:8px"></div></div>
@@ -133,7 +133,7 @@ input{border:3px solid #AF2E32}input:focus{outline:4px solid #fff;border-color:#
 #vP>.lbl{border-bottom:3px solid #AF2E32;padding-bottom:4px}#roster b{color:#FF6B70}
 .bar button{background:#AF2E32;border:2px solid #fff}.tm button{border-color:#AF2E32}
 .stb button{font-size:26px;padding:12px 28px;border:3px solid #AF2E32;background:#222;color:#fff;border-radius:10px;font-weight:800}.stb button.on{background:#AF2E32;border-color:#fff}
-#sc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}#sc .c{background:#151515;border-top:6px solid #AF2E32;border-radius:12px;padding:12px 16px}#sc .k{font-size:20px;color:#bbb;font-weight:700}#sc .v{font-size:64px;font-weight:900;line-height:1.05}#sc .d{font-size:22px;color:#ddd}
+#sc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}#sc .c{background:#151515;border-top:6px solid #AF2E32;border-radius:12px;padding:12px 16px}#sc .k{font-size:20px;color:#bbb;font-weight:700}#sc .v{font-size:64px;font-weight:900;line-height:1.05}#sc .d{font-size:22px;color:#ddd}#smatch{margin:18px 0 0}#smatch .sh{font-size:20px;font-weight:800;letter-spacing:1px;color:#AF2E32;margin:0 0 10px}#smatch .sg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}#smatch .c{background:#151515;border-top:6px solid #FFB000;border-radius:12px;padding:12px 16px}#smatch .k{font-size:20px;color:#bbb;font-weight:700}#smatch .v{font-size:64px;font-weight:900;line-height:1.05}#smatch .d{font-size:22px;color:#ddd}#smatch .miss{color:#888;font-size:18px;font-weight:600}
 .per{display:flex;gap:10px}.per button{font-size:24px;padding:8px 22px;min-width:70px;border:2px solid #AF2E32;background:#222;color:#fff;border-radius:8px;font-weight:800}.per button.on{background:#AF2E32;border-color:#fff}.perLocked{pointer-events:none}.perLive{display:flex;align-items:center}.perNow{display:inline-block;font-size:24px;padding:8px 22px;min-width:70px;border:2px solid #AF2E32;background:#AF2E32;color:#fff;border-radius:8px;font-weight:800;text-align:center}body.fromClk .perRow{display:none!important}#hPer{flex:0 0 auto;order:9;align-self:center}#hPer[hidden]{display:none!important}#hPer:not([hidden]){margin-left:auto;display:flex;align-items:center}#hPer:not([hidden])+#hPer .perNow{font-size:28px;padding:6px 14px;min-width:52px;line-height:1.1}@media(max-width:700px){#hPer .perNow{font-size:22px;padding:5px 10px;min-width:44px}}
 .tt{font-size:40px!important}#save{background:#fff;color:#AF2E32;border:2px solid #AF2E32}
 .pbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.pbar button{font-size:20px;padding:12px 18px;border-radius:10px;border:2px solid #fff;background:#AF2E32;color:#fff;font-weight:700}#rsum{font-size:22px;color:#bbb;margin-left:10px}
@@ -202,13 +202,91 @@ if(HAS){const b=document.createElement('button');b.innerHTML=`<span class="tl">S
 {const tb=$('tabs'),ch=[...tb.children];ch.forEach((b,j)=>{b.dataset.k=j;if(GCOLS&&j<D.teams.length)b.style.display='none'});tabOrd().forEach((k,p)=>{const b=ch[k];const sm=b.querySelector('small');if(sm)sm.textContent='Alt+'+(p+1);tb.appendChild(b)})}
 const SS={t:0,v:''};document.querySelector('.kh').textContent=`Alt+1–${tabOrd().length} eller F1–F${tabOrd().length} (1–${tabOrd().length}`;
 D.teams.forEach((t,i)=>{const b=document.createElement('button');b.textContent=NM(i);b.tabIndex=-1;b.onclick=()=>{SS.t=i;srender();$('s0').focus()};$('stb').appendChild(b)});
+
+function jget(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
+function sameNo(a,b){const x=parseInt(a,10),y=parseInt(b,10);return !isNaN(x)&&x===y}
+function protoList(){
+  const ids=[...new Set([typeof D!=='undefined'&&D&&(D.id||D.gid),typeof D0!=='undefined'&&D0&&(D0.id||D0.gid)].filter(Boolean).map(String))];
+  const keys=[];ids.forEach(id=>{keys.push('speakerapp_protokoll_'+id,'speakerfri_protokoll_'+id)});
+  let best=null;keys.forEach(k=>{const a=jget(k);if(Array.isArray(a)&&(!best||a.length>best.length))best=a});
+  if(typeof P!=='undefined'&&Array.isArray(P)&&(!best||P.length>=best.length))return P;
+  return best||[];
+}
+function pimMin(e){const s=String((e&&(e.min||e.lbl))||'');let n=0;s.replace(/(\d+)/g,(_,x)=>{n+=+x;return _});return n}
+function clkState(){const keys=(typeof CLKKEYS!=='undefined'&&CLKKEYS)||['matchklocka_state_v1','matchklocka_demo_state_v1'];for(const k of keys){const s=jget(k);if(s)return s}return null}
+function matchStat(tm,no){
+  const out={g:0,a:0,pim:0,sog:0,fow:0,foTot:null,pm:null};
+  const proto=protoList();
+  proto.forEach(e=>{
+    if(!e||e.del)return;if(+e.lag!==+tm)return;
+    if(e.typ==='Mål'){if(e.sc&&sameNo(e.sc.no,no))out.g++;if(e.a1&&sameNo(e.a1.no,no))out.a++;if(e.a2&&sameNo(e.a2.no,no))out.a++}
+    else if(e.typ==='Utvisning'){if(e.pl&&sameNo(e.pl.no,no))out.pim+=pimMin(e)}
+  });
+  const K=clkState(),ev=(K&&Array.isArray(K.ev)?K.ev:[]);
+  ev.forEach(e=>{
+    if(!e||e.del||!e.nr||!sameNo(e.nr,no))return;
+    const t=(e.t===0||e.t===1)?+e.t:(e.lag===0||e.lag===1?+e.lag:null);if(t!==+tm)return;
+    if(proto.some(p=>p.ev===e.id||p.id===e.id))return;
+    const typ=e.typ||e.type||'';
+    if(/mål/i.test(typ))out.g++;
+    else if(/utvis/i.test(typ))out.pim+=pimMin(e)||(e.len?Math.round(e.len/60000):0);
+  });
+  const d=(jget('skott_v1')||{}).d||{};
+  Object.keys(d).forEach(p=>{
+    (d[p].sogPl||[]).forEach(e=>{if(+e.t===+tm&&sameNo(e.no,no))out.sog++});
+    (d[p].foPl||[]).forEach(e=>{
+      if(+e.t!==+tm||!sameNo(e.no,no))return;
+      const lost=e.win===false||e.won===false||e.res==='L'||e.lost===true;
+      const flagged=('win' in e)||('won' in e)||('res' in e)||('lost' in e);
+      if(lost){out.foTot=(out.foTot==null?out.fow:out.foTot)+1}
+      else if(!flagged||e.win===true||e.won===true||e.res==='W'){out.fow++;if(out.foTot!=null)out.foTot++}
+    });
+  });
+  let plus=0,minus=0,got=false;
+  ((jget('paisen_v1')||{}).log||[]).forEach(e=>{
+    if(!e||e.del||(e.type!=='Mål'&&e.typ!=='Mål'))return;
+    const h=e.h||[],b=e.b||[];if(!h.length&&!b.length)return;
+    if(!(+tm===0?h:b).some(n=>sameNo(n,no)))return;
+    got=true;const gt=(e.t===0||e.t===1)?+e.t:null;if(gt==null)return;
+    if(gt===+tm)plus++;else minus++;
+  });
+  if(got)out.pm={p:plus,m:minus,v:plus-minus};
+  return out;
+}
+function smatchPaint(){
+  const el=$('smatch');if(!el)return;const v=SS&&SS.v;if(!v){el.innerHTML='';return}
+  const no=String(parseInt(v,10));if(!no||isNaN(+no)){el.innerHTML='';return}
+  const st=matchStat(SS.t,no),rows=[];
+  if(st.g)rows.push(['MÅL',st.g,'denna match']);
+  if(st.a)rows.push(['ASSIST',st.a,'denna match']);
+  if(st.g||st.a)rows.push(['POÄNG',st.g+st.a,st.g+'+'+st.a]);
+  if(st.sog)rows.push(['SKOTT',st.sog,'på mål']);
+  if(st.pim)rows.push(['UTVISNINGSMINUTER',st.pim,'denna match']);
+  if(st.fow||st.foTot){
+    const tot=st.foTot,d=tot?('av '+tot+' ('+Math.round(100*st.fow/tot)+' %)'):'vunna';
+    rows.push(['TEKNINGAR',tot?st.fow+'/'+tot:st.fow,d]);
+  }
+  if(st.pm){
+    const v=st.pm.v,lab=(v>0?'+':'')+(v<0?'–'+(-v):String(v));
+    rows.push(['+/–','<span style="color:'+(st.pm.v<0?'#FF6B70':'#fff')+'">'+lab+'</span>','+'+st.pm.p+' / –'+st.pm.m]);
+  }
+  let h='<div class="sh">DENNA MATCH</div>';
+  if(!rows.length)h+='<div class="miss">Ingen matchstatistik än</div>';
+  else h+='<div class="sg">'+rows.map(r=>'<div class="c"><div class="k">'+r[0]+'</div><div class="v">'+r[1]+'</div><div class="d">'+r[2]+'</div></div>').join('')+'</div>';
+  el.innerHTML=h;
+}
 function srender(){[...$('stb').children].forEach((b,j)=>b.classList.toggle('on',j==SS.t));const v=SS.v,tm=D.teams[SS.t];$('s0').value=v;$('rs0').innerHTML=look(v,SS.t);
  const s=v&&tm.stats&&tm.stats[String(parseInt(v))];
- if(!v){$('sc').innerHTML='';return}
- if(!s){$('sc').innerHTML=tm.players.find(p=>p.no==String(parseInt(v)))?'<div class="c"><div class="k">STATISTIK</div><div class="d miss">Ingen seriestatistik för spelaren</div></div>':'';return}
+ if(!v){$('sc').innerHTML='';smatchPaint();return}
+ if(!s){$('sc').innerHTML=tm.players.find(p=>p.no==String(parseInt(v)))?'<div class="c"><div class="k">STATISTIK</div><div class="d miss">Ingen seriestatistik för spelaren</div></div>':'';smatchPaint();return}
  const fo=s.fow+s.fol;
- $('sc').innerHTML=`<div class="c"><div class="k">POÄNG I SERIEN</div><div class="v">${s.g}+${s.a}=${s.tp}</div><div class="d">${s.gp} matcher</div></div>`+`<div class="c"><div class="k">POÄNG I POWERPLAY</div><div class="v">${s.ppg+s.ppa}</div><div class="d">${s.ppg} PP-mål · ${s.ppa} PP-assist</div></div>`+`<div class="c"><div class="k">+/–</div><div class="v" style="color:${s.pm<0?'#FF6B70':'#fff'}">${s.pm>0?'+':''}${s.pm<0?'–'+(-s.pm):s.pm}</div><div class="d">+${s.pl} / –${s.mi}</div></div>`+`<div class="c"><div class="k">UTVISNINGSMINUTER</div><div class="v">${s.pim}</div><div class="d">PIM i serien</div></div>`+`<div class="c"><div class="k">VUNNA TEKNINGAR</div><div class="v">${fo?s.fow:'–'}</div><div class="d">${fo?`av ${fo} (${Math.round(100*s.fow/fo)} %)`:'inga tekningar'}</div></div>`+`<div class="c"><div class="k">MODERKLUBB</div><div class="v" style="font-size:${(s.yc||'').length>14?30:44}px;line-height:1.15;padding:10px 0">${s.yc||'–'}</div><div class="d">${s.yc?'Eliteprospects':'okänd'}</div></div>`}
+ $('sc').innerHTML=`<div class="c"><div class="k">POÄNG I SERIEN</div><div class="v">${s.g}+${s.a}=${s.tp}</div><div class="d">${s.gp} matcher</div></div>`+`<div class="c"><div class="k">POÄNG I POWERPLAY</div><div class="v">${s.ppg+s.ppa}</div><div class="d">${s.ppg} PP-mål · ${s.ppa} PP-assist</div></div>`+`<div class="c"><div class="k">+/–</div><div class="v" style="color:${s.pm<0?'#FF6B70':'#fff'}">${s.pm>0?'+':''}${s.pm<0?'–'+(-s.pm):s.pm}</div><div class="d">+${s.pl} / –${s.mi}</div></div>`+`<div class="c"><div class="k">UTVISNINGSMINUTER</div><div class="v">${s.pim}</div><div class="d">PIM i serien</div></div>`+`<div class="c"><div class="k">VUNNA TEKNINGAR</div><div class="v">${fo?s.fow:'–'}</div><div class="d">${fo?`av ${fo} (${Math.round(100*s.fow/fo)} %)`:'inga tekningar'}</div></div>`+`<div class="c"><div class="k">MODERKLUBB</div><div class="v" style="font-size:${(s.yc||'').length>14?30:44}px;line-height:1.15;padding:10px 0">${s.yc||'–'}</div><div class="d">${s.yc?'Eliteprospects':'okänd'}</div></div>`;smatchPaint()}
 $('ssrc').textContent=D.stats_src?'Källa: '+D.stats_src:'';
+(function(){const bump=()=>{if(typeof V!=='undefined'&&V==='S'&&SS&&SS.v)smatchPaint()};
+addEventListener('storage',e=>{if(e.key&&/protokoll_|skott_v1|paisen_v1|matchklocka_(demo_)?state_v1/.test(e.key))bump()});
+try{['matchklocka','matchklocka_demo'].forEach(n=>{const bc=new BroadcastChannel(n);bc.onmessage=bump})}catch(e){}
+setInterval(bump,2000)})();
+
 $('s0').oninput=()=>{$('s0').value=$('s0').value.replace(/\D/g,'');SS.v=$('s0').value;srender()};
 $('s0').onkeydown=e=>{if(e.key==='Escape'){clr();return}if(e.key==='Enter'||(e.key==='Tab'&&!e.shiftKey)){e.preventDefault();SS.t=(SS.t+1)%D.teams.length;srender()}};
 const F={g:3};
@@ -338,7 +416,7 @@ css.textContent='#spPick{position:fixed;z-index:500;display:none;box-sizing:bord
 document.head.appendChild(css);
 const box=()=>{let el=document.getElementById('spPick');if(!el){el=document.createElement('div');el.id='spPick';el.hidden=true;el.setAttribute('role','listbox');el.setAttribute('aria-label','Välj spelare');document.body.appendChild(el)}return el};
 let cur=null;
-const isNum=el=>el&&(el.classList.contains('spNum')||/^(g[0-2]|p[02]|m[01]_[0-2]|xp)/.test(el.id||''));
+const isNum=el=>el&&(el.classList.contains('spNum')||/^(s0|g[0-2]|p[02]|m[01]_[0-2]|xp)/.test(el.id||''));
 const isTouch=()=>{try{return !!(window.matchMedia&&window.matchMedia('(pointer: coarse)').matches)}catch(e){return false}};
 const usePad=()=>isTouch();
 function teamOf(el){
@@ -348,6 +426,7 @@ function teamOf(el){
   if(/^g[0-2]$/.test(id))return T;
   if(/^p([02])$/.test(id))return +RegExp.$1>>1;
   if(/^m([01])_[0-2]$/.test(id))return +RegExp.$1;
+  if(id==='s0')return (typeof SS!=='undefined'&&SS)?+SS.t:0;
   return null;
 }
 function digits(v){return String(v||'').replace(/\D/g,'').slice(0,2)}
@@ -447,7 +526,7 @@ function prep(el){
     el.removeAttribute('readonly');
   }
 }
-['g0','g1','g2','p0','p2','m0_0','m0_1','m0_2','m1_0','m1_1','m1_2'].forEach(id=>prep($(id)));
+['s0','g0','g1','g2','p0','p2','m0_0','m0_1','m0_2','m1_0','m1_1','m1_2'].forEach(id=>prep($(id)));
 let gest=null;
 const gestClear=()=>{gest=null};
 let pickLockUntil=0;

@@ -6,7 +6,7 @@ const LABEL=DATA.label||('DEMO – '+DATA.home+'–'+DATA.away+' (27/11)');
 function stateKey(){
   if(typeof MK!=='undefined'&&MK&&MK.KEY)return MK.KEY;
   if(window.__HUBDEMO_STUB||/hub-demo/i.test(location.pathname||''))return 'matchklocka_demo_state_v1';
-  return 'matchklocka_state_v1';
+  return 'matchklocka_demo_state_v1';
 }
 function readState(){
   if(typeof MK!=='undefined'&&MK&&MK.state)return MK.state;
@@ -47,8 +47,16 @@ function loadClock(){
   s.startDismissed=1;
   s.homeColor=DATA.homeColor||(t[0]&&t[0].color)||'';
   s.awayColor=DATA.awayColor||(t[1]&&t[1].color)||'';
-  s.src={mode:'demo',gid:GID,h:s.home,a:s.away,date:s.startDate,time:s.startTime,at:Date.now(),label:LABEL};
-  if(typeof MK.newMid==='function')s.mid=MK.newMid();
+  const already=!!(s.demo&&String(s.gid||'')===GID&&s.home===((t[0]&&t[0].name)||DATA.home||'Piteå HC')&&s.away===((t[1]&&t[1].name)||DATA.away||'Kalix HC')&&s.startDismissed);
+  s.src={mode:'demo',gid:GID,h:s.home,a:s.away,date:s.startDate,time:s.startTime,at:(already&&s.src&&s.src.at)||Date.now(),label:LABEL};
+  if(!already && typeof MK.newMid==='function')s.mid=MK.newMid();
+  if(already){
+    // redan demomatch: uppdatera lineup i minnet men skriv inte ny mid/state-våg som kan trigga andra flikar
+    s.rosters=clockRosters();
+    try{if(MK.applyPresetFromMatch)MK.applyPresetFromMatch({series:DATA.series,lag:DATA.lag||'A',home:s.home,away:s.away,time:s.startTime,date:s.startDate,game_id:GID,homeGame:true,arena:DATA.arena})}catch(e){}
+    try{if(window.LUWATCH)LUWATCH.check()}catch(e){}
+    return s;
+  }
   s.short=['',''];
   try{if(MK.applyPresetFromMatch)MK.applyPresetFromMatch({series:DATA.series,lag:DATA.lag||'A',home:s.home,away:s.away,time:s.startTime,date:s.startDate,game_id:GID,homeGame:true,arena:DATA.arena})}catch(e){}
   MK.save();
@@ -117,14 +125,46 @@ function start(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);
 else start();
+try{if(sessionStorage.getItem('mkDemoReload')==='1')setTimeout(()=>{try{sessionStorage.removeItem('mkDemoReload')}catch(e){}},2500)}catch(e){}
 
+function writeOverride(k,o){
+  const js=JSON.stringify(o);
+  try{if(localStorage.getItem(k)!==js)localStorage.setItem(k,js)}catch(e){throw e}
+  return js;
+}
+function currentData(){
+  try{if(typeof D!=='undefined'&&D)return D}catch(e){}
+  try{if(typeof window!=='undefined'&&window.D)return window.D}catch(e){}
+  return null;
+}
+function alreadyShowingDemo(){
+  try{
+    const cur=currentData();
+    return !!(cur&&String(cur.gid||cur.id)===String(GID)&&Array.isArray(cur.teams)&&cur.teams.length>1);
+  }catch(e){return false}
+}
+function applySpeaker(storageKey){
+  const o=speakerPayload();
+  const k=storageKey||((typeof OVK==='string'&&OVK)||'speakerfri_override_generell');
+  writeOverride(k,o);
+  if(alreadyShowingDemo()){
+    try{D.demo=1;D.manual=1;D.gid=String(GID);D.id=String(GID);window.D=D}catch(e){}
+    try{mount()}catch(e){}
+    return {ok:1,reloaded:0,title:o.title,o:o};
+  }
+  try{
+    if(sessionStorage.getItem('mkDemoReload')==='1')return {ok:1,reloaded:0,blocked:1,title:o.title,o:o};
+    sessionStorage.setItem('mkDemoReload','1');
+  }catch(e){}
+  return {ok:1,reloaded:1,title:o.title,o:o};
+}
 window.DEMO_MATCH=DATA;
 window.MKDEMO={
-  GID,LABEL,data:DATA,isDemo,stateKey,readState,clockRosters,lineupTeams,speakerPayload,loadClock,mount,
+  GID,LABEL,data:DATA,isDemo,stateKey,readState,clockRosters,lineupTeams,speakerPayload,loadClock,mount,applySpeaker,
   loadSpeaker:function(storageKey){
     const o=speakerPayload();
-    const k=storageKey||((window.OVK)&&String(OVK))||'speakerfri_override_generell';
-    try{localStorage.setItem(k,JSON.stringify(o))}catch(e){throw e}
+    const k=storageKey||((typeof OVK==='string'&&OVK)||'speakerfri_override_generell');
+    writeOverride(k,o);
     return o;
   }
 };

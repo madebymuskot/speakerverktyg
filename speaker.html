@@ -398,8 +398,8 @@ let K3=0;const HAS=D.teams.some(t=>t.stats&&Object.keys(t.stats).length);const G
 function go(k){K3=(k+NTA)%NTA;if(K3==MI||(GCOLS&&K3<D.teams.length)){if(K3<D.teams.length)T=K3;K3=MI;setView('M');render();roster()}else if(K3<D.teams.length){T=K3;setView('G');render();roster()}else if(K3==D.teams.length)setView('P');else if(K3==IL){setView('L');lrender()}else if(K3==IR)setView('R');else{setView('S');srender()}[...$('tabs').children].forEach(b=>b.classList.toggle('on',+b.dataset.k==K3))}
 function tabOrd(){const o=[IL];if(GCOLS)o.push(MI);for(let i=GCOLS?D.teams.length:0;i<=D.teams.length;i++)o.push(i);o.push(IR);if(HAS)o.push(NT-1);return o}
 function goPos(d){const o=tabOrd(),p=o.indexOf(K3);go(o[(p+d+o.length)%o.length])}
-D.teams.forEach((t,i)=>{const b=document.createElement('button');b.innerHTML='<span class="tl">Mål '+NM(i)+'</span><span class="ts">Mål '+NM(i).slice(0,3).toUpperCase()+'</span>'+` <small style="font-size:13px;opacity:.6">Alt+${i+1}</small>`;b.onclick=()=>go(i);$('tabs').appendChild(b)});
-{const b=document.createElement('button');b.innerHTML=`<span class="tl">Utvisning</span><span class="ts">Utv.</span> <small style="font-size:13px;opacity:.6">Alt+${D.teams.length+1}</small>`;b.onclick=()=>go(D.teams.length);$('tabs').appendChild(b)}
+D.teams.forEach((t,i)=>{const b=document.createElement('button');b.innerHTML='<span class="tl">Mål '+NM(i)+'</span><span class="ts">Mål '+NM(i).slice(0,3).toUpperCase()+'</span>'+``;b.onclick=()=>go(i);$('tabs').appendChild(b)});
+{const b=document.createElement('button');b.innerHTML=`<span class="tl">Utvisning</span><span class="ts">Utv.</span>`;b.onclick=()=>go(D.teams.length);$('tabs').appendChild(b)}
 document.addEventListener('keydown',e=>{const inF=e.target.tagName==='INPUT';let n=-1;
  if(/^F[1-9]$/.test(e.key))n=+e.key.slice(1)-1;
  else if(e.altKey&&/^Digit[1-9]$/.test(e.code))n=+e.code.slice(5)-1;
@@ -408,10 +408,10 @@ document.addEventListener('keydown',e=>{const inF=e.target.tagName==='INPUT';let
  else if(!inF&&e.key==='ArrowLeft'){e.preventDefault();goPos(-1);return}
  else if(!inF&&e.key==='Escape'){clr();return}
  if(n>=0&&n<tabOrd().length){e.preventDefault();go(tabOrd()[n])}});
-{const b=document.createElement('button');b.innerHTML=`<span class="tl">Line-up</span><span class="ts">Line-up</span> <small style="font-size:13px;opacity:.6">Alt+${IL+1}</small>`;b.onclick=()=>go(IL);$('tabs').appendChild(b)}
-{const b=document.createElement('button');b.innerHTML=`<span class="tl">Protokoll</span><span class="ts">Prot.</span> <small style="font-size:13px;opacity:.6">Alt+${IR+1}</small>`;b.onclick=()=>go(IR);$('tabs').appendChild(b)}
-if(HAS){const b=document.createElement('button');b.innerHTML=`<span class="tl">Spelare</span><span class="ts">Spel.</span> <small style="font-size:13px;opacity:.6">Alt+${NT}</small>`;b.onclick=()=>go(NT-1);$('tabs').appendChild(b)}
-{const b=document.createElement('button');b.innerHTML=`<span class="tl">Mål</span><span class="ts">Mål</span> <small style="font-size:13px;opacity:.6">Alt+1</small>`;b.onclick=()=>go(MI);$('tabs').appendChild(b)}
+{const b=document.createElement('button');b.innerHTML=`<span class="tl">Line-up</span><span class="ts">Line-up</span>`;b.onclick=()=>go(IL);$('tabs').appendChild(b)}
+{const b=document.createElement('button');b.innerHTML=`<span class="tl">Protokoll</span><span class="ts">Prot.</span>`;b.onclick=()=>go(IR);$('tabs').appendChild(b)}
+if(HAS){const b=document.createElement('button');b.innerHTML=`<span class="tl">Spelare</span><span class="ts">Spel.</span>`;b.onclick=()=>go(NT-1);$('tabs').appendChild(b)}
+{const b=document.createElement('button');b.innerHTML=`<span class="tl">Mål</span><span class="ts">Mål</span>`;b.onclick=()=>go(MI);$('tabs').appendChild(b)}
 {const tb=$('tabs'),ch=[...tb.children];ch.forEach((b,j)=>{b.dataset.k=j;if(GCOLS&&j<D.teams.length)b.style.display='none'});tabOrd().forEach((k,p)=>{const b=ch[k];const sm=b.querySelector('small');if(sm)sm.textContent='Alt+'+(p+1);tb.appendChild(b)})}
 const SS={t:0,v:''};{const kh=document.querySelector('.kh');if(kh)kh.textContent=`Alt+1–${tabOrd().length} eller F1–F${tabOrd().length} (1–${tabOrd().length}`;}
 D.teams.forEach((t,i)=>{const b=document.createElement('button');b.textContent=NM(i);b.tabIndex=-1;b.onclick=()=>{SS.t=i;srender();$('s0').focus()};$('stb').appendChild(b)});

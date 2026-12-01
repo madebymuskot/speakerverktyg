@@ -65,7 +65,7 @@ document.addEventListener('click',e=>{const b=btn(e);if(!b)return;if(e.detail===
 <div class="row"><div class="lbl">NUMMER</div><input id="s0" inputmode="numeric" maxlength="2"><div class="res" id="rs0"></div></div><div id="sc"></div><div id="smatch"></div><div style="color:#777;font-size:13px" id="ssrc"></div></main>
 <main id="vL" style="display:none"><div class="row" style="grid-template-columns:110px 1fr"><div class="lbl">LAG</div><div class="stb" id="ltb" style="display:flex;gap:12px;flex-wrap:wrap"></div></div>
 <div class="lgrid"><section><div class="lh">LINE-UP <span id="lcnt"></span></div><ol id="lsel"></ol><div class="pbar"><button id="lclr">RENSA LISTAN</button></div></section>
-<section><div class="lh">TRUPP <small>klicka för att välja (max 6)</small></div><div id="lall"></div></section></div><div id="ltr" style="margin:28px 14px 0;color:#999;font-size:15px;line-height:1.6"></div><div id="ldom" style="margin:14px 14px 10px;color:#999;font-size:15px;line-height:1.6"></div><div id="lmBox" style="margin-top:28px;padding:14px;border-top:1px solid #333"><h2>Ladda match (swehockey)</h2><div class="lmRow"><span style="color:#ccc;font-size:16px">Matchnummer</span><input id="lmGid" style="font-size:18px;padding:8px;width:400px;box-sizing:border-box;background:#111;color:#fff;border:1px solid #555;border-radius:8px" placeholder="Matchnr eller grupp + match (96210 031)" title="7-siffrigt matchnummer eller grupp + match från rapporten, till exempel 96210 031"><button id="lmB" style="background:#2a2a2a;color:#ddd;border:1px solid #555;border-radius:8px;font-size:16px;padding:8px 14px;font-weight:600">Ladda match</button><button id="lmR" style="background:#2a2a2a;color:#ccc;border:1px solid #444;border-radius:8px;font-size:14px;padding:8px 12px;margin-left:12px">↺ Nollställ modul</button></div><div class="lmDemoBox"><p class="lmDemoTit">Övning – inte en riktig match</p><button type="button" id="lmDemo2" class="lmDemoBtn js-lmDemo">DEMO – Piteå HC–Kalix HC (27/11)</button></div><div id="lmMsg" style="color:#bbb;font-size:14px;margin-top:8px"></div></div>
+<section><div class="lh">TRUPP <small>klicka för att välja (max 6)</small></div><div id="lall"></div></section></div><div id="ltr" style="margin:28px 14px 0;color:#999;font-size:15px;line-height:1.6"></div><div id="ldom" style="margin:14px 14px 10px;color:#999;font-size:15px;line-height:1.6"></div><div id="lmBox" style="margin-top:28px;padding:14px;border-top:1px solid #333"><h2>Ladda match (swehockey)</h2><div class="lmRow"><span style="color:#ccc;font-size:16px">Matchnummer</span><input id="lmGid" style="font-size:18px;padding:8px;width:400px;box-sizing:border-box;background:#111;color:#fff;border:1px solid #555;border-radius:8px" placeholder="Matchnr eller grupp + match (96210 031)" title="7-siffrigt matchnummer eller grupp + match från rapporten, till exempel 96210 031"><button id="lmB" style="background:#2a2a2a;color:#ddd;border:1px solid #555;border-radius:8px;font-size:16px;padding:8px 14px;font-weight:600">Ladda match</button><button type="button" id="lmSok" style="background:#2a2a2a;color:#ddd;border:1px solid #555;border-radius:8px;font-size:16px;padding:8px 14px;font-weight:600">Sök match</button><button id="lmR" style="background:#2a2a2a;color:#ccc;border:1px solid #444;border-radius:8px;font-size:14px;padding:8px 12px;margin-left:12px">↺ Nollställ modul</button></div><div class="lmDemoBox"><p class="lmDemoTit">Övning – inte en riktig match</p><button type="button" id="lmDemo2" class="lmDemoBtn js-lmDemo">DEMO – Piteå HC–Kalix HC (27/11)</button></div><div id="lmMsg" style="color:#bbb;font-size:14px;margin-top:8px"></div></div>
 <style id="lmDemoCss">
 .lmDemoBar{position:sticky;top:0;z-index:40;background:#1a1508;border-bottom:2px solid #FFB000;padding:8px 14px;padding-top:max(8px,env(safe-area-inset-top,0px));box-sizing:border-box}
 .lmDemoTit{margin:0 0 6px;font-size:13px;font-weight:800;color:#FFB000;text-align:center}
@@ -894,4 +894,148 @@ window.MKDEMO={
 })();
 
 </script>
-<footer id="demofoot">© 2026 Daniel Elfström · Demo</footer></body></html>
+<footer id="demofoot">© 2026 Daniel Elfström · Demo</footer><style id="lmSokCss">
+#lmSokDlg{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:16px;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));box-sizing:border-box}
+#lmSokDlg[hidden]{display:none}
+#lmSokDlg .lmSokBack{position:absolute;inset:0;background:#000;opacity:.65}
+#lmSokDlg .lmSokPanel{position:relative;width:min(640px,100%);max-height:100%;overflow:auto;background:#1c1c1c;color:#f3f3f3;border:1px solid #444;border-radius:10px;padding:18px 18px 16px;box-sizing:border-box}
+#lmSokDlg h2{margin:0 0 14px;font-size:22px;font-weight:700}
+#lmSokForm{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:0 0 12px}
+#lmSokForm label{display:flex;flex-direction:column;gap:6px;font-size:12px;color:#9a9a9a;letter-spacing:.04em;text-transform:uppercase}
+#lmSokForm label.lag{flex:1 1 200px}
+#lmSokForm input{background:#111;color:#fff;border:1px solid #555;border-radius:8px;padding:8px 12px;font-size:16px;min-height:40px}
+#lmSokForm input[type="text"]{width:100%;box-sizing:border-box}
+#lmSokForm button,#lmSokLista .lmSokValj{appearance:none;background:#2a2a2a;color:#ddd;border:1px solid #555;border-radius:8px;font-size:16px;padding:8px 14px;font-weight:600;cursor:pointer;min-height:40px}
+#lmSokStatus{color:#bbb;font-size:14px;min-height:1.3em;margin:0 0 10px}
+#lmSokLista .lmSokTom{background:#181818;border:1px solid #333;border-radius:8px;padding:22px 14px;text-align:center;font-size:20px;color:#ccc}
+#lmSokLista .lmSokKort{background:#181818;border:1px solid #333;border-radius:8px;padding:14px;margin:0 0 10px;width:100%;box-sizing:border-box;text-align:left;display:block;font-weight:400}
+#lmSokLista .lmSokKort[data-ok="1"]{cursor:pointer}
+#lmSokLista .lmSokKort[data-ok="1"]:hover{background:#222}
+#lmSokLista .lmSokNr{font-size:40px;font-weight:800;letter-spacing:.02em;color:#f5c400;line-height:1;font-variant-numeric:tabular-nums}
+#lmSokLista .lmSokNr.saknas{font-size:22px;color:#777;font-weight:700}
+#lmSokLista .lmSokMeta{margin:8px 0 0;color:#9a9a9a;font-size:14px}
+#lmSokLista .lmSokMeta b{color:#ddd;font-weight:600}
+@media(max-width:700px){#lmSokForm{flex-direction:column;align-items:stretch}#lmSokForm button{width:100%}}
+</style>
+<div id="lmSokDlg" hidden>
+  <div class="lmSokBack"></div>
+  <div class="lmSokPanel" role="dialog" aria-modal="true" aria-labelledby="lmSokTit">
+    <h2 id="lmSokTit">Sök match</h2>
+    <form id="lmSokForm">
+      <label class="lag">Lag <input type="text" id="lmSokLag" name="lag" placeholder="t.ex. Rosvik IK" autocomplete="off"></label>
+      <label>Datum <input type="date" id="lmSokDatum" name="datum"></label>
+      <button type="submit" id="lmSokGo">Sök</button>
+      <button type="button" id="lmSokClose">Stäng</button>
+    </form>
+    <div id="lmSokStatus"></div>
+    <div id="lmSokLista"></div>
+  </div>
+</div>
+<script id="lmSokJs">(()=>{
+const BASE='https://stats.swehockey.se';
+const KEY='speakerfri_sok_lag_v1';
+const $=id=>document.getElementById(id);
+const ws=x=>String(x||'').replace(/\u00a0/g,' ').replace(/\s+/g,' ').trim();
+function idag(){const d=new Date(),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())}
+function parseGames(html){
+  const doc=new DOMParser().parseFromString(html,'text/html');
+  const games=[]; let series='';
+  for(const tr of doc.querySelectorAll('tr')){
+    const tds=[...tr.querySelectorAll(':scope > td')];
+    const a=tr.querySelector('a[href*="/ScheduleAndResults/"]');
+    if(a && tds.length<4){series=ws(a.textContent);continue}
+    if(tds.length<4) continue;
+    const time=ws(tds[0].textContent), teams=ws(tds[1].textContent), arena=ws(tds[3].textContent);
+    if(!teams || teams.indexOf(' - ')<0) continue;
+    const ev=(String(tr.innerHTML).match(/\/Game\/(?:Events|LineUps)\/(\d+)/)||[])[1]||null;
+    const i=teams.indexOf(' - '), home=ws(teams.slice(0,i)), away=ws(teams.slice(i+3));
+    games.push({time,home,away,teams,series,arena,game_id:ev});
+  }
+  return games;
+}
+window.__parseGames=parseGames;
+function sida(g,lag){
+  const q=ws(lag).toLowerCase();
+  const h=ws(g.home).toLowerCase(), a=ws(g.away).toLowerCase();
+  const ih=h.indexOf(q)>=0, ia=a.indexOf(q)>=0;
+  if(ih && !ia) return 'Hemma mot '+g.away;
+  if(ia && !ih) return 'Borta mot '+g.home;
+  return (g.home||'')+' – '+(g.away||'');
+}
+function openDlg(){
+  const dlg=$('lmSokDlg'); if(!dlg) return;
+  dlg.hidden=false;
+  if(!$('lmSokDatum').value) $('lmSokDatum').value=idag();
+  if(!$('lmSokLag').value) $('lmSokLag').value=localStorage.getItem(KEY)||'';
+  setTimeout(()=>$('lmSokLag').focus(),0);
+}
+function closeDlg(){const dlg=$('lmSokDlg'); if(dlg) dlg.hidden=true}
+function setStatus(t){const el=$('lmSokStatus'); if(el) el.textContent=t||''}
+function visa(lag, datum, games){
+  const lista=$('lmSokLista'); lista.innerHTML='';
+  if(!games.length){
+    lista.innerHTML='<div class="lmSokTom">Inga matcher</div>';
+    setStatus('Inga matcher registrerade för '+lag+' '+datum+'.');
+    return;
+  }
+  setStatus(games.length===1?'1 match.':games.length+' matcher.');
+  for(const g of games){
+    const b=document.createElement('button');
+    b.type='button';
+    b.className='lmSokKort';
+    const ok=!!g.game_id;
+    b.dataset.ok=ok?'1':'0';
+    if(ok) b.dataset.gid=g.game_id;
+    const nr=document.createElement('div');
+    nr.className='lmSokNr'+(ok?'':' saknas');
+    nr.textContent=ok?g.game_id:'Saknas ännu';
+    const meta=document.createElement('div');
+    meta.className='lmSokMeta';
+    meta.innerHTML='<b>'+(g.time||'')+'</b> · '+sida(g,lag);
+    const rest=[g.series,g.arena].filter(Boolean).join(' · ');
+    if(rest){const s=document.createElement('div');s.textContent=rest;meta.appendChild(s)}
+    b.appendChild(nr); b.appendChild(meta);
+    if(ok) b.addEventListener('click',()=>valj(g.game_id));
+    else b.disabled=true;
+    lista.appendChild(b);
+  }
+}
+function valj(gid){
+  const g=$('lmGid'), btn=$('lmB');
+  if(!g||!btn) return;
+  g.value=gid;
+  closeDlg();
+  btn.click();
+}
+async function sok(ev){
+  if(ev) ev.preventDefault();
+  const lag=ws($('lmSokLag').value), datum=$('lmSokDatum').value;
+  if(!lag){setStatus('Ange ett lagnamn, till exempel Rosvik IK.'); $('lmSokLag').focus(); return}
+  if(!datum){setStatus('Ange ett datum.'); return}
+  localStorage.setItem(KEY,lag);
+  setStatus('Hämtar matcher från Swehockey…');
+  $('lmSokLista').innerHTML='';
+  $('lmSokGo').disabled=true;
+  try{
+    const r=await fetch(BASE+'/GamesByDate/'+datum+'/ByTime/null',{cache:'no-store'});
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    const all=parseGames(await r.text());
+    const q=lag.toLowerCase();
+    visa(lag,datum,all.filter(g=>ws(g.teams).toLowerCase().indexOf(q)>=0));
+  }catch(e){
+    setStatus('Kunde inte hämta matcher från Swehockey'+(e&&e.message? ' ('+e.message+')':'')+'.');
+  }finally{$('lmSokGo').disabled=false}
+}
+function bind(){
+  const b=$('lmSok'); if(!b) return;
+  b.addEventListener('click',openDlg);
+  $('lmSokClose').addEventListener('click',closeDlg);
+  $('lmSokDlg').querySelector('.lmSokBack').addEventListener('click',closeDlg);
+  $('lmSokForm').addEventListener('submit',sok);
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('lmSokDlg').hidden){e.preventDefault();closeDlg()}});
+}
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',bind);
+else bind();
+})();</script>
+
+</body></html>

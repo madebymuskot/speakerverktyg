@@ -21,6 +21,9 @@ Matchklocka med startruta där man söker dagens matcher på lagnamn, eller ange
 ### Speaker v1.0 – 2 december 2026
 Hubbens Speaker: laguppställning, mål, utvisningar och protokoll, synkad med Klockan.
 
+### Speaker fristående v1.1 – 2 december 2026
+Sök match: fälten Lag och Datum och knapparna Sök och Stäng överlappar inte längre på iPad. Datumfältet håller sig i sin kolumn, etiketterna ligger i linje, och på smal skärm hamnar knapparna på egen rad.
+
 ### Speaker fristående v1.0 – 2 december 2026
 Fristående Speaker utan koppling till Klockan. Sök match, ladda från Swehockey, periodval och protokoll.
 

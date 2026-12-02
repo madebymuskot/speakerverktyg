@@ -14,6 +14,7 @@
       { "v": "1.0", "date": "2026-12-02", "text": "Hubbens Speaker: laguppställning, mål, utvisningar och protokoll, synkad med Klockan." }
     ],
     "speaker-fristaende": [
+      { "v": "1.1", "date": "2026-12-02", "text": "Sök match: fälten Lag och Datum och knapparna Sök och Stäng överlappar inte längre på iPad. Datumfältet håller sig i sin kolumn, etiketterna ligger i linje, och på smal skärm hamnar knapparna på egen rad." },
       { "v": "1.0", "date": "2026-12-02", "text": "Fristående Speaker utan koppling till Klockan. Sök match, ladda från Swehockey, periodval och protokoll." }
     ],
     "kommentator": [

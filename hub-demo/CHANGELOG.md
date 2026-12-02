@@ -15,6 +15,9 @@ Första utgåvan med synliga versionsnummer på alla moduler, rapport till admin
 
 ## Moduler
 
+### Klocka v1.2 – 2 december 2026
+Kommunikationstest visar hubbens systemtid (datum och klockslag i svensk tid) längst ner i rutan, bara visning. Kryssrutan ”Ingen signal vid slut” för Timeout ligger på samma rad som längden, till höger om sekundfältet.
+
 ### Klocka v1.1 – 2 december 2026
 Timeout-längden går att ställa in (standard 30 s) i en egen utfällbar meny under Powerbreak, med möjlighet att tysta signalen när timeouten är slut. Kortkommandon ligger i samma inställningssektion som de andra utfällbara menyerna.
 

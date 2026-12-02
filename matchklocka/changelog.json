@@ -8,6 +8,7 @@
   ],
   "modules": {
     "klocka": [
+      { "v": "1.2", "date": "2026-12-02", "text": "Kommunikationstest visar hubbens systemtid (datum och klockslag i svensk tid) längst ner i rutan, bara visning. Kryssrutan ”Ingen signal vid slut” för Timeout ligger på samma rad som längden, till höger om sekundfältet." },
       { "v": "1.1", "date": "2026-12-02", "text": "Timeout-längden går att ställa in (standard 30 s) i en egen utfällbar meny under Powerbreak, med möjlighet att tysta signalen när timeouten är slut. Kortkommandon ligger i samma inställningssektion som de andra utfällbara menyerna." },
       { "v": "1.0", "date": "2026-12-02", "text": "Matchklocka med startruta där man söker dagens matcher på lagnamn, eller anger matchnummer. Synklampa, recall, utvisningar och serieförval." }
     ],

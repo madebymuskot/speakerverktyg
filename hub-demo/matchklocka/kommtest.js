@@ -13,7 +13,7 @@ function css(){const st=document.createElement('style');st.textContent=
 '#ktdlg h2{margin:0 0 4px;font-size:24px}#ktdlg .kts{color:#bbb;font-size:14px;margin:0 0 10px}'+
 '#ktdlg table{border-collapse:collapse;width:100%;font-size:16px}#ktdlg th{color:#999;font-weight:600;font-size:13px;text-align:left;padding:4px 8px;border-bottom:1px solid #333}#ktdlg td{padding:6px 8px;border-bottom:1px solid #262626;vertical-align:top}'+
 '#ktdlg .kp{display:inline-block;min-width:96px;text-align:center;padding:3px 10px;border-radius:12px;font-weight:800;font-size:13px}#ktdlg .kp.ok{background:#1f6f3a}#ktdlg .kp.fel{background:#AF2E32}#ktdlg .kp.varning{background:#FFB000;color:#000}#ktdlg .kp.ingen{background:#555}'+
-'#ktdlg .ktsum{font-size:18px;font-weight:800;margin:10px 0 4px}#ktdlg .ktbtn{margin-top:12px;text-align:right}#ktdlg .mut{color:#888;font-size:12px}#ktdlg td.n{white-space:nowrap}';
+'#ktdlg .ktsum{font-size:18px;font-weight:800;margin:10px 0 4px}#ktdlg .ktbtn{margin-top:12px;text-align:right}#ktdlg .mut{color:#888;font-size:12px}#ktdlg td.n{white-space:nowrap}#ktdlg .kthub{margin:14px 0 0;padding-top:10px;border-top:1px solid #333;color:#bbb;font-size:14px}';
 document.head.appendChild(st)}
 function open(){if(!dlg){css();dlg=document.createElement('div');dlg.id='ktdlg';dlg.setAttribute('role','dialog');dlg.setAttribute('aria-modal','true');document.body.appendChild(dlg);
   dlg.addEventListener('mousedown',e=>{if(e.target===dlg)close()});
@@ -23,17 +23,18 @@ function open(){if(!dlg){css();dlg=document.createElement('div');dlg.id='ktdlg';
 function close(){if(dlg)dlg.style.display='none';try{document.activeElement&&document.activeElement.blur()}catch(e){}}
 const STAT={ok:'OK',fel:'FEL MATCH',varning:'KONTROLLERA',ingen:'INGEN KONTAKT'};
 function matchTxt(m){if(!m)return '–';const lag=(m.home||m.away)?esc(m.home||'?')+' – '+esc(m.away||'?'):'';return (m.gid?'<b>'+esc(m.gid)+'</b>':'<span class="mut">inget nr</span>')+(lag?'<br><span class="mut">'+lag+'</span>':'')}
-function show(r,err){open();const t=new Date().toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
-  if(err){dlg.innerHTML='<div class="ktb"><h2>Kommunikationstest</h2><p class="kts">'+t+'</p><div class="ktsum" style="color:#ff6b70">'+esc(err)+'</div><div class="ktbtn"><button id="ktagain" style="font-size:14px;padding:4px 10px">Kör igen</button><button id="ktclose" style="font-size:14px;padding:4px 10px">Stäng</button></div></div>';return}
+function hubLine(r){const h=r&&r.hubTid,tx=h&&(h.text||((h.datum||'')+(h.klockslag?(h.datum?', ':'')+h.klockslag:'')));return tx?'<div class="kthub" id="kthub">Hubbens systemtid: '+esc(tx)+'</div>':''}
+function show(r,err){open();
+  if(err){dlg.innerHTML='<div class="ktb"><h2>Kommunikationstest</h2><div class="ktsum" style="color:#ff6b70">'+esc(err)+'</div><div class="ktbtn"><button id="ktagain" style="font-size:14px;padding:4px 10px">Kör igen</button><button id="ktclose" style="font-size:14px;padding:4px 10px">Stäng</button></div>'+hubLine(r)+'</div>';return}
   const k=r.klocka,a=r.antal,list=r.enheter||[];
   const rows=list.map(e=>'<tr><td><b>'+esc(e.namn)+'</b>'+(e.sjalv?' <span class="mut">(denna enhet)</span>':'')+'<br><span class="mut">'+esc(e.enhet||'')+(e.ip?' · '+esc(e.ip):'')+'</span></td><td>'+matchTxt(e.match)+'</td><td class="n">'+(e.ms==null?'–':e.ms+' ms')+'</td><td><span class="kp '+esc(e.status)+'">'+(STAT[e.status]||esc(e.status))+'</span><br><span class="mut">'+esc(e.status==='ok'?'':e.text)+'</span></td></tr>').join('');
   const allOk=!a.fel&&!a.ingen&&!a.varning;
-  dlg.innerHTML='<div class="ktb"><h2>Kommunikationstest</h2><p class="kts">'+t+' · '+list.length+' enhet'+(list.length===1?'':'er')+' · '+r.ms+' ms'+(DEMO?' · <b style="color:#FFB000">demo, simulerade svar</b>':'')+'</p>'+
+  dlg.innerHTML='<div class="ktb"><h2>Kommunikationstest</h2><p class="kts">'+list.length+' enhet'+(list.length===1?'':'er')+' · '+r.ms+' ms'+(DEMO?' · <b style="color:#FFB000">demo, simulerade svar</b>':'')+'</p>'+
    '<div>Klockans match: '+(k?matchTxt(k).replace('<br>',' &nbsp;'):'<span class="mut">ingen</span>')+'</div>'+
    '<div class="ktsum" style="color:'+(allOk?'#6fe08f':'#ffb000')+'">'+(allOk?'✓ Alla enheter svarar och har rätt match':a.ok+' OK'+(a.fel?' · '+a.fel+' fel match':'')+(a.varning?' · '+a.varning+' att kontrollera':'')+(a.ingen?' · '+a.ingen+' utan kontakt':''))+'</div>'+
    '<table><thead><tr><th>Enhet / modul</th><th>Laddad match</th><th>Svarstid</th><th>Status</th></tr></thead><tbody>'+(rows||'<tr><td colspan="4" class="mut">Inga enheter anslutna.</td></tr>')+'</tbody></table>'+
    '<p class="mut" style="margin-top:8px">Testet skickar bara en kontrollfråga via hubben – matchdata och klocka påverkas inte. Djupare kontroller finns i diagnostiken på serverskärmen.</p>'+
-   '<div class="ktbtn"><button id="ktagain" style="font-size:14px;padding:4px 10px">Kör igen</button><button id="ktclose" style="font-size:14px;padding:4px 10px">Stäng</button></div></div>'}
+   '<div class="ktbtn"><button id="ktagain" style="font-size:14px;padding:4px 10px">Kör igen</button><button id="ktclose" style="font-size:14px;padding:4px 10px">Stäng</button></div>'+hubLine(r)+'</div>'}
 function demo(cb){const s=(typeof MK!=='undefined'&&MK.state)||{},gid=String(s.gid||'1112977'),h=(typeof s.home==='string'&&s.home)||'Piteå HC',aw=(typeof s.away==='string'&&s.away&&s.away!=='Motståndare'&&s.away)||'Kalix HC',m={gid,home:h,away:aw};
   const E=(namn,enhet,ip,ms,st,mm,text,sj)=>({namn,enhet,ip,ms,status:st,match:mm,text:text||'',sjalv:!!sj});
   const list=[E('Klocka','iPad','192.168.1.20',4,'ok',m,'',1),E('Speaker','Mac','192.168.1.21',9,'ok',m),E('På isen (hemma)','iPad','192.168.1.22',12,'ok',m),E('På isen (borta)','iPad','192.168.1.23',14,'ok',m),
@@ -49,5 +50,5 @@ function run(){if(busy)return;busy=true;const b=$('kommtestb');if(b){b.disabled=
   LANSYNC.commTest(done)}
 function bind(){const b=$('kommtestb');if(b&&!b.dataset.kt){b.dataset.kt=1;b.addEventListener('click',e=>{e.preventDefault();run();try{b.blur()}catch(_){}})}}
 if(document.readyState==='loading')addEventListener('DOMContentLoaded',bind);else bind();
-window.KOMMTEST={run};
+window.KOMMTEST={run,show};
 })();

@@ -15,6 +15,9 @@ Första utgåvan med synliga versionsnummer på alla moduler, rapport till admin
 
 ## Moduler
 
+### Klocka v1.4 – 2 december 2026
+Bekräftelsen när ett lag redan tagit timeout visar lagets namn (till exempel ”Piteå HC har redan tagit timeout. Starta ändå?”), med Hemmalaget/Bortalaget som reserv om namnet saknas. Powerbreak-rutan säger ”Powerbreak är redan använd den här perioden. Starta ändå?”. Timeout- och Powerbreak-knapparna är grå och otryckbara tills matchen startat (första start av P1).
+
 ### Klocka v1.3 – 2 december 2026
 Timeout-knappen per lag gråas när laget tagit sin timeout (en per lag och match, även i förlängning). Powerbreak-knappen gråas efter användning och blir aktiv igen i nästa period. En grå knapp är inte död: ett tryck öppnar en bekräftelse (Ja/Avbryt) om man vill ta timeout eller köra powerbreak ändå. Under Inställningar finns knappar för att återställa timeout hemma/borta och powerbreak. Statusen sparas i klockans state, synkas och överlever omladdning, och nollställs vid ny match.
 

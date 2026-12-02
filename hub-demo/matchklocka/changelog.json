@@ -8,6 +8,7 @@
   ],
   "modules": {
     "klocka": [
+      { "v": "1.4", "date": "2026-12-02", "text": "Bekräftelsen när ett lag redan tagit timeout visar lagets namn (till exempel ”Piteå HC har redan tagit timeout. Starta ändå?”), med Hemmalaget/Bortalaget som reserv om namnet saknas. Powerbreak-rutan säger ”Powerbreak är redan använd den här perioden. Starta ändå?”. Timeout- och Powerbreak-knapparna är grå och otryckbara tills matchen startat (första start av P1)." },
       { "v": "1.3", "date": "2026-12-02", "text": "Timeout-knappen per lag gråas när laget tagit sin timeout (en per lag och match, även i förlängning). Powerbreak-knappen gråas efter användning och blir aktiv igen i nästa period. En grå knapp är inte död: ett tryck öppnar en bekräftelse (Ja/Avbryt) om man vill ta timeout eller köra powerbreak ändå. Under Inställningar finns knappar för att återställa timeout hemma/borta och powerbreak. Statusen sparas i klockans state, synkas och överlever omladdning, och nollställs vid ny match." },
       { "v": "1.2", "date": "2026-12-02", "text": "Kommunikationstest visar hubbens systemtid (datum och klockslag i svensk tid) längst ner i rutan, bara visning. Kryssrutan ”Ingen signal vid slut” för Timeout ligger på samma rad som längden, till höger om sekundfältet." },
       { "v": "1.1", "date": "2026-12-02", "text": "Timeout-längden går att ställa in (standard 30 s) i en egen utfällbar meny under Powerbreak, med möjlighet att tysta signalen när timeouten är slut. Kortkommandon ligger i samma inställningssektion som de andra utfällbara menyerna." },

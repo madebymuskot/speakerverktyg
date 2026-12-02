@@ -4,7 +4,7 @@ main{padding:12px;display:grid;gap:12px;grid-template-columns:1fr 1fr}.box{backg
 .full{grid-column:1/-1}h2{margin:0 0 8px;color:#fff;font-size:18px}
 button{font-size:18px;padding:8px 14px;margin:3px;border:2px solid #AF2E32;background:#222;color:#fff;border-radius:8px;font-weight:700;cursor:pointer}
 button.on{background:#AF2E32;border-color:#fff}
-button.spent{opacity:.45;background:#444;color:#ccc;border-color:#666}
+button.spent{opacity:.45;background:#444;color:#ccc;border-color:#666}#to0:disabled,#to1:disabled,#pb:disabled{opacity:.45;background:#444;color:#ccc;border-color:#666;cursor:default}
 #usedlg{position:fixed;inset:0;z-index:2147483001;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center}
 #usedlg[hidden]{display:none}
 #usedlg .usedbox{background:#151515;border:3px solid #FFB000;border-radius:14px;padding:22px 26px;max-width:560px;width:92vw;box-shadow:0 10px 40px #000}
@@ -65,7 +65,7 @@ document.addEventListener('change',e=>{const c=e.target;if(!c.classList)return;i
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.pdel');if(b)MK.delPen(+b.dataset.t,+b.dataset.id)});
 let sig='';function render(){const s=MK.state,k=JSON.stringify([s.short,s.swName,s.gid,(s.rosters||[]).length,s.home,s.away,s.goals,s.shots,s.shotsBy,s.period,s.pens.map(x=>x.length)]);
  if(k!==sig&&!document.activeElement.matches('input')){sig=k;team(0);team(1)}
- $('hM').textContent=s.home+' – '+s.away;$('to0').textContent=s.home;$('to1').textContent=s.away;$('to0').classList.toggle('spent',MK.toUsed(0));$('to1').classList.toggle('spent',MK.toUsed(1));$('pb').classList.toggle('spent',MK.pbSpent());$('toLab').textContent='Timeout '+(s.len.TO??30)+' s:';$('clk').textContent=MK.fmtShown(s);$('clk').className='tnum'+(s.clock.running?' run':'');
+ $('hM').textContent=s.home+' – '+s.away;$('to0').textContent=s.home;$('to1').textContent=s.away;$('to0').disabled=$('to1').disabled=$('pb').disabled=!MK.matchOn();$('to0').classList.toggle('spent',MK.matchOn()&&MK.toUsed(0));$('to1').classList.toggle('spent',MK.matchOn()&&MK.toUsed(1));$('pb').classList.toggle('spent',MK.matchOn()&&MK.pbSpent());$('toLab').textContent='Timeout '+(s.len.TO??30)+' s:';$('clk').textContent=MK.fmtShown(s);$('clk').className='tnum'+(s.clock.running?' run':'');
  $('go').textContent=s.clock.running?'STOPP':'START';$('go').className=s.clock.running?'stop':'start';$('st').innerHTML=MK.openPause(s)?'<span class="cper">Paus</span> – väntar på domare (räknar upp)':'<span class="cper">'+MK.pname(s.period)+'</span>'+(s.clock.running?' · klockan går':' · stoppad');
  document.querySelectorAll('[data-p]').forEach(b=>b.classList.toggle('on',b.dataset.p===s.period));$('dn').classList.toggle('on',MK.dir(s)==='down');$('up').classList.toggle('on',MK.dir(s)==='up');
  const o=MK.overlay(s);$('ov').textContent=[o?(o.w?o.w+' · ':'')+o.k+' '+o.v:'',s.tod?'TIME OF DAY':''].filter(Boolean).join(' · ');pens(0);pens(1);rel();
@@ -97,8 +97,9 @@ $('to1').onclick=()=>askTo(1);
 function usedClose(){const d=$('usedlg');if(!d)return;d.hidden=true;$('usedyes').onclick=null;$('usedno').onclick=null;document.removeEventListener('keydown',usedKd,true)}
 function usedKd(e){if(e.key==='Escape'){e.preventDefault();e.stopPropagation();usedClose()}}
 function askUsed(msg,ok){const d=$('usedlg');if(!d){if(window.confirm(msg))ok();return}$('usedq').textContent=msg;d.hidden=false;const close=()=>usedClose();$('usedno').onclick=close;$('usedyes').onclick=()=>{close();ok()};d.onmousedown=e=>{if(e.target===d)close()};document.addEventListener('keydown',usedKd,true)}
-function askTo(t){if(MK.toUsed(t))askUsed((t?'Borta':'Hemma')+' har redan tagit timeout. Ta timeout ändå?',()=>MK.setTimeout_(t));else MK.setTimeout_(t)}
-function askPb(){if(MK.pbSpent()){const per=MK.state.pbUsed||MK.state.period||'perioden';askUsed('Powerbreak är redan använd i '+per+'. Kör ändå?',()=>MK.powerbreak(true))}else MK.powerbreak(true)}
+function toName(t){const n=(((t?MK.state.away:MK.state.home)||'')+'').trim();return n||(t?'Bortalaget':'Hemmalaget')}
+function askTo(t){if(!MK.matchOn())return;if(MK.toUsed(t))askUsed(toName(t)+' har redan tagit timeout. Starta ändå?',()=>MK.setTimeout_(t));else MK.setTimeout_(t)}
+function askPb(){if(!MK.matchOn())return;if(MK.pbSpent())askUsed('Powerbreak är redan använd den här perioden. Starta ändå?',()=>MK.powerbreak(true));else MK.powerbreak(true)}
 if($('toRst0'))$('toRst0').onclick=()=>MK.clearToUsed(0);
 if($('toRst1'))$('toRst1').onclick=()=>MK.clearToUsed(1);
 if($('pbRst'))$('pbRst').onclick=()=>MK.clearPbUsed();

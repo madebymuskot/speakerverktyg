@@ -30,6 +30,7 @@
       { "v": "1.0", "date": "2026-12-02", "text": "Zon och innehav: zonmarkering på rinken och puckinnehav." }
     ],
     "ovr": [
+      { "v": "1.1", "date": "2026-12-02", "text": "OVR Rapport får bara vara öppen på en enhet åt gången, samma spärr som Klocka, Speaker, Skott och tekning och På isen. En andra enhet får en spärrruta med vilken enhet som redan har sidan. Platsen frigörs vid nedkoppling, efter cirka 10 sekunder utan kontakt, eller med Släpp på adminsidan." },
       { "v": "1.0", "date": "2026-12-02", "text": "OVR Rapport: matchrapport, spelarstatistik och PDF-export." }
     ],
     "bas": [

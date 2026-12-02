@@ -39,6 +39,9 @@ Registrering av skott och tekningar med spelare och tekningspunkt.
 ### Zon och innehav v1.0 – 2 december 2026
 Zonmarkering på rinken och puckinnehav.
 
+### OVR Rapport v1.1 – 2 december 2026
+OVR Rapport får bara vara öppen på en enhet åt gången, samma spärr som Klocka, Speaker, Skott och tekning och På isen. En andra enhet får en spärrruta med vilken enhet som redan har sidan. Platsen frigörs vid nedkoppling, efter cirka 10 sekunder utan kontakt, eller med Släpp på adminsidan.
+
 ### OVR Rapport v1.0 – 2 december 2026
 Matchrapport, spelarstatistik och PDF-export.
 

@@ -15,6 +15,9 @@ Första utgåvan med synliga versionsnummer på alla moduler, rapport till admin
 
 ## Moduler
 
+### Klocka v1.5 – 2 december 2026
+Knapparna i kontrollpanelen har inte längre röd kant, utan samma neutrala ram (1px #444) som i de nyare modulerna. Undantag är Mål + och Mål − samt Powerbreak, som behåller den röda kanten. Räkna upp och Räkna ner är en kompakt segmenterad kontroll i samma stil som periodvalet i Skott och tekning (ett val i taget, gul kant på det aktiva). Sidans bakgrund är en aning ljusare mörkgrå (#000 → #0d0d0d).
+
 ### Klocka v1.4 – 2 december 2026
 Bekräftelsen när ett lag redan tagit timeout visar lagets namn (till exempel ”Piteå HC har redan tagit timeout. Starta ändå?”), med Hemmalaget/Bortalaget som reserv om namnet saknas. Powerbreak-rutan säger ”Powerbreak är redan använd den här perioden. Starta ändå?”. Timeout- och Powerbreak-knapparna är grå och otryckbara tills matchen startat (första start av P1).
 

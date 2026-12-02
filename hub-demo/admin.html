@@ -9,6 +9,8 @@ h1{font-size:20px;margin:0 0 2px}h2{font-size:15px;margin:0 0 8px;letter-spacing
 table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mut);font-weight:600;font-size:12px;white-space:nowrap}
 .dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}.dot.ok{background:var(--ok)}.dot.varning{background:var(--warn)}.dot.tyst{background:var(--bad)}
 tr.varning td{background:#2d2700}tr.tyst td{background:#3a1416}
+tr.oldver td{background:#2a2410}
+.verflag{color:#f0b400;font-weight:700;font-size:11px;white-space:nowrap}
 .mono{font-family:ui-monospace,Menlo,Consolas,monospace}.mut{color:var(--mut)}.nw{white-space:nowrap}
 .ctl{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
 select,input,button{background:#0f1216;color:var(--tx);border:1px solid var(--line);border-radius:6px;padding:5px 8px;font:inherit}button{cursor:pointer}button:hover{border-color:#556}
@@ -34,8 +36,11 @@ a{color:#6db3ff}
 <div class="sub" style="margin-top:6px">Släpp = platsen frigörs direkt: enheten som håller den får en spärrruta (och måste trycka "Försök igen"), och en väntande enhet tar över automatiskt. Platsen frigörs också av sig själv om ägaren kopplar ner eller varit tyst i ca 10 s.</div></div>
 
 <div class="card"><h2>Anslutna enheter <span class="sub" id="ndev"></span></h2>
-<table><thead><tr><th>Status</th><th>Sida</th><th>Roll</th><th>IP-adress</th><th>Enhet</th><th>Ansluten sedan</th><th>Senaste meddelande</th><th>Klockskev</th></tr></thead><tbody id="devs"></tbody></table>
+<table><thead><tr><th>Status</th><th>Sida</th><th>Version</th><th>Hubb</th><th>Bygg</th><th>Roll</th><th>IP-adress</th><th>Enhet</th><th>Ansluten sedan</th><th>Senaste meddelande</th><th>Klockskev</th></tr></thead><tbody id="devs"></tbody></table>
 <div class="sub" style="margin-top:6px"><span class="dot ok"></span>grön &lt; 8 s &nbsp; <span class="dot varning"></span>gul 8–20 s &nbsp; <span class="dot tyst"></span>röd &gt; 20 s sedan senaste meddelande (enheterna pingar var 4:e sekund). Klockskev = hur mycket enhetens egen klocka avviker från hubben (kompenseras automatiskt).</div></div>
+<div class="card" id="verhistcard"><h2>Versionshistorik</h2>
+<p class="sub">Kort historik per hubb-utgåva och modul. En versionsbricka i modulerna öppnar samma innehåll för den sidan.</p>
+<div id="verhist" class="verhist"></div></div>
 
 <div class="card"><h2>Hubben och adresser</h2><div class="row" style="margin-bottom:8px"><div>Hubbens adresser: <span id="addrs" class="mono"></span></div><div>Datornamn: <span id="hostn" class="mono"></span></div></div>
 <div class="ctl">Visa länkar för: <select id="base"></select></div>
@@ -53,7 +58,7 @@ a{color:#6db3ff}
 <table><thead><tr><th>Tid</th><th>Matchtid</th><th>Typ</th><th>Lag</th><th>Nr</th><th>Straff</th><th>Händelse</th></tr></thead><tbody id="log"></tbody></table>
 <div class="sub" id="loginfo" style="margin-top:8px"></div></div>
 
-<script src="demo-stub.js?v=20261201-2245"></script><script>
+<script src="demo-stub.js?v=20261202-0836"></script><script>
 var S={ev:[],boot:0,seq:0,d:null,today:'',view:'live',day:[]};
 var $=function(i){return document.getElementById(i)};
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
@@ -83,13 +88,13 @@ function demoData(){
   var now=Date.now(),s=readClock(),home=(s&&s.home)||'Piteå HC',away=(s&&s.away)||'Kalix HC';
   var goals=(s&&s.goals)||[0,0],running=!!(s&&s.clock&&s.clock.running);
   var ev=DEMO_SENT?[]:demoEvents(now);DEMO_SENT=true;
-  return {ok:true,boot:DEMO_BOOT,now:now,version:'demo',uptimeMs:now-DEMO_BOOT,pinOn:false,reset:!S.seq,seq:(S.seq||0)+1,tz:'Europe/Stockholm',
+  return {ok:true,boot:DEMO_BOOT,now:now,version:'demo',hubRelease:'1.0',uptimeMs:now-DEMO_BOOT,pinOn:false,reset:!S.seq,seq:(S.seq||0)+1,tz:'Europe/Stockholm',
     hub:{port:'',ips:[],host:'Demo'},
     klocka:{connected:true,antal:1,lastMs:800,stateAgeMs:800,match:home+' – '+away,period:(s&&s.period)||'P1',score:goals[0]+'–'+goals[1],running:running,kt:fmtKt(s)},
     devices:[
-      {id:'d1',page:'kontroll',namn:'Klocka',roll:'klocka',ro:false,ip:'—',enhet:'Webbläsare',lag:'',sinceMs:12*60*1000,lastMs:800,skew:12,status:'ok',spar:null},
-      {id:'d2',page:'jumbotron',namn:'Jumbotron',roll:'visning',ro:true,ip:'—',enhet:'Webbläsare',lag:'',sinceMs:10*60*1000,lastMs:1200,skew:-8,status:'ok',spar:null},
-      {id:'d3',page:'skott',namn:'Skott och tekning',roll:'skott',ro:false,ip:'—',enhet:'Webbläsare',lag:'',sinceMs:8*60*1000,lastMs:2100,skew:24,status:'ok',spar:null}
+      {id:'d1',page:'kontroll',namn:'Klocka',module:'klocka',moduleName:'Klocka',ver:'1.0',appv:'20261201-2245',hub:'1.0',verCurrent:'1.0',hubRelease:'1.0',verOld:false,hubMismatch:false,verUnknown:false,roll:'klocka',ro:false,ip:'—',enhet:'Webbläsare',lag:'',sinceMs:12*60*1000,lastMs:800,skew:12,status:'ok',spar:null},
+      {id:'d2',page:'jumbotron',namn:'Jumbotron',module:'jumbotron',moduleName:'Jumbotron',ver:'1.0',appv:'20261201-2245',hub:'1.0',verCurrent:'1.0',hubRelease:'1.0',verOld:false,hubMismatch:false,verUnknown:false,roll:'visning',ro:true,ip:'—',enhet:'Webbläsare',lag:'',sinceMs:10*60*1000,lastMs:1200,skew:-8,status:'ok',spar:null},
+      {id:'d3',page:'skott',namn:'Skott och tekning',module:'skott',moduleName:'Skott och tekning',ver:'1.0',appv:'20261201-2245',hub:'1.0',verCurrent:'1.0',hubRelease:'1.0',verOld:false,hubMismatch:false,verUnknown:false,roll:'skott',ro:false,ip:'—',enhet:'Webbläsare',lag:'',sinceMs:8*60*1000,lastMs:2100,skew:24,status:'ok',spar:null}
     ],
     events:ev,spar:[],
     las:[
@@ -124,8 +129,31 @@ function releaseSlot(slot){poll()}
 document.addEventListener('click',function(e){var b=e.target;if(b&&b.className==='rel'&&confirm('Släpp "'+b.getAttribute('data-n')+'"? Enheten som håller platsen får en spärrruta.'))releaseSlot(b.getAttribute('data-slot'))});
 function drawLas(d){var l=d.las||[];$('las').innerHTML=l.map(function(x){var h=x.hallsAv;
   return '<tr><td><b>'+esc(x.namn)+'</b></td><td>'+(h?esc(h.enhet||'enhet')+' <span class="mono mut">'+esc(h.ip)+'</span>':'<span class="mut">ledig</span>')+'</td><td class="nw">'+(h?dur(h.sedanMs):'')+'</td><td>'+(x.vantar.length?x.vantar.map(function(w){return esc(w.enhet||'enhet')+' <span class="mono mut">'+esc(w.ip)+'</span>'+(w.manuell?' <span class="tag">släppt</span>':'')}).join('<br>'):'<span class="mut">–</span>')+'</td><td>'+(h?'<button class="rel" data-slot="'+esc(x.slot)+'" data-n="'+esc(x.namn)+'">Släpp</button>':'')+'</td></tr>'}).join('')}
+
+function renderHist(d){
+  var el=$('verhist'); if(!el)return;
+  var log=d.changelog||{};
+  function items(arr){return (arr||[]).map(function(x){return '<div class="mvItem" style="margin:0 0 10px;padding:8px 0;border-top:1px solid var(--line)"><b>v'+esc(x.v)+'</b> <span class="mut">'+esc(x.date||'')+'</span><div>'+esc(x.text||'')+'</div></div>'}).join('')||'<div class="mut">Ingen historik ännu.</div>'}
+  var html='<h3 style="margin:14px 0 6px">Hubb '+esc(d.hubRelease||'')+'</h3>'+items(log.hub);
+  var mods=log.modules||{}, keys=Object.keys(mods);
+  keys.forEach(function(id){
+    var name=(d.modules&&d.modules[id]&&d.modules[id].name)||id;
+    var ver=(d.modules&&d.modules[id]&&d.modules[id].v)||'';
+    html+='<h3 style="margin:14px 0 6px">'+esc(name)+(ver?' v'+esc(ver):'')+'</h3>'+items(mods[id]);
+  });
+  el.innerHTML=html;
+}
+function fillChangelog(d,cb){
+  if(d.changelog&&d.changelog.hub){cb(d);return}
+  var urls=['changelog.json','/changelog.json','../changelog.json'];
+  (function next(i){
+    if(i>=urls.length){cb(d);return}
+    fetch(urls[i],{cache:'no-store'}).then(function(r){return r.ok?r.json():Promise.reject()}).then(function(j){d.changelog=j;cb(d)}).catch(function(){next(i+1)});
+  })(0);
+}
+
 function render(){var d=S.d;if(!d)return;drawSpar(d);drawLas(d);
-  $('hdr').textContent='Hubb '+d.version+' · igång '+dur(d.uptimeMs)+' · uppdaterad '+TF.format(new Date(d.now))+' (svensk tid)';
+  $('hdr').textContent='Hubb '+(d.hubRelease||d.version)+' · igång '+dur(d.uptimeMs)+' · uppdaterad '+TF.format(new Date(d.now))+' (svensk tid)';
   var k=d.klocka,h='';
   h+='<div><span class="pill '+(k.connected?(k.antal>1?'warn':'ok'):'bad')+'">'+(k.connected?'● Klocka ansluten'+(k.antal>1?' ('+k.antal+' st – BARA EN ska finnas!)':''):'● Klocka EJ ansluten')+'</span></div>';
   h+='<div><span class="mut">Senast hörd från Klocka:</span> <b>'+(k.lastMs==null?'–':dur(k.lastMs)+' sedan')+'</b></div>';
@@ -135,7 +163,8 @@ function render(){var d=S.d;if(!d)return;drawSpar(d);drawLas(d);
   var rows=d.devices.slice().sort(function(a,b){return(b.roll==='klocka')-(a.roll==='klocka')||a.namn.localeCompare(b.namn,'sv')||a.ip.localeCompare(b.ip)});
   $('ndev').textContent='('+rows.length+')';
   $('devs').innerHTML=rows.map(function(r){var since=TF.format(new Date(d.now-r.sinceMs));
-    return '<tr class="'+r.status+'"><td class="nw"><span class="dot '+r.status+'"></span>'+(r.status==='ok'?'OK':r.status==='varning'?'sen':'TYST')+'</td><td><b>'+esc(r.namn)+'</b><div class="mut mono" style="font-size:11px">'+esc(r.page)+(r.ro&&d.pinOn?' · skrivskyddad':'')+(r.spar?' · <b style="color:#ffb000">SPÄRRAD – väntar på platsen</b>':'')+'</div></td><td>'+esc(r.roll)+'</td><td class="mono">'+esc(r.ip)+'</td><td class="mut">'+esc(r.enhet)+'</td><td class="nw">'+since+' <span class="mut">('+dur(r.sinceMs)+')</span></td><td class="nw"><b>'+(r.lastMs<1000?'&lt; 1 s':dur(r.lastMs))+'</b> sedan</td><td class="nw '+(r.skew!=null&&Math.abs(r.skew)>30000?'':'mut')+'">'+skewTxt(r.skew)+'</td></tr>'}).join('')||'<tr><td colspan="8" class="mut">Inga enheter anslutna.</td></tr>';
+  fillChangelog(d,renderHist);
+    return '<tr class="'+r.status+((r.verOld||r.hubMismatch||r.verUnknown)?' oldver':'')+'"><td class="nw"><span class="dot '+r.status+'"></span>'+(r.status==='ok'?'OK':r.status==='varning'?'sen':'TYST')+'</td><td><b>'+esc(r.namn)+'</b><div class="mut mono" style="font-size:11px">'+esc(r.page)+(r.ro&&d.pinOn?' · skrivskyddad':'')+(r.spar?' · <b style="color:#ffb000">SPÄRRAD – väntar på platsen</b>':'')+'</div></td><td class="nw">'+esc((r.namn||'')+(r.ver?(' v'+r.ver):''))+( !r.ver ? ' <span class="verflag">okänd version</span>' : (r.verOld?' <span class="verflag">äldre än v'+(r.verCurrent||'')+'</span>':'') )+'</td><td class="nw">'+esc(r.hub?('hubb '+r.hub):'–')+(r.hubMismatch?' <span class="verflag">skiljer sig från hubb '+(r.hubRelease||'')+'</span>':'')+'</td><td class="mut nw mono">'+esc(r.appv||'–')+'</td><td>'+esc(r.roll)+'</td><td class="mono">'+esc(r.ip)+'</td><td class="mut">'+esc(r.enhet)+'</td><td class="nw">'+since+' <span class="mut">('+dur(r.sinceMs)+')</span></td><td class="nw"><b>'+(r.lastMs<1000?'&lt; 1 s':dur(r.lastMs))+'</b> sedan</td><td class="nw '+(r.skew!=null&&Math.abs(r.skew)>30000?'':'mut')+'">'+skewTxt(r.skew)+'</td></tr>'}).join('')||'<tr><td colspan="11" class="mut">Inga enheter anslutna.</td></tr>';
   $('addrs').textContent='Visningsversion – ingen LAN-hubb';
   $('hostn').textContent='Demo';
   var sel=$('base'); if(sel&&sel.parentElement)sel.parentElement.style.display='none';
@@ -161,4 +190,5 @@ $('live').onclick=function(){$('dag').value=S.today;S.view='live';drawLog()};
 $('prn').onclick=function(){window.print()};$('csvm').onclick=function(ev){ev.preventDefault();dlCsv('matchhandelser.csv',csvOf(1))};$('csva').onclick=function(ev){ev.preventDefault();dlCsv('alla-handelser.csv',csvOf(0))};
 $('banner').onclick=function(){$('f').value='avv';$('dag').value=S.today;S.view='live';drawLog();$('logcard').scrollIntoView()};
 poll();setInterval(poll,1000);
-</script><p id="demofoot">© 2026 Daniel Elfström · Demo</p></body></html>
+</script><p id="demofoot">© 2026 Daniel Elfström · Demo</p><script src="modver.js?v=20261202-0836"></script>
+</body></html>

@@ -1,0 +1,76 @@
+# Versionshistorik
+
+Svensk, löpande historik för hubbens utgåvor och varje modul. Varje versionshöjning ska ha en rad här och i den maskinläsbara filen `changelog.json` (samma innehåll, visad på adminsidan under Versionshistorik och när man klickar på en versionsbricka).
+
+## Regler
+
+- **Hubb-utgåva** (till exempel Hubb 1.0) höjs vid varje publicering till Mac.
+- **Modulversion** (till exempel Klocka v1.0) höjs bara när just den modulen ändras. Mindre ändring = mindre steg (1.0 → 1.1). Stor eller brytande ändring = nytt huvudnummer (1.1 → 2.0).
+- Varje höjning ska ha en kort, vanlig svenska förklaring i den här filen och i `changelog.json`. Siffrorna står i `modver.json`.
+
+## Hubb
+
+### 1.0 – 2 december 2026
+Första utgåvan med synliga versionsnummer på alla moduler, rapport till admin när en enhet ansluter, och en gemensam versionshistorik. Hubben innehåller Klocka, Speaker, På isen, Skott och tekning, Zon och innehav, OVR Rapport, visningsskärmar, admin och serverskärm i det skick de hade den 2 december 2026.
+
+## Moduler
+
+### Klocka v1.0 – 2 december 2026
+Matchklocka med startruta där man söker dagens matcher på lagnamn, eller anger matchnummer. Synklampa, recall, utvisningar och serieförval.
+
+### Speaker v1.0 – 2 december 2026
+Hubbens Speaker: laguppställning, mål, utvisningar och protokoll, synkad med Klockan.
+
+### Speaker fristående v1.0 – 2 december 2026
+Fristående Speaker utan koppling till Klockan. Sök match, ladda från Swehockey, periodval och protokoll.
+
+### Kommentator v1.0 – 2 december 2026
+Kommentatorsvy med matchhändelser för sändning eller bås.
+
+### På isen v1.0 – 2 december 2026
+På isen: vilka spelare som är ute, per lag, synkad med Klockan.
+
+### Skott och tekning v1.0 – 2 december 2026
+Registrering av skott och tekningar med spelare och tekningspunkt.
+
+### Zon och innehav v1.0 – 2 december 2026
+Zonmarkering på rinken och puckinnehav.
+
+### OVR Rapport v1.0 – 2 december 2026
+Matchrapport, spelarstatistik och PDF-export.
+
+### Båsskärm v1.0 – 2 december 2026
+Visningsskärm för utvisningsbåset, hemma eller borta.
+
+### Jumbotron v1.0 – 2 december 2026
+Visningsskärm för tid, ställning och utvisningar.
+
+### TV-skärm v1.0 – 2 december 2026
+TV-skärm för sändningsutgång.
+
+### NDI Scorebug v1.0 – 2 december 2026
+NDI-scorebug för sändning.
+
+### NDI Mål v1.0 – 2 december 2026
+NDI-målskärm för sändning.
+
+### NDI Utvisning v1.0 – 2 december 2026
+NDI-utvisningsskärm för sändning.
+
+### Domarskärm v1.0 – 2 december 2026
+Domarskärm med matchklocka och ställning.
+
+### Omklädningsrum v1.0 – 2 december 2026
+Omklädningsrumsskärm.
+
+### Admin v1.0 – 2 december 2026
+Adminsida med anslutna enheter, versionsrapport och versionshistorik.
+
+### Serverskärm v1.0 – 2 december 2026
+Serverskärm med utgångar, tester och hubbens utgåvenummer.
+
+### Startsida v1.0 – 2 december 2026
+Hubbens startsida med genvägar till modulerna.
+
+### Publik v1.0 – 2 december 2026
+Publikvy av matchen.

@@ -1,0 +1,71 @@
+{
+  "hub": [
+    {
+      "v": "1.0",
+      "date": "2026-12-02",
+      "text": "Första utgåvan med synliga versionsnummer på alla moduler, rapport till admin när en enhet ansluter, och en gemensam versionshistorik. Hubben innehåller Klocka, Speaker, På isen, Skott och tekning, Zon och innehav, OVR Rapport, visningsskärmar, admin och serverskärm i det skick de hade den 2 december 2026."
+    }
+  ],
+  "modules": {
+    "klocka": [
+      { "v": "1.0", "date": "2026-12-02", "text": "Matchklocka med startruta där man söker dagens matcher på lagnamn, eller anger matchnummer. Synklampa, recall, utvisningar och serieförval." }
+    ],
+    "speaker": [
+      { "v": "1.0", "date": "2026-12-02", "text": "Hubbens Speaker: laguppställning, mål, utvisningar och protokoll, synkad med Klockan." }
+    ],
+    "speaker-fristaende": [
+      { "v": "1.0", "date": "2026-12-02", "text": "Fristående Speaker utan koppling till Klockan. Sök match, ladda från Swehockey, periodval och protokoll." }
+    ],
+    "kommentator": [
+      { "v": "1.0", "date": "2026-12-02", "text": "Kommentatorsvy med matchhändelser för sändning eller bås." }
+    ],
+    "paisen": [
+      { "v": "1.0", "date": "2026-12-02", "text": "På isen: vilka spelare som är ute, per lag, synkad med Klockan." }
+    ],
+    "skott": [
+      { "v": "1.0", "date": "2026-12-02", "text": "Skott och tekning: registrering av skott och tekningar med spelare och tekningspunkt." }
+    ],
+    "zon": [
+      { "v": "1.0", "date": "2026-12-02", "text": "Zon och innehav: zonmarkering på rinken och puckinnehav." }
+    ],
+    "ovr": [
+      { "v": "1.0", "date": "2026-12-02", "text": "OVR Rapport: matchrapport, spelarstatistik och PDF-export." }
+    ],
+    "bas": [
+      { "v": "1.0", "date": "2026-12-02", "text": "Båsskärm för utvisningsbåset, hemma eller borta." }
+    ],
+    "jumbotron": [
+      { "v": "1.0", "date": "2026-12-02", "text": "Jumbotron: visningsskärm för tid, ställning och utvisningar." }
+    ],
+    "tv": [
+      { "v": "1.0", "date": "2026-12-02", "text": "TV-skärm för sändningsutgång." }
+    ],
+    "ndi-scorebug": [
+      { "v": "1.0", "date": "2026-12-02", "text": "NDI-scorebug för sändning." }
+    ],
+    "ndi-mal": [
+      { "v": "1.0", "date": "2026-12-02", "text": "NDI-målskärm för sändning." }
+    ],
+    "ndi-utvisning": [
+      { "v": "1.0", "date": "2026-12-02", "text": "NDI-utvisningsskärm för sändning." }
+    ],
+    "domare": [
+      { "v": "1.0", "date": "2026-12-02", "text": "Domarskärm med matchklocka och ställning." }
+    ],
+    "omkladningsrum": [
+      { "v": "1.0", "date": "2026-12-02", "text": "Omklädningsrumsskärm." }
+    ],
+    "admin": [
+      { "v": "1.0", "date": "2026-12-02", "text": "Adminsida med anslutna enheter, versionsrapport och versionshistorik." }
+    ],
+    "server": [
+      { "v": "1.0", "date": "2026-12-02", "text": "Serverskärm med utgångar, tester och hubbens utgåvenummer." }
+    ],
+    "start": [
+      { "v": "1.0", "date": "2026-12-02", "text": "Hubbens startsida med genvägar till modulerna." }
+    ],
+    "publik": [
+      { "v": "1.0", "date": "2026-12-02", "text": "Publikvy av matchen." }
+    ]
+  }
+}

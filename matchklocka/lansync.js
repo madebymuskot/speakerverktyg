@@ -9,6 +9,13 @@
    Puls (heartbeat): hubben skickar {t:'hb'} varje sekund med Klockas fulla läge. Klient som inte hört något på HB_TIMEOUT ms visar markeringen 'frånkopplad' (bara sidor med data-marker="1": omklädningsrum, domarskärm, jumbotron; aldrig NDI/TV/?ndi/?bg). Klockan fortsätter räkna lokalt (fryser inte); markeringen försvinner och läget synkas om när pulsen kommer tillbaka. */
 (()=>{
 if(window.LANSYNC)return;
+function bootModVer(sc){if(window.__modverBoot)return;window.__modverBoot=1;
+  try{sc=sc||document.querySelector('script[src*="lansync.js"]');
+    const src=(sc&&sc.src)?String(sc.src).replace(/lansync\.js[^/]*$/,'modver.js'):'modver.js';
+    const s=document.createElement('script');s.src=src;
+    s.onload=function(){try{window.ModVer&&ModVer.boot()}catch(e){}try{if(typeof sendHello==='function'&&typeof wsOpen!=='undefined'&&wsOpen)sendHello()}catch(e){}};
+    (document.head||document.documentElement).appendChild(s)}catch(e){}}
+
 const SC=document.currentScript,DS=(SC&&SC.dataset)||{},ROLE=DS.role||'klient',PAGE=(location.pathname.split('/').pop()||'index').replace(/\.html$/,'');
 const Q=new URLSearchParams(location.search);
 let CFG=null;try{if(Q.has('lan')){const v=Q.get('lan').trim();if(v==='auto'||v==='')localStorage.removeItem('lansync_cfg');else localStorage.setItem('lansync_cfg',v);}CFG=localStorage.getItem('lansync_cfg')}catch(e){return}
@@ -51,7 +58,7 @@ function apply(k,v,ts){if(!SYNC(k))return;const cur=gi(k);meta[k]=ts;if(cur===v|
 let pre=false;
 if(same){try{const x=new XMLHttpRequest(),t0=origNow();x.open('GET','/lan/snapshot?t='+t0,false);x.send();const t1=origNow();
   if(x.status===200){const j=JSON.parse(x.responseText);if(j&&j.hub){pre=true;hubVer=j.version||'';setOff(j.time-(t0+t1)/2,t1-t0);for(const k in j.items||{})apply(k,j.items[k].v,j.items[k].ts)}}}catch(e){}
-  if(!pre&&!CFG)return} // sidan serveras inte av en hubb -> gör ingenting (ingen indikator, inga hooks)
+  if(!pre&&!CFG){bootModVer();return}} // sidan serveras inte av en hubb -> gör ingenting (ingen indikator, inga hooks)
 /* Först nu (hubb bekräftad eller uttryckligen vald) ändras något i sidan: Date-korrigering och localStorage-hooks */
 const D0=Date;
 window.Date=new Proxy(D0,{construct(t,a,n){return a.length?Reflect.construct(t,a,n):new t(origNow()+off)},get(t,k,r){return k==='now'?()=>origNow()+off:Reflect.get(t,k,t)}});
@@ -79,7 +86,7 @@ function newCid(){CID=Math.random().toString(36).slice(2,12);try{sessionStorage.
 function sendHello(){const items={};
   for(let i=0;i<ls.length;i++){const k=ls.key(i);if(!SYNC(k)||(k===KLOCKA_KEY&&ROLE!=='klocka'))continue;items[k]={v:gi(k),ts:meta[k]||0}}
   for(const k in q){if(q[k].v==null)items[k]={v:null,ts:q[k].ts};delete q[k]}
-  return send({t:'hello',role:ROLE,page:PAGE,lag:Q.get('lag')||'',id:ID,cid:CID,items})}
+  const _hm={t:'hello',role:ROLE,page:PAGE,lag:Q.get('lag')||'',id:ID,cid:CID,items};try{if(window.ModVer&&ModVer.hello)Object.assign(_hm,ModVer.hello())}catch(e){}return send(_hm)}
 /* ---------- en-instans-spärr: heltäckande ruta ---------- */
 let busy=null,busyT=null,busyEl=null;
 const TFMT=ms=>{try{return new Date(ms).toLocaleTimeString('sv-SE',{timeZone:'Europe/Stockholm',hour:'2-digit',minute:'2-digit'})}catch(e){return ''}};
@@ -122,5 +129,5 @@ function drawMark(){if(!wantMark||!document.body)return;const on=silent();if(on=
   mk.style.display=on?'':'none'}
 setInterval(()=>{draw();if(busy&&!wsOpen&&downSince&&origNow()-downSince>8000)hideBusy(false)},1000);setInterval(drawMark,500);addEventListener('DOMContentLoaded',drawMark);addEventListener('DOMContentLoaded',draw);
 window.LANSYNC={role:ROLE,page:PAGE,id:ID,host,get connected(){return wsOpen&&status==='ok'},get offset(){return off},get peers(){return peers},get silent(){return silent()},get hbSeen(){return hbSeen},get busy(){return busy},get sinceHeard(){return origNow()-lastHeard},get hubVersion(){return hubVer},SYNC,meta:()=>meta};
-connect();
+bootModVer();connect();
 })();

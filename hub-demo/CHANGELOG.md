@@ -15,6 +15,9 @@ Första utgåvan med synliga versionsnummer på alla moduler, rapport till admin
 
 ## Moduler
 
+### Klocka v1.6 – 2 december 2026
+Inmatningsfälten i kontrollpanelen (lagnamn, utvisningsnummer, matchstart och övriga text-/nummer-/tidsfält) har samma neutrala ram som i Skott och tekning (1px #444, mörk bakgrund), med en diskret fokusram i stället för röd kant. Timeout-knapparna hemma och borta har röd kant som Mål +/− och Powerbreak; förbrukad och låst före matchstart syns fortfarande tydligt. Återställ-knapparna för timeout och powerbreak är grå och inaktiva när det inte finns något att återställa, och blir aktiva när motsvarande är förbrukad.
+
 ### Klocka v1.5 – 2 december 2026
 Knapparna i kontrollpanelen har inte längre röd kant, utan samma neutrala ram (1px #444) som i de nyare modulerna. Undantag är Mål + och Mål − samt Powerbreak, som behåller den röda kanten. Räkna upp och Räkna ner är en kompakt segmenterad kontroll i samma stil som periodvalet i Skott och tekning (ett val i taget, gul kant på det aktiva). Sidans bakgrund är en aning ljusare mörkgrå (#000 → #0d0d0d).
 

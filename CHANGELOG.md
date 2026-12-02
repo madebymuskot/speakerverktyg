@@ -15,6 +15,9 @@ Första utgåvan med synliga versionsnummer på alla moduler, rapport till admin
 
 ## Moduler
 
+### Klocka v1.1 – 2 december 2026
+Timeout-längden går att ställa in (standard 30 s) i en egen utfällbar meny under Powerbreak, med möjlighet att tysta signalen när timeouten är slut. Kortkommandon ligger i samma inställningssektion som de andra utfällbara menyerna.
+
 ### Klocka v1.0 – 2 december 2026
 Matchklocka med startruta där man söker dagens matcher på lagnamn, eller anger matchnummer. Synklampa, recall, utvisningar och serieförval.
 

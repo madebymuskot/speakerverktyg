@@ -63,6 +63,9 @@ OVR Rapport får bara vara öppen på en enhet åt gången, samma spärr som Klo
 ### OVR Rapport v1.0 – 2 december 2026
 Matchrapport, spelarstatistik och PDF-export.
 
+### Resolume v1.1 – 4 december 2026
+Utseendet blandar hubbens färger och ramar med layouten från den första LED-menyn: knapparna är mer kompakta och centrerade i en panel, med rundade hörn och en svag relief. Aktiv knapp får en grön accentkant (#00FF80) i stället för att fyllas helt grön.
+
 ### Resolume v1.0 – 3 december 2026
 Första versionen av styrning av Resolume via OSC, som en del av hubben (matchklocka/resolume.html, kort på startsidan). Startsidan har Match (fäller ut Matchklocka och Specialmatch) och Träning, och en ljudikon nere i hörnet på alla sidor som leder till Ljud. Matchklocka har knapparna Matchklocka, Sponsorfilm, Pausloop och Mål; Träning har Träning/Friåkning, Skridskodisco, Nattläge och Content 1–3 (klippnamn läses från Resolume). Aktiv knapp är grön. Specialmatch har Match 1–5, var och en med egen sida: Matchredo (laddar matchfilmen pausad vid start), Starta match, Stoppa match och ett reglage för position med klockvisning. Ljud har fyra reglage med varsin mute mot Behringer X-Air, med namn som kan ändras. Hubben skickar OSC, och anslutningsstatus till Resolume visas. Knappmål, Resolume-adress och portar ställs in under Admin.
 

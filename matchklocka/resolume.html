@@ -59,8 +59,8 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;j
   .big{min-height:120px;font-size:22px;padding:14px 16px}
   .sub2{grid-template-columns:1fr}
   .grid{grid-template-columns:1fr}
-  #v-matchklocka .grid,#v-traning .grid{grid-template-columns:1fr 1fr}
-  #v-specialmatch .grid{grid-template-columns:1fr 1fr}
+  #v-matchklocka .grid,#v-traning .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #v-specialmatch .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 .note{color:var(--mut);font-size:13px;margin:0 0 12px;width:100%}
 .clk{background:#151515;border:1px solid #333;border-radius:16px;padding:18px 14px;text-align:center;margin:0 0 12px;box-shadow:0 1px 0 rgba(255,255,255,.05) inset,0 6px 14px rgba(0,0,0,.3)}
@@ -89,6 +89,24 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;j
 #snd svg{width:26px;height:26px;fill:currentColor}
 #snd.on{color:var(--accent)}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;background:#2a2a2a;border:1px solid #AF2E32;color:#fff;padding:8px 14px;border-radius:8px;font-size:14px;max-width:90vw;display:none;z-index:60}
+/* ljudmätare L+R (v1.5): smal, fast vid högerkanten */
+#vu{position:fixed;right:max(10px,env(safe-area-inset-right));top:50%;transform:translateY(-50%);z-index:40;height:min(58vh,420px);display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;transition:opacity .4s}
+#vu .vbs{flex:1;display:flex;gap:3px;position:relative;padding-left:5px}
+#vu .vb{position:relative;width:5px;height:100%;border-radius:2px;overflow:hidden;background:linear-gradient(to top,rgba(47,143,91,.16) 0 80%,rgba(181,154,58,.18) 80% 95%,rgba(168,70,63,.22) 95%)}
+#vu .lv{position:absolute;inset:0;border-radius:2px;background:linear-gradient(to top,#2f8f5b 0 80%,#b59a3a 80% 95%,#a8463f 95%);clip-path:inset(100% 0 0 0);will-change:clip-path}
+#vu .pk{position:absolute;left:0;right:0;height:2px;bottom:0;background:#cfcfcf;opacity:0;will-change:bottom}
+#vu .tk{position:absolute;left:0;width:3px;height:1px;background:#555}
+#vu .lr{font-size:9px;letter-spacing:.18em;color:#666;padding-left:6px}
+#vu .ns{display:none;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-90deg);white-space:nowrap;font-size:9px;letter-spacing:.14em;color:#777;text-transform:uppercase}
+#vu.off{opacity:.38}#vu.off .ns{display:block}#vu.off .lv,#vu.off .pk{display:none}
+@media (max-width:760px){main{padding-right:44px}}
+@media (max-width:560px){.opt small{overflow-wrap:anywhere}.opt.hasth{padding-left:66px;padding-right:10px}.opt .th{left:8px;width:50px;height:28px}}
+/* nivåvakt och återställ (v1.5) */
+.vk{display:none;align-items:center;justify-content:center;gap:4px;margin:6px auto 0;font-size:12px;font-weight:700;color:#FF9900;border:1px solid #6b4a14;border-radius:999px;padding:1px 4px 1px 8px;width:max-content;font-variant-numeric:tabular-nums}
+.vk.on{display:flex}.vk button{appearance:none;background:none;border:0;color:#bbb;font:inherit;font-size:13px;cursor:pointer;padding:0 4px;line-height:1}
+#dlg{position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.6)}
+#dlg.on{display:flex}#dlg .box{background:#151515;border:1px solid #444;border-radius:16px;padding:20px;width:min(360px,90vw);box-shadow:0 10px 30px rgba(0,0,0,.6)}
+#dlg .q{font-size:18px;font-weight:800;margin:0 0 6px}#dlg .s{color:#999;font-size:13px;margin:0 0 16px}#dlg .row{display:flex;gap:10px;justify-content:flex-end}
 @media (prefers-reduced-motion:reduce){.big:active,.opt:active,.ctl5 button:active{transform:none}}
 </style></head><body>
 <div id="hSt"><span class="dt" id="dt"></span><b id="stT">Kontrollerar …</b><div id="stD"></div></div>
@@ -118,11 +136,13 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;j
 </div>
 <div class="note">Ladda match förbereder matchfilmen pausad vid start. Starta spelar, Pausa pausar uppspelningen. Gå till paus och Gå till nästa period triggar egna klipp i Resolume (målen ställs in på Admin). Reglaget flyttar positionen i filmen (släpp för att skicka).</div></section>
 <section class="view" id="v-traning"><div class="back"><a href="#/">‹ Tillbaka</a></div><div class="tt">Träning</div><div class="grid" id="gTr"></div></section>
-<section class="view" id="v-ljud"><div class="back"><a href="#/">‹ Tillbaka</a></div><div class="bar"><div class="tt" style="margin:0">Ljud</div><button class="sm" id="rn" style="height:40px;font-size:14px">Ändra namn</button></div>
+<section class="view" id="v-ljud"><div class="back"><a href="#/">‹ Tillbaka</a></div><div class="bar"><div class="tt" style="margin:0">Ljud</div><div style="display:flex;gap:8px"><button class="sm" id="rstd" style="height:40px;font-size:14px">Återställ standard</button><button class="sm" id="rn" style="height:40px;font-size:14px">Ändra namn</button></div></div>
 <div class="fds" id="fds"></div><div class="note" id="mxN">Reglagen visar senast skickade värde; mixern läses inte tillbaka.</div></section>
 </main>
 <a id="snd" href="#/ljud" aria-label="Ljud"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05A4.5 4.5 0 0 0 16.5 12zM14 3.23v2.06a7 7 0 0 1 0 13.42v2.06a9 9 0 0 0 0-17.54z"/></svg></a>
 <div id="toast"></div>
+<div id="vu" class="off" aria-hidden="true"><div class="vbs"><div class="vb"><i class="lv"></i><i class="pk"></i></div><div class="vb"><i class="lv"></i><i class="pk"></i></div><span class="ns">ingen signal</span></div><div class="lr">LR</div></div>
+<div id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgQ"><div class="box"><p class="q" id="dlgQ">Återställ ljud till standard?</p><p class="s">Alla fyra reglagen sätts till sparad standardnivå och mute stängs av. Nivåvaktens sänkningar nollställs.</p><div class="row"><button class="sm" id="dlgNo">Avbryt</button><button class="sm" id="dlgOk">Återställ</button></div></div></div>
 <script src="tapfx.js?v=20261202-0836"></script>
 <script>
 (function(){
@@ -175,14 +195,15 @@ var sl=$('mSl');sl.addEventListener('input',function(){filmDrag=true;if(ST)drawF
 sl.addEventListener('change',function(){film('pos',+sl.value/1000);setTimeout(function(){filmDrag=false},400)});
 /* ---- ljud ---- */
 function db(f){var d=f>=0.5?f*40-30:f>=0.25?f*80-50:f>=0.0625?f*160-70:f*480-90;return f<=0.0005?'−∞ dB':(d>=0?'+':'−')+Math.abs(d).toFixed(1).replace('.',',')+' dB'}
-function buildCh(){var h='';ST.kanaler.forEach(function(k){h+='<div class="ch" data-k="'+esc(k.id)+'"><div class="nm"></div><div class="fd" data-k="'+esc(k.id)+'"><div class="fl"></div><div class="kn"></div></div><div class="db"></div><button class="mt" data-m="'+esc(k.id)+'">Mute</button></div>'});$('fds').innerHTML=h;$('fds').__k=ST.kanaler.map(function(k){return k.id}).join()}
+function buildCh(){var h='';ST.kanaler.forEach(function(k){h+='<div class="ch" data-k="'+esc(k.id)+'"><div class="nm"></div><div class="fd" data-k="'+esc(k.id)+'"><div class="fl"></div><div class="kn"></div></div><div class="db"></div><div class="vk" data-vk="'+esc(k.id)+'"><span></span><button data-vr="'+esc(k.id)+'" aria-label="Nollställ nivåvakt">×</button></div><button class="mt" data-m="'+esc(k.id)+'">Mute</button></div>'});$('fds').innerHTML=h;$('fds').__k=ST.kanaler.map(function(k){return k.id}).join()}
 function setFd(id,f){var fd=document.querySelector('.fd[data-k="'+id+'"]');if(!fd)return;fd.querySelector('.fl').style.height=(f*100)+'%';fd.querySelector('.kn').style.bottom=(f*100)+'%';fd.parentNode.querySelector('.db').textContent=db(f)}
 function drawLjud(){var k=ST.kanaler.map(function(x){return x.id}).join();if($('fds').__k!==k)buildCh();
   ST.kanaler.forEach(function(c){var box=document.querySelector('.ch[data-k="'+c.id+'"]'),m=ST.mixerState[c.id]||{},nm=box.querySelector('.nm');
     if(rename){if(nm.tagName!=='INPUT'){var i=document.createElement('input');i.className='nm';i.maxLength=24;i.value=c.namn;i.setAttribute('data-k',c.id);nm.replaceWith(i)}}
     else{if(nm.tagName==='INPUT'){var d=document.createElement('div');d.className='nm';nm.replaceWith(d);nm=d}nm.textContent=c.namn}
     box.classList.toggle('mu',m.on===false);box.querySelector('.mt').textContent=m.on===false?'Muted':'Mute';
-    if(!drag||drag.id!==c.id)setFd(c.id,m.fader==null?0.75:m.fader)});
+    if(!drag||drag.id!==c.id)setFd(c.id,m.fader==null?0.75:m.fader);
+    var v=(ST.vakt||{})[c.id]||{},vk=box.querySelector('.vk');vk.classList.toggle('on',v.sankt<0);if(v.sankt<0)vk.querySelector('span').textContent='−'+Math.abs(v.sankt).toFixed(Math.abs(v.sankt)%1?1:0).replace('.',',')+' dB'});
   $('mxN').textContent=ST.mixer&&ST.mixer.ok===false?ST.mixer.text:'Reglagen visar senast skickade värde; mixern läses inte tillbaka.'}
 $('rn').onclick=function(){if(rename){var o={},ins=document.querySelectorAll('input.nm');Array.prototype.forEach.call(ins,function(i){o[i.getAttribute('data-k')]=i.value});post('/api/resolume/kanalnamn',{namn:o});rename=false;$('rn').textContent='Ändra namn'}else{rename=true;$('rn').textContent='Klar';draw()}};
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button[data-m]');if(!b)return;var id=b.getAttribute('data-m'),m=(ST.mixerState[id]||{}),on=m.on===false;
@@ -204,6 +225,27 @@ function draw(){if(!ST)return;var v=window.__v;
   if(window.__view==='match')drawFilm();
   if(v==='ljud')drawLjud()}
 function poll(){api('/api/resolume/status').then(function(j){if(j&&j.ok){j._t=Date.now();ST=j;draw()}}).catch(function(){var d=$('dt');d.className='dt bad';$('stT').textContent='Ingen kontakt med hubben';$('stD').textContent=''})}
+/* ---- nivåvakt / återställ ---- */
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button[data-vr]');if(b)post('/api/resolume/vakt',{kanal:b.getAttribute('data-vr')})});
+$('rstd').onclick=function(){$('dlg').classList.add('on');$('dlgNo').focus()};
+$('dlgNo').onclick=function(){$('dlg').classList.remove('on')};
+$('dlg').addEventListener('click',function(e){if(e.target===$('dlg'))$('dlg').classList.remove('on')});
+$('dlgOk').onclick=function(){$('dlg').classList.remove('on');post('/api/resolume/standard',{},function(j){if(ST){ST.mixerState=j.mixerState;ST.vakt=j.vakt;draw()}toast('Ljudet återställt till standard')})};
+/* ---- ljudmätare L+R: hubben skickar nivåer (dBFS) ca 25 ggr/s via SSE ---- */
+(function(){var vu=$('vu'),lv=vu.querySelectorAll('.lv'),pk=vu.querySelectorAll('.pk'),tg=[-128,-128],cur=[-128,-128],pkv=[-128,-128],pkt=[0,0],lastMsg=0,on=false,raf=0,FL=-60;
+  [-6,-12,-18,-24,-36,-48].forEach(function(d){var i=document.createElement('i');i.className='tk';i.style.bottom=((d-FL)/-FL*100)+'%';vu.querySelector('.vbs').appendChild(i)});
+  function pos(d){return Math.max(0,Math.min(1,(d-FL)/-FL))}
+  function frame(t){raf=0;var now=Date.now(),live=on&&now-lastMsg<1500;vu.classList.toggle('off',!live);if(!live)return;
+    for(var i=0;i<2;i++){cur[i]=tg[i]>cur[i]?tg[i]:Math.max(tg[i],cur[i]-1.2);
+      if(cur[i]>=pkv[i]||now-pkt[i]>1500){if(cur[i]>=pkv[i]){pkv[i]=cur[i];pkt[i]=now}else pkv[i]=Math.max(cur[i],pkv[i]-0.6)}
+      lv[i].style.clipPath='inset('+((1-pos(cur[i]))*100).toFixed(1)+'% 0 0 0)';pk[i].style.bottom='calc('+(pos(pkv[i])*100).toFixed(1)+'% - 1px)';pk[i].style.opacity=pkv[i]>FL?'.8':'0'}
+    raf=requestAnimationFrame(frame)}
+  function kick(){if(!raf)raf=requestAnimationFrame(frame)}
+  function open(){if(!window.EventSource)return;var es=new EventSource('/api/resolume/matare');
+    es.onmessage=function(e){try{var d=JSON.parse(e.data)}catch(x){return}if(d.ns){on=false;vu.classList.add('off');return}on=true;lastMsg=Date.now();tg[0]=d.l;tg[1]=d.r;kick()};
+    es.onerror=function(){on=false;vu.classList.add('off')}}
+  setInterval(function(){if(on&&Date.now()-lastMsg>1500)vu.classList.add('off')},1000);
+  open()})();
 setInterval(function(){if(ST&&window.__view==='match')drawFilm()},250);route();poll();setInterval(function(){if(!drag)poll()},1200);
 })();
 </script>

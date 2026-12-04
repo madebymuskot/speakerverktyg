@@ -63,6 +63,9 @@ OVR Rapport får bara vara öppen på en enhet åt gången, samma spärr som Klo
 ### OVR Rapport v1.0 – 2 december 2026
 Matchrapport, spelarstatistik och PDF-export.
 
+### Resolume v1.5 – 5 december 2026
+Smal ljudmätare för L+R vid högerkanten på alla sidor i modulen (staplar med topphållning, dB-skala som diskreta streck, dämpade gröna/gula/röda zoner, nedtonad med texten ingen signal när källan saknas). Nivåerna kommer från X-Air-mixerns mätare (OSC /meters, standard bank 5 index 6/7 = Main LR) och skickas från hubben ca 20 gånger per sekund; källa X-Air, Resolume (egna OSC-adresser) eller Av väljs på Admin. Nivåvakt per kanal (av som standard): ligger kanalen över taket längre än hålltiden sänker hubben fadern ett steg i taget ned till ett golv, aldrig upp; Ljud-sidan visar sänkningen som en bricka med nollställning. Ny knapp Återställ standard på Ljud-sidan (med bekräftelse) sätter alla fyra reglagen till sparade standardnivåer, stänger av mute och nollställer nivåvakten; standardnivåerna ställs in på Admin.
+
 ### Resolume v1.4 – 4 december 2026
 Miniatyrerna är inte längre svarta. Resolume (Arena 7.29) visar en svart standardbild tills klippets miniatyr har räknats fram, så hubben ber nu Resolume uppdatera miniatyren först (POST …/thumbnail/update) när den är standard, och hämtar den sedan. Miniatyrerna cachas per klipp och uppdateringstid. Hämta från Resolume på Admin startar dessutom uppdatering av alla standardminiatyrer i bakgrunden, ett klipp i taget.
 

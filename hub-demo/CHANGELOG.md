@@ -63,6 +63,9 @@ OVR Rapport får bara vara öppen på en enhet åt gången, samma spärr som Klo
 ### OVR Rapport v1.0 – 2 december 2026
 Matchrapport, spelarstatistik och PDF-export.
 
+### Resolume v1.3 – 4 december 2026
+Knapparna kan peka på riktiga klipp i Resolume: på Admin hämtar knappen Hämta från Resolume kompositionen via Resolumes webbserver (REST, port 8080) och varje knapp (Ladda match, Starta match, Pausa match, Gå till paus, Gå till nästa period, Match 1–5 och träningsknapparna) får en listruta med klippen (namn, lager och kolumn). Valet sparas med klippets id och triggas via REST, så det följer klippet även om det flyttas; layer och kolumn kan fortfarande skrivas in som reserv (OSC). Knapparna visar klippets miniatyr, hämtad via hubben. Svarar inte Resolume döljs bilderna och knapparna ser ut som förut. Uppspelningsvärdena är rättade till 1 = spela och 2 = paus (verifierat). Layout, grön och orange klocka och Tillbaka är oförändrade.
+
 ### Resolume v1.2 – 4 december 2026
 Den röda headern med Piteå Hockey-loggan är borttagen. På Matchklocka och Specialmatch (Match 1–5) är kontrollknapparna Ladda match, Starta match, Pausa match, Gå till paus och Gå till nästa period, med positionsreglage. Klockan är grön (#00FF80) när tiden går och orange (#FF9900) vid paus. Varje knapp har ett eget OSC-mål på adminsidan (platshållare). Varje undersida har en tillbakaknapp (‹ Tillbaka) som går ett steg upp.
 

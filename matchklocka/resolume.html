@@ -46,6 +46,9 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;j
   font-size:8px;font-weight:700;letter-spacing:.12em;
   color:var(--accent);border:1px solid var(--accent);border-radius:999px;padding:2px 6px 1px
 }
+.opt.hasth{padding-left:100px}
+.opt .th{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:76px;height:43px;object-fit:cover;border-radius:6px;border:1px solid #333;background:#000;pointer-events:none}
+.ctl5 button .th{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:6px;border:1px solid #333;background:#000;margin:0 0 7px;pointer-events:none}
 .sub2{display:none;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 0}
 .sub2.on{display:grid}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.grid .opt{margin:0;min-height:100px}
@@ -142,7 +145,16 @@ function route(){var h=(location.hash||'#/').replace(/^#\/?/,'').split('/'),v=h[
   draw();window.scrollTo(0,0)}
 window.addEventListener('hashchange',route);
 /* ---- scener ---- */
-function scenBtn(s,on){return '<button class="opt'+(on?' on':'')+'" data-s="'+esc(s.id)+'">'+esc(s.namn)+(s.klippNamn||s.under?'<small>'+esc(s.klippNamn||s.under)+'</small>':'')+'</button>'}
+/* miniatyrer: hämtas av hubben från Resolume (/api/resolume/thumb/<klipp-id>). Svarar Resolume inte döljs bilden och knappen ser ut som förut. */
+var thRev=0,lastRes;
+function thImg(id){return id>0?'<img class="th" alt="" decoding="async" src="/api/resolume/thumb/'+id+'?r='+thRev+'">':''}
+document.addEventListener('error',function(e){var t=e.target;if(t&&t.tagName==='IMG'&&t.className==='th'){t.__bad=1;t.style.display='none';if(t.parentNode)t.parentNode.classList.remove('hasth')}},true);
+function thBtn(el,on,tid){var img=el.querySelector('img.th'),k=tid>0?tid+'/'+thRev:'';
+  if(!tid){if(img)img.remove()}
+  else{if(!img){img=document.createElement('img');img.className='th';img.alt='';el.insertBefore(img,el.firstChild)}
+    if(img.__k!==k){img.__k=k;img.__bad=0;img.style.display='';img.src='/api/resolume/thumb/'+tid+'?r='+thRev}}
+  el.className=(on?'on':'')+(tid>0&&!(img&&img.__bad)?' hasth':'')}
+function scenBtn(s,on){return '<button class="opt'+(on?' on':'')+(s.clipId>0?' hasth':'')+'" data-s="'+esc(s.id)+'">'+thImg(s.clipId)+esc(s.namn)+(s.klippNamn||s.under?'<small>'+esc(s.klippNamn||s.under)+'</small>':'')+'</button>'}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button[data-s]');if(b)post('/api/resolume/scen',{id:b.getAttribute('data-s')})});
 function drawScener(el,sida){var l=(ST.scener||[]).filter(function(s){return s.sida===sida&&!s.film}),a=ST.aktiv[sida],h=l.map(function(s){return scenBtn(s,a===s.id)}).join('');
   if(el.__h!==h){el.innerHTML=h;el.__h=h}}
@@ -154,8 +166,8 @@ function drawFilm(){var id=window.__id,s=(ST.scener||[]).filter(function(x){retu
   $('mT').textContent=mmss(el);$('mT').className=f.st==='spelar'?'run':(f.st==='idle'||f.st==='klar'?'':'paus');
   $('mS').textContent='av '+mmss(tot)+' · '+mmss(tot-el)+' kvar · '+({idle:'inte laddad',redo:'laddad',spelar:'spelar',stopp:'pausad',paus:'i paus',klar:'slut'}[f.st]||'');
   if(!filmDrag)$('mSl').value=Math.round(fp*1000);
-  $('aLadda').className=f.st==='redo'?'on':'';$('aStart').className=f.st==='spelar'?'on':'';$('aPausa').className=f.st==='stopp'?'on':'';
-  $('aTillPaus').className=f.st==='paus'?'on':'';$('aNasta').className=f.last==='nastaPeriod'?'on':''}
+  var kn=s.kn||{};thBtn($('aLadda'),f.st==='redo',kn.ladda||s.clipId||0);thBtn($('aStart'),f.st==='spelar',kn.start||0);thBtn($('aPausa'),f.st==='stopp',kn.pausa||0);
+  thBtn($('aTillPaus'),f.st==='paus',kn.tillPaus||0);thBtn($('aNasta'),f.last==='nastaPeriod',kn.nastaPeriod||0)}
 function film(a,pos){post('/api/resolume/match',{id:window.__id,atgard:a,pos:pos})}
 $('aLadda').onclick=function(){film('ladda')};$('aStart').onclick=function(){film('start')};$('aPausa').onclick=function(){film('pausa')};
 $('aTillPaus').onclick=function(){film('tillPaus')};$('aNasta').onclick=function(){film('nastaPeriod')};
@@ -184,11 +196,11 @@ document.addEventListener('pointerup',endDrag);document.addEventListener('pointe
 function sendF(id,v,force){var n=Date.now();if(!force&&n-lastSend<90)return;lastSend=n;api('/api/resolume/mixer',{kanal:id,fader:v}).then(function(j){if(!j.ok)toast(j.fel||'Kunde inte skicka')}).catch(function(){})}
 /* ---- status ---- */
 function draw(){if(!ST)return;var v=window.__v;
-  var r=ST.resolume||{};$('dt').className='dt'+(r.ok===true?' ok':r.ok===false?' bad':'');$('stT').textContent=r.ok===true?'Resolume ansluten':r.ok===false?'Ingen kontakt med Resolume':'Kontrollerar …';
-  $('stD').textContent=r.ok===false?'OSC skickas ändå till '+ST.host+':'+ST.oscPort:'';
+  var r=ST.resolume||{};if(r.ok===true&&lastRes!=null&&lastRes!==true)thRev++;lastRes=r.ok;$('dt').className='dt'+(r.ok===true?' ok':r.ok===false?' bad':'');$('stT').textContent=r.ok===true?'Resolume ansluten':r.ok===false?'Ingen kontakt med Resolume':'Kontrollerar …';
+  $('stD').textContent=r.ok===false?'Miniatyrer och klipp som styrs via id kräver Resolumes webbserver. OSC skickas ändå till '+ST.host+':'+ST.oscPort:'';
   if(v==='traning')drawScener($('gTr'),'traning');
   if(v==='specialmatch'){var h=(ST.scener||[]).filter(function(s){return s.film&&s.sida==='specialmatch'}).map(function(s){var f=ST.film[s.id]||{st:'idle',pos:0,langdSek:0},t={idle:'',redo:'Laddad',spelar:'Spelar '+mmss(f.pos*f.langdSek),stopp:'Pausad '+mmss(f.pos*f.langdSek),paus:'I paus',klar:'Slut'}[f.st];
-    return '<a class="opt'+(f.st==='spelar'||f.st==='redo'||f.st==='paus'||f.st==='stopp'?' on':'')+'" href="#/match/'+esc(s.id)+'">'+esc(s.namn)+(t||s.under?'<small>'+esc(t||s.under)+'</small>':'')+'</a>'}).join('');if($('gSm').__h!==h){$('gSm').innerHTML=h;$('gSm').__h=h}}
+    return '<a class="opt'+(f.st==='spelar'||f.st==='redo'||f.st==='paus'||f.st==='stopp'?' on':'')+(s.clipId>0?' hasth':'')+'" href="#/match/'+esc(s.id)+'">'+thImg(s.clipId)+esc(s.namn)+(t||s.under?'<small>'+esc(t||s.under)+'</small>':'')+'</a>'}).join('');if($('gSm').__h!==h){$('gSm').innerHTML=h;$('gSm').__h=h}}
   if(window.__view==='match')drawFilm();
   if(v==='ljud')drawLjud()}
 function poll(){api('/api/resolume/status').then(function(j){if(j&&j.ok){j._t=Date.now();ST=j;draw()}}).catch(function(){var d=$('dt');d.className='dt bad';$('stT').textContent='Ingen kontakt med hubben';$('stD').textContent=''})}

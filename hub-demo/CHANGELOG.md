@@ -15,6 +15,9 @@ Första utgåvan med synliga versionsnummer på alla moduler, rapport till admin
 
 ## Moduler
 
+### Klocka v1.7 – 7 december 2026
+På raden Utvisning i kontrollpanelen är de sex knapparna för utvisningstid (2, 2+2, 5, 10, 2+10, 5+20) ersatta av en dropdown med samma tider i samma ordning, där 2 står överst och är förvald, och en knapp Utvisa bredvid. När utvisningen är registrerad återgår dropdownen till 2. Nummerfältet och spelarväljaren fungerar som tidigare.
+
 ### Klocka v1.6 – 2 december 2026
 Inmatningsfälten i kontrollpanelen (lagnamn, utvisningsnummer, matchstart och övriga text-/nummer-/tidsfält) har samma neutrala ram som i Skott och tekning (1px #444, mörk bakgrund), med en diskret fokusram i stället för röd kant. Timeout-knapparna hemma och borta har röd kant som Mål +/− och Powerbreak; förbrukad och låst före matchstart syns fortfarande tydligt. Återställ-knapparna för timeout och powerbreak är grå och inaktiva när det inte finns något att återställa, och blir aktiva när motsvarande är förbrukad.
 

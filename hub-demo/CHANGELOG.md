@@ -15,6 +15,9 @@ Första utgåvan med synliga versionsnummer på alla moduler, rapport till admin
 
 ## Moduler
 
+### Klocka v1.7.1 – 8 december 2026
+På raden Utvisning är fältet Nr och dropdownen för utvisningstid lika stora (108 px breda och 44 px höga) så att de ser ut som ett par. Bredden rymmer ett tvåsiffrigt nummer och 5+20 med pil.
+
 ### Klocka v1.7 – 7 december 2026
 På raden Utvisning i kontrollpanelen är de sex knapparna för utvisningstid (2, 2+2, 5, 10, 2+10, 5+20) ersatta av en dropdown med samma tider i samma ordning, där 2 står överst och är förvald, och en knapp Utvisa bredvid. När utvisningen är registrerad återgår dropdownen till 2. Nummerfältet och spelarväljaren fungerar som tidigare.
 

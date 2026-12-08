@@ -15,6 +15,9 @@ Första utgåvan med synliga versionsnummer på alla moduler, rapport till admin
 
 ## Moduler
 
+### Klocka v1.7.2 – 8 december 2026
+Dropdownen för utvisningstid på raden Utvisning ser nu likadan ut som fältet Nr bredvid: samma kant, rundade hörn, bakgrund, textfärg och text. Systemets egen select-stil är borttagen och ersatt med en diskret pil till höger. Storleken är fortfarande 108 × 44 px.
+
 ### Klocka v1.7.1 – 8 december 2026
 På raden Utvisning är fältet Nr och dropdownen för utvisningstid lika stora (108 px breda och 44 px höga) så att de ser ut som ett par. Bredden rymmer ett tvåsiffrigt nummer och 5+20 med pil.
 

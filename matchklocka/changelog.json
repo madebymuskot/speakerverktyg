@@ -8,6 +8,7 @@
   ],
   "modules": {
     "klocka": [
+      { "v": "1.7.2", "date": "2026-12-08", "text": "Dropdownen för utvisningstid på raden Utvisning ser nu likadan ut som fältet Nr bredvid: samma kant, rundade hörn, bakgrund, textfärg och text. Systemets egen select-stil är borttagen och ersatt med en diskret pil till höger. Storleken är fortfarande 108 × 44 px." },
       { "v": "1.7.1", "date": "2026-12-08", "text": "På raden Utvisning är fältet Nr och dropdownen för utvisningstid lika stora (108 px breda och 44 px höga) så att de ser ut som ett par. Bredden rymmer ett tvåsiffrigt nummer och 5+20 med pil." },
       { "v": "1.7", "date": "2026-12-07", "text": "På raden Utvisning i kontrollpanelen är de sex knapparna för utvisningstid (2, 2+2, 5, 10, 2+10, 5+20) ersatta av en dropdown med samma tider i samma ordning, där 2 står överst och är förvald, och en knapp Utvisa bredvid. När utvisningen är registrerad återgår dropdownen till 2. Nummerfältet och spelarväljaren fungerar som tidigare." },
       { "v": "1.6", "date": "2026-12-02", "text": "Inmatningsfälten i kontrollpanelen (lagnamn, utvisningsnummer, matchstart och övriga text-/nummer-/tidsfält) har samma neutrala ram som i Skott och tekning (1px #444, mörk bakgrund), med en diskret fokusram i stället för röd kant. Timeout-knapparna hemma och borta har röd kant som Mål +/− och Powerbreak; förbrukad och låst före matchstart syns fortfarande tydligt. Återställ-knapparna för timeout och powerbreak är grå och inaktiva när det inte finns något att återställa, och blir aktiva när motsvarande är förbrukad." },

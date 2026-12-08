@@ -99,7 +99,7 @@ function render(s){
   if(!L.length){$('idleT').textContent='Inga utvisningar';return}
   $('list').innerHTML=L.map(({p,left,mode})=>{
     const nm=esc(MK.pname2(s,T,p.nr)||'');
-    const tag=[p.coin?'Kvittad':'',p.kind==='gm'?'Matchstraff':(p.lbl&&p.lbl!=String(p.min)?p.lbl+' min':p.min?p.min+' min':'')].filter(Boolean).join(' · ');
+    const tag=[p.coin?'Kvittad':'',p.kind==='gm'?'Matchstraff':(p.custom&&p.lbl?p.lbl:(p.lbl&&p.lbl!=String(p.min)?p.lbl+' min':p.min?p.min+' min':''))].filter(Boolean).join(' · ');
     const st=mode==='queue'?'i kö':'';
     const tm=mode==='gm'?'GM':mode==='wait'?'Ut vid avblåsning':mode==='out'?'UT':mode==='cd'?tenths(left):MK.fmtP(left);
     return `<div class="pen ${mode}" data-mode="${mode}" data-nr="${esc(p.nr)}" data-id="${p.id}">

@@ -15,6 +15,9 @@ Första utgåvan med synliga versionsnummer på alla moduler, rapport till admin
 
 ## Moduler
 
+### Klocka v1.8 – 8 december 2026
+Utvisningstid på raden Utvisning: dropdownen är ersatt av ett textfält i samma storlek och stil som Nr (108 × 44 px) med en egen mörk lista som spelarväljaren (2, 2+2, 5, 10, 2+10, 5+20; 2 överst). Listan öppnas vid fokus/tryck och filtreras när man skriver; på iPad finns en knappsats med : och +. Man kan skriva egen tid med kolon (t.ex. 3:00, 1:23, 0:47) eller hela minuter (t.ex. 4). 2:00/5:00/10:00 blir vanliga förval. Annan giltig tid blir ett eget straff med exakt den tiden, som räknas i numerären men aldrig avslutas av mål. Ogiltig tid: fältet blir rött och inget registreras. Ny knapp Ångra under lagets utvisningslista återställer den senast borttagna utvisningen (krysset) med den tid den skulle haft nu; har den gått ut återställs den inte. Ångra finns till nästa period eller Nollställ match.
+
 ### Klocka v1.7.2 – 8 december 2026
 Dropdownen för utvisningstid på raden Utvisning ser nu likadan ut som fältet Nr bredvid: samma kant, rundade hörn, bakgrund, textfärg och text. Systemets egen select-stil är borttagen och ersatt med en diskret pil till höger. Storleken är fortfarande 108 × 44 px.
 

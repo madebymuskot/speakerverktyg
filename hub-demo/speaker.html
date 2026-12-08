@@ -425,7 +425,8 @@ function protoList(){
   if(typeof P!=='undefined'&&Array.isArray(P)&&(!best||P.length>=best.length))return P;
   return best||[];
 }
-function pimMin(e){const s=String((e&&(e.min||e.lbl))||'');let n=0;s.replace(/(\d+)/g,(_,x)=>{n+=+x;return _});return n}
+function penTxtL(l){return TL[l]||(/^\d{1,2}:\d{2}$/.test(String(l||''))?String(l):l+' min')}
+function pimMin(e){if(e&&typeof e.min==='number'&&isFinite(e.min))return e.min;const s=String((e&&(e.min||e.lbl))||'');let n=0;s.replace(/(\d+)/g,(_,x)=>{n+=+x;return _});return n}
 function clkState(){const keys=(typeof CLKKEYS!=='undefined'&&CLKKEYS)||['matchklocka_state_v1','matchklocka_demo_state_v1'];for(const k of keys){const s=jget(k);if(s)return s}return null}
 
 function toiFmt(ms){const s=Math.round(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
@@ -999,9 +1000,9 @@ mkCoin=p=>{if(p.typ!=='Utvisning'||!p.ev)return false;const e=byId(p.ev);return!
 const pend=()=>evs().flatMap(e=>{if(e.del)return[];if(e.typ!=='Utvisning')return P.some(p=>p.ev===e.id)?[]:[e];if(P.some(p=>p.ev===e.id))return[];return split(e).filter(x=>!P.some(p=>p.ev===x.id))});
 let CUR=null;const CU=[],XD={};/* CU: väntande utvisningar som ligger i fälten ({id,i,x}); x=sant -> extrarad (data i XD), annars lagets ordinarie fält */
 const css=document.createElement('style');css.textContent='#mkpend{margin:10px 0}#mkpend .pr{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:#3a2600;border:2px solid #FFB000;border-radius:10px;padding:10px 14px;margin:6px 0;font-size:18px}#mkpend .pr b{color:#FFB000}#mkpend button,#mkban button{font-size:16px;font-weight:800;padding:8px 16px;background:#FFB000;color:#000;border:0;border-radius:8px}#mkban{position:sticky;top:0;z-index:50;background:#FFB000;color:#000;font-weight:800;font-size:18px;padding:8px 14px;display:flex;gap:12px;align-items:center;border-radius:0 0 10px 10px}#mkban button{background:#000;color:#fff}tr.mkdel td{text-decoration:line-through;opacity:.55}.mkx{color:#FF6B70;font-size:12px;font-weight:700;text-decoration:none!important}.mksrc{color:#888;font-size:12px}input.mklock{background:#333!important;color:#FFB000!important}@media print{#mkpend,#mkban,.mksrc{display:none!important}}';document.head.appendChild(css);
-const desc=e=>`${e.typ==='Mål'?'MÅL'+(e.sH!=null?' '+e.sH+'–'+e.sA:''):'UTVISNING'} ${NM(tix(e.t))} · Period ${MKP[e.per]||e.per} · ${e.el}${e.typ==='Utvisning'?' · '+(TL[e.lbl]||e.lbl+' min')+(e.nr?' · #'+e.nr:' · nummer saknas')+(e.part!=null?' · '+partNote(e):''):''}`;
+const desc=e=>`${e.typ==='Mål'?'MÅL'+(e.sH!=null?' '+e.sH+'–'+e.sA:''):'UTVISNING'} ${NM(tix(e.t))} · Period ${MKP[e.per]||e.per} · ${e.el}${e.typ==='Utvisning'?' · '+(penTxtL(e.lbl))+(e.nr?' · #'+e.nr:' · nummer saknas')+(e.part!=null?' · '+partNote(e):''):''}`;
 function lock(){['gt','mt0','mt1','pt0','pt1'].forEach(i=>{const el=$(i);if(el){const m=!!((CUR&&CUR.typ==='Mål'&&(i==='gt'||i==='mt'+tix(CUR.t)))||(/^pt[01]$/.test(i)&&CU.some(u=>!u.x&&'pt'+u.i===i)));el.readOnly=m;el.classList.toggle('mklock',m)}})}
-const mtxt=e=>['Från klockan',e.nr?'#'+e.nr:'nummer saknas',TL[e.lbl]||e.lbl+' min',e.el,e.coin?'kvittas':'',partNote(e)].filter(Boolean).join(' · ');
+const mtxt=e=>['Från klockan',e.nr?'#'+e.nr:'nummer saknas',penTxtL(e.lbl),e.el,e.coin?'kvittas':'',partNote(e)].filter(Boolean).join(' · ');
 const xlHtml=(e,id)=>`<div class="xl" data-eid="${esc(id||e.id)}" data-pen-state="${esc(penState(e))}">${esc(mtxt(e))}</div>`;
 function svl(){const n=CU.length;$('save').innerHTML=(n>1?'SPARA '+n+' UTVISNINGAR TILL PROTOKOLL':'SPARA TILL PROTOKOLL')+'<small>Ctrl+Enter</small>'}
 function banner(){setTimeout(note);let b=$('mkban');if(!CUR&&!CU.length){if(b)b.remove();lock();svl();return}
@@ -1037,12 +1038,12 @@ const nrFix=(c,nr)=>{try{nr=String(parseInt(nr,10));if(!c||!c.id||nr==='NaN')ret
 function saveU(){let n=0,ix=0;const base=Date.now(),done=[];
   D.teams.forEach((t,i)=>{const its=CU.filter(u=>u.i===i);
    its.forEach(u=>{const e=byId(u.id);if(!e||e.del)return;const d=u.x?XD[u.id]:{p:S[i].p[0],y:S[i].y};if(!d||!d.p)return;const pl=pn(i,d.p);
-    P.push({id:base+ix++,typ:'Utvisning',lag:i,per:MKP[e.per]||PER,tid:e.el,pl,min:TL[e.lbl]||e.lbl+' min',pt:d.y||'',ev:e.id,nr:pl.no});nrFix(e,pl.no);done.push(u);n++});
+    P.push({id:base+ix++,typ:'Utvisning',lag:i,per:MKP[e.per]||PER,tid:e.el,pl,min:penTxtL(e.lbl),pt:d.y||'',ev:e.id,nr:pl.no});nrFix(e,pl.no);done.push(u);n++});
    if(!its.some(u=>!u.x)){const q=S[i];if(q.p[0]){P.push({id:base+ix++,typ:'Utvisning',lag:i,per:PER,tid:TP[i],pl:pn(i,q.p[0]),min:q.t[0]?(TL[q.t[0]]||q.t[0]):'',pt:q.y||''});n++;q.p=['',''];q.t=['',''];q.y='';TP[i]=''}}});
   if(!n){toast('Ange utvisad spelare');const f=CU.length?$(CU[0].x?'xp'+CU[0].id:'p'+CU[0].i*2):$('p0');f&&f.focus();return}
   done.forEach(dropU);pst();render();xrender();banner();first();if(V==='R')prender();toast(n>1?`Sparat ${n} händelser i protokollet`:'Sparat i protokollet')}
 const _save=save;save=function(){if(V==='P'&&CU.length)return saveU();const n0=P.length,c=CUR;_save();if(!c||P.length<=n0)return;const i=tix(c.t);
- const ne=P.slice(n0).find(p=>p.lag==i&&p.typ===c.typ);if(ne){ne.ev=c.id;ne.lag=i;ne.per=MKP[c.per]||ne.per;ne.tid=c.el;if(c.typ==='Utvisning'){ne.min=TL[c.lbl]||c.lbl+' min';const pno=ne.pl&&ne.pl.no?String(ne.pl.no):'';ne.nr=pno||c.nr;nrFix(c,pno)}pst()}CUR=null;banner();if(V==='R')prender()};
+ const ne=P.slice(n0).find(p=>p.lag==i&&p.typ===c.typ);if(ne){ne.ev=c.id;ne.lag=i;ne.per=MKP[c.per]||ne.per;ne.tid=c.el;if(c.typ==='Utvisning'){ne.min=penTxtL(c.lbl);const pno=ne.pl&&ne.pl.no?String(ne.pl.no):'';ne.nr=pno||c.nr;nrFix(c,pno)}pst()}CUR=null;banner();if(V==='R')prender()};
 $('save').onclick=save;
 const _pr=prender;prender=function(){_pr();const R=$('rtab');if(!R)return;
  let box=$('mkpend');if(!box){box=document.createElement('div');box.id='mkpend';R.parentNode.insertBefore(box,R)}

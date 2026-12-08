@@ -112,7 +112,7 @@ MK.matchInPlay=s=>{s=s||MK.state;if(!s)return false;if(s.clock&&s.clock.running)
 MK.presetKeyFromSeries=(series,lag)=>{const t=(String(series||'')+' '+String(lag||'')).replace(/\u00a0/g,' ');const find=p=>Object.keys(MK.PRESETS).find(k=>k===p||k.startsWith(p+' ')||k.startsWith(p+' ('))||'';if(/\bU13\s*[-–]\s*U?1[4-6]\b/i.test(t)||/\bU13-16\b/i.test(t))return '';if(/\bU16\b/i.test(t))return find('U16');if(/\bU15\b/i.test(t))return find('U15');if(/\bU14\b/i.test(t))return find('U14');if(/\bU13\b/i.test(t))return find('U13');if(/\bU18\b|\bJ18\b/i.test(t))return find('Förbundsserie');if(/\bU20\b|\bJ20\b/i.test(t))return find('Förbundsserie');if(/\bhockeyettan\b/i.test(t))return find('Förbundsserie');if(String(lag||'').toUpperCase()==='A')return find('Förbundsserie');return ''};
 MK.presetLabel=s=>{s=s||MK.state;if(!s)return '';const k=MK.presetShown(s);if(k==='__custom')return 'Förinställning: Anpassad (ändrade tider)';if(!k)return '';const v=MK.PRESETS[k],times=v?('3×'+v.P):'';const lag=String(s.presetLag||'').trim();let short=/^U\d+$/i.test(lag)?lag.toUpperCase():k.split(' (')[0];return 'Förinställning: '+short+(times?' ('+times+')':'')};
 MK.applyPresetFromMatch=m=>{if(MK.matchInPlay())return '';const key=MK.presetKeyFromSeries(m&&m.series,m&&m.lag);if(!key||!MK.PRESETS[key])return '';const s=MK.state,full=(s.len&&s.len.P?s.len.P:20)*60000;const atStart=(!s.clock||!s.clock.running)&&(s.period==='P1'||!s.period)&&(s.clock.remain==null||s.clock.remain===full);MK.preset(key);s.presetLag=String((m&&m.lag)||'').trim();if(atStart){s.clock=s.clock||{};s.clock.remain=s.len.P*60000}MK.save();return key};
-MK.setPeriod=p=>{MK.commit();const s=MK.state;s.recall=null;s.openSince=null;s.clock.running=false;if(/^(P[1-3]|OT)$/.test(p)&&s.pbUsed&&s.pbUsed!==p)s.pbUsed=null;s.period=p;s.next=null;s.clock.remain=p==='SLUT'?0:MK.periodLen(p);MK.save()};
+MK.setPeriod=p=>{MK.commit();const s=MK.state;s.recall=null;s.openSince=null;s.clock.running=false;if(/^(P[1-3]|OT)$/.test(p)&&s.pbUsed&&s.pbUsed!==p)s.pbUsed=null;s.period=p;s.next=null;s.clock.remain=p==='SLUT'?0:MK.periodLen(p);s.penUndo=[[],[]];MK.save()};
 // Mål släpper aldrig en utvisning automatiskt (mål kan dömas bort; spelaren ska sitta kvar tills klockskötaren tar bort utvisningen manuellt).
 /* Händelser (källa till sanning för MÅL och UTVISNING): s.ev=[{id,typ:'Mål'|'Utvisning',t,per,el,rem,ts,del?,nr?,lbl?,min?,pids?,end?}] */
 MK.evT=(s,rem)=>{const L=(s.period==='OT'?s.len.OT||5:s.len.P||20)*60000,f=ms=>{const x=Math.round(Math.max(0,ms)/1000);return String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0')};rem=rem==null?MK.remain(s):rem;return{per:s.period,el:f(L-rem),rem:f(rem)}};
@@ -125,13 +125,51 @@ MK.goal=(t,d)=>{MK.commit();const s=MK.state;if(d<0&&s.goals[t]<=0)return;s.goal
   if(d>0){if(!s.mid)s.mid=MK.newMid();MK.evAdd(s,{typ:'Mål',t,sH:s.goals[0],sA:s.goals[1],gid:s.gid||'',home:s.home,away:s.away,mid:s.mid})}else{const g=(s.ev||[]).filter(e=>e.typ==='Mål'&&e.t===t&&!e.del).pop();if(g){g.del=1;g.delTs=Date.now()}}
   MK.save()};
 MK.shot=(t,d)=>{MK.state.shots[t]=Math.max(0,MK.state.shots[t]+d);MK.save()};
+// Klocka v1.8: egen utvisningstid. Tolkar text från tidsfältet: förval (2, 2+2, 5, 10, 2+10, 5+20), m:ss (t.ex. 3:00, 1:23, 0:47)
+//  eller hela minuter (t.ex. 4). "2:00"/"5:00"/"10:00" blir motsvarande förval med vanliga regler. Annan giltig tid blir ETT eget
+//  straff (kind 'maj' = räknande, men avslutas aldrig av mål – mål avslutar bara kind 'min'). Ogiltigt -> null.
+MK.PENLIST=['2','2+2','5','10','2+10','5+20'];
+MK.parsePen=(v,presetOnly)=>{v=String(v==null?'':v).trim().replace(/\s+/g,'').replace(/[.\u00b7]/g,':');
+  if(MK.PENTYPES[v])return{type:v};
+  if(presetOnly)return null;
+  let m=v.match(/^(\d{1,2}):(\d{1,2})$/),sec=null;
+  if(m){const ss=+m[2];if(ss>59)return null;sec=(+m[1])*60+ss}
+  else if((m=v.match(/^(\d{1,2})$/)))sec=(+m[1])*60;
+  if(sec==null||sec<=0||sec>20*60)return null;
+  if(sec%60===0&&MK.PENTYPES[String(sec/60)])return{type:String(sec/60)};
+  return{custom:sec*1000,lbl:Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')}};
+MK.penUndoStack=(s,t)=>{s.penUndo=Array.isArray(s.penUndo)?s.penUndo:[[],[]];if(!Array.isArray(s.penUndo[t]))s.penUndo[t]=[];return s.penUndo[t]};
 MK.PENTYPES={'2':[[2,'min']],'2+2':[[2,'min'],[2,'min']],'5':[[5,'maj']],'10':[[10,'mis']],'2+10':[[2,'min'],[10,'mis']],'5+20':[[5,'maj'],[20,'gm']]};
-MK.addPen=(t,nr,type,coin)=>{MK.commit();const s=MK.state;let prev=null;const ids=[];type=String(type);
-  for(const[m,kind]of MK.PENTYPES[type]||[[+type,'min']]){const p={id:s.pid++,nr,min:m,kind,left:m*60000,coin:!!coin&&kind!=='mis'&&kind!=='gm',after:prev,lbl:type};
+MK.addPen=(t,nr,type,coin)=>{const P=MK.parsePen(type);if(!P)return false;MK.commit();const s=MK.state;let prev=null;const ids=[];type=P.custom!=null?P.lbl:P.type;
+  for(const[m,kind]of P.custom!=null?[[P.custom/60000,'maj']]:(MK.PENTYPES[type]||[[+type,'min']])){const p={id:s.pid++,nr,min:m,kind,left:m*60000,coin:!!coin&&kind!=='mis'&&kind!=='gm',after:prev,lbl:type};
+    if(P.custom!=null)p.custom=1;
     if(prev){const i=s.pens[t].findIndex(q=>q.id===prev);s.pens[t].splice(i+1,0,p)}else s.pens[t].push(p);ids.push(p.id);prev=p.id}
-  const PM={'2':2,'2+2':4,'5':5,'10':10,'2+10':12,'5+20':25};MK.evAdd(s,{typ:'Utvisning',t,nr:String(nr||'').replace(/\?/g,''),lbl:type,min:PM[type]||+type||null,pids:ids,coin:!!coin});MK.save()};
+  const PM={'2':2,'2+2':4,'5':5,'10':10,'2+10':12,'5+20':25};MK.evAdd(s,{typ:'Utvisning',t,nr:String(nr||'').replace(/\?/g,''),lbl:type,min:P.custom!=null?P.custom/60000:(PM[type]||+type||null),pids:ids,coin:!!coin});MK.save();return true};
 MK.noteDel=(t,id)=>{const s=MK.state;s.dels=(s.dels||[]).concat(t+':'+id).slice(-30)};
-MK.delPen=(t,id)=>{MK.commit();MK.state.recall=null;MK.noteDel(t,id);{const s=MK.state,e=(s.ev||[]).find(e=>e.pids&&e.pids.includes(id)&&!e.del&&!e.end);if(e&&e.pids.every(i=>{const p=s.pens[t].find(q=>q.id===i);return !p||p.left>=MK.fullLen(p)})){e.del=1;e.delTs=Date.now()}}MK.state.pens[t]=MK.state.pens[t].filter(p=>p.id!==id);MK.save()};
+MK.delPen=(t,id)=>{MK.commit();MK.state.recall=null;MK.noteDel(t,id);{const s=MK.state,p0=s.pens[t].find(p=>p.id===id),e=(s.ev||[]).find(e=>e.pids&&e.pids.includes(id)&&!e.del&&!e.end);let marked=false;if(e&&e.pids.every(i=>{const p=s.pens[t].find(q=>q.id===i);return !p||p.left>=MK.fullLen(p)})){e.del=1;e.delTs=Date.now();marked=true}
+// Klocka v1.8: ångra borttagen utvisning. Vid borttagning med krysset sparas utvisningen och matchklockans läge (kvarvarande periodtid).
+//  Ångra lägger tillbaka den senast borttagna (per lag) med den tid den skulle haft nu: kvarvarande tid vid borttagningen minus
+//  spelad tid sedan dess (simulerat på en kopia av lagets utvisningar vid borttagningen, så kö/after-ordning räknas som om den aldrig tagits bort).
+//  Har den hunnit gå ut återställs den inte. Finns till nästa period eller Nollställ match.
+MK.penUndoInfo=(t,s)=>{s=s||MK.state;const st=MK.penUndoStack(s,t),u=st[st.length-1];if(!u||u.period!==s.period)return null;
+  const el=u.clockRemain-MK.remain(s),tmp={pens:[MK.cp(u.pens[0]),MK.cp(u.pens[1])]},p=tmp.pens[t].find(q=>q.id===u.id);if(!p)return null;
+  if(p.kind!=='gm'&&el>0){const r=MK.penSim(tmp,t,el);if(r.gone.has(p.id))return{u,expired:true};p.left=r.L.get(p.id)??p.left;if(p.left<=0)return{u,expired:true}}
+  return{u,p,tmp}};
+MK.undoDelPen=t=>{MK.commit();const s=MK.state,st=MK.penUndoStack(s,t);let res='none';
+  while(st.length){const info=MK.penUndoInfo(t,s);st.pop();if(!info)continue;
+    if(info.expired){res='expired';break}
+    if(s.pens[t].some(q=>q.id===info.u.id)){res='exists';break}
+    const u=info.u,p=MK.cp(info.p);
+    // köplats: lägg den efter den närmast föregående utvisning från ögonblicksbilden som fortfarande finns, annars först
+    const order=u.pens[t].map(q=>q.id),k=order.indexOf(u.id);let at=0;
+    for(let j=k-1;j>=0;j--){const i=s.pens[t].findIndex(q=>q.id===order[j]);if(i>=0){at=i+1;break}}
+    s.pens[t].splice(at,0,p);
+    if(u.ev){const e=(s.ev||[]).find(e=>e.id===u.ev.id);if(e){if(u.ev.del){delete e.del;delete e.delTs}if(!u.ev.end)delete e.end}}
+    if(Array.isArray(s.dels))s.dels=s.dels.filter(x=>x!==t+':'+u.id);
+    res='ok';break}
+  MK.save();return res};
+  if(p0){const ev=(s.ev||[]).find(e=>e.pids&&e.pids.includes(id));const U=MK.penUndoStack(s,t);U.push({id,period:s.period,clockRemain:MK.remain(s),pens:MK.cp(s.pens),ev:ev?{id:ev.id,del:marked,end:!!ev.end}:null});MK.penUndoStack(s,t).splice(0,Math.max(0,MK.penUndoStack(s,t).length-20))}}
+  MK.state.pens[t]=MK.state.pens[t].filter(p=>p.id!==id);MK.save()};
 MK.toUsed=(t,s)=>{s=s||MK.state;return !!(s.toUsed&&s.toUsed[t])};
 MK.pbSpent=s=>{s=s||MK.state;if(!s.pbUsed)return false;const p=s.period;if(/^(P[1-3]|OT)$/.test(p))return p===s.pbUsed;return true};
 MK.setTimeout_=t=>{if(t==null){MK.state.timeout=null;MK.save();return}MK.stop();const l=MK.state.len,s=MK.state;s.timeout={team:t,endsAt:Date.now()+(l.TO||30)*1000,sig:false};s.toUsed=Array.isArray(s.toUsed)?s.toUsed.slice():[0,0];s.toUsed[t]=1;MK.save()};

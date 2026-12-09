@@ -147,26 +147,34 @@ MK.addPen=(t,nr,type,coin)=>{const P=MK.parsePen(type);if(!P)return false;MK.com
   const PM={'2':2,'2+2':4,'5':5,'10':10,'2+10':12,'5+20':25};MK.evAdd(s,{typ:'Utvisning',t,nr:String(nr||'').replace(/\?/g,''),lbl:type,min:P.custom!=null?P.custom/60000:(PM[type]||+type||null),pids:ids,coin:!!coin});MK.save();return true};
 MK.noteDel=(t,id)=>{const s=MK.state;s.dels=(s.dels||[]).concat(t+':'+id).slice(-30)};
 MK.delPen=(t,id)=>{MK.commit();MK.state.recall=null;MK.noteDel(t,id);{const s=MK.state,p0=s.pens[t].find(p=>p.id===id),e=(s.ev||[]).find(e=>e.pids&&e.pids.includes(id)&&!e.del&&!e.end);let marked=false;if(e&&e.pids.every(i=>{const p=s.pens[t].find(q=>q.id===i);return !p||p.left>=MK.fullLen(p)})){e.del=1;e.delTs=Date.now();marked=true}
-// Klocka v1.8: ångra borttagen utvisning. Vid borttagning med krysset sparas utvisningen och matchklockans läge (kvarvarande periodtid).
-//  Ångra lägger tillbaka den senast borttagna (per lag) med den tid den skulle haft nu: kvarvarande tid vid borttagningen minus
-//  spelad tid sedan dess (simulerat på en kopia av lagets utvisningar vid borttagningen, så kö/after-ordning räknas som om den aldrig tagits bort).
-//  Har den hunnit gå ut återställs den inte. Finns bara under samma avblåsning: när matchklockan startar igen (MK.start) rensas ångra-bufferten, liksom vid periodbyte och Nollställ match (Klocka v1.8.1).
-MK.penUndoInfo=(t,s)=>{s=s||MK.state;const st=MK.penUndoStack(s,t),u=st[st.length-1];if(!u||u.period!==s.period)return null;
-  const el=u.clockRemain-MK.remain(s),tmp={pens:[MK.cp(u.pens[0]),MK.cp(u.pens[1])]},p=tmp.pens[t].find(q=>q.id===u.id);if(!p)return null;
+// Klocka v1.8.4: Ångra återställer ALLA utvisningar som laget fått kryssade under den pågående avblåsningen (inte bara den senaste).
+//  Varje kryssad utvisning återställs med den tid den skulle haft nu, beräknad från ögonblicksbilden vid just den borttagningen (samma regel som tidigare).
+//  Utgångna utvisningar kommer inte tillbaka. Efter ett tryck töms bufferten för laget. Livslängd som v1.8.1: rensas när klockan startar, vid periodslut, periodbyte och Nollställ.
+MK.penUndoEntries=(t,s)=>{s=s||MK.state;return MK.penUndoStack(s,t).filter(u=>u.period===s.period)};
+MK.penUndoCalc=(t,s,u)=>{const el=u.clockRemain-MK.remain(s),tmp={pens:[MK.cp(u.pens[0]),MK.cp(u.pens[1])]},p=tmp.pens[t].find(q=>q.id===u.id);if(!p)return null;
   if(p.kind!=='gm'&&el>0){const r=MK.penSim(tmp,t,el);if(r.gone.has(p.id))return{u,expired:true};p.left=r.L.get(p.id)??p.left;if(p.left<=0)return{u,expired:true}}
   return{u,p,tmp}};
-MK.undoDelPen=t=>{MK.commit();const s=MK.state,st=MK.penUndoStack(s,t);let res='none';
-  while(st.length){const info=MK.penUndoInfo(t,s);st.pop();if(!info)continue;
-    if(info.expired){res='expired';break}
-    if(s.pens[t].some(q=>q.id===info.u.id)){res='exists';break}
-    const u=info.u,p=MK.cp(info.p);
-    // köplats: lägg den efter den närmast föregående utvisning från ögonblicksbilden som fortfarande finns, annars först
-    const order=u.pens[t].map(q=>q.id),k=order.indexOf(u.id);let at=0;
-    for(let j=k-1;j>=0;j--){const i=s.pens[t].findIndex(q=>q.id===order[j]);if(i>=0){at=i+1;break}}
-    s.pens[t].splice(at,0,p);
-    if(u.ev){const e=(s.ev||[]).find(e=>e.id===u.ev.id);if(e){if(u.ev.del){delete e.del;delete e.delTs}if(!u.ev.end)delete e.end}}
-    if(Array.isArray(s.dels))s.dels=s.dels.filter(x=>x!==t+':'+u.id);
-    res='ok';break}
+MK.penUndoInfo=(t,s)=>{s=s||MK.state;const E=MK.penUndoEntries(t,s);if(!E.length)return null;
+  let exp=null;for(let i=E.length-1;i>=0;i--){const c=MK.penUndoCalc(t,s,E[i]);if(c&&!c.expired)return c;if(c)exp=c}
+  return exp||{u:E[E.length-1],expired:true}};
+MK.undoDelPen=t=>{MK.commit();const s=MK.state,E=MK.penUndoEntries(t,s);let res='none',nOk=0,nExp=0;
+  if(E.length){
+    // önskad ordning: lagets utvisningar i den första ögonblicksbilden i avblåsningen, därefter utvisningar som tillkommit senare (i den ordning de dyker upp)
+    const order=[];E.forEach(u=>u.pens[t].forEach(q=>{if(!order.includes(q.id))order.push(q.id)}));
+    const seen=new Set(),rest=[];
+    E.forEach(u=>{if(seen.has(u.id))return;seen.add(u.id);if(s.pens[t].some(q=>q.id===u.id))return;
+      const c=MK.penUndoCalc(t,s,u);if(!c)return;if(c.expired){nExp++;return}rest.push({u,p:MK.cp(c.p)})});
+    rest.sort((a,b)=>order.indexOf(a.p.id)-order.indexOf(b.p.id));
+    rest.forEach(({u,p})=>{
+      // köplats: lägg den efter den närmast föregående utvisning i önskad ordning som finns (eller redan återställts), annars först
+      const k=order.indexOf(p.id);let at=0;
+      for(let j=k-1;j>=0;j--){const i=s.pens[t].findIndex(q=>q.id===order[j]);if(i>=0){at=i+1;break}}
+      s.pens[t].splice(at,0,p);
+      if(u.ev){const e=(s.ev||[]).find(e=>e.id===u.ev.id);if(e){if(u.ev.del){delete e.del;delete e.delTs}if(!u.ev.end)delete e.end}}
+      if(Array.isArray(s.dels))s.dels=s.dels.filter(x=>x!==t+':'+u.id);
+      nOk++});
+    res=nOk?'ok':(nExp?'expired':'none')}
+  MK.penUndoStack(s,t).length=0;
   MK.save();return res};
   if(p0&&!s.clock.running){const ev=(s.ev||[]).find(e=>e.pids&&e.pids.includes(id));const U=MK.penUndoStack(s,t);U.push({id,period:s.period,clockRemain:MK.remain(s),pens:MK.cp(s.pens),ev:ev?{id:ev.id,del:marked,end:!!ev.end}:null});MK.penUndoStack(s,t).splice(0,Math.max(0,MK.penUndoStack(s,t).length-20))}}
   MK.state.pens[t]=MK.state.pens[t].filter(p=>p.id!==id);MK.save()};

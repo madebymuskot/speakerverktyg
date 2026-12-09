@@ -70,6 +70,10 @@ details.fold.sgrp>summary{margin:0 0 6px}
 button.pundo{display:inline-block;margin:0;min-height:44px;padding:6px 16px;font-size:16px;font-weight:700;border-radius:8px;border:1px solid #555;background:#222;color:#fff;cursor:pointer}
 button.pundo:hover{background:#2a2a2a}
 button.pundo.off{display:none}
+/* Klocka v1.8.3: lugn puls på Ångra medan den är synlig (bara box-shadow/kantlinje – ingen storleksändring) */
+@keyframes pundoPulse{0%,100%{border-color:#555;box-shadow:0 0 0 0 rgba(255,176,0,0),0 0 0 0 rgba(255,176,0,0)}50%{border-color:#FFB000;box-shadow:0 0 0 3px rgba(255,176,0,.55),0 0 14px 3px rgba(255,176,0,.35)}}
+button.pundo:not(.off){animation:pundoPulse 1.4s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){button.pundo:not(.off){animation:none;border-color:#FFB000;box-shadow:0 0 0 2px rgba(255,176,0,.45)}}
 .putvgrp{display:inline-flex;align-items:center;gap:6px;flex-wrap:nowrap}
 .putvrw{container-type:inline-size;align-items:flex-start}
 .putvgrp{align-self:flex-start}

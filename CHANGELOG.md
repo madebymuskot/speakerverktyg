@@ -15,6 +15,9 @@ Första utgåvan med synliga versionsnummer på alla moduler, rapport till admin
 
 ## Moduler
 
+### Klocka v1.8.3 – 9 december 2026
+Knappen Ångra för borttagen utvisning pulserar lugnt medan den är synlig: en gul kantlinje och ett mjukt gult sken (#FFB000, samma färg som används för meddelanden i Klocka) tonas in och ut, ca 1,4 s per cykel. Pulsen ändrar bara kantlinje och box-shadow, så knappens storlek och layouten rör sig inte. Den pulserar bara när den är synlig, dvs. när det finns något att ångra och klockan står still. Med inställningen för minskad rörelse (prefers-reduced-motion) pulserar den inte, utan visas med en fast gul kantlinje.
+
 ### Klocka v1.8.2 – 9 december 2026
 Knappen Ångra för borttagen utvisning är flyttad från platsen under lagets utvisningslista till direkt efter (till höger om) Utvisa-knappen på raden Utvisning, för varje lag. På smalare bredder, där alla fyra fälten inte får plats (t.ex. iPad liggande 1024 px), hamnar Ångra direkt under Utvisa-knappen. På iPad stående, där Utvisa redan ligger på en egen rad under Nr och tid, ligger Ångra till höger om Utvisa på den raden. När Ångra inte kan användas är den dold som tidigare, och inget utrymme reserveras, så layouten ser ut som förut tills det finns något att ångra. Beteendet från v1.8.1 är oförändrat: Ångra finns bara under samma avblåsning, tills matchklockan startar igen.
 

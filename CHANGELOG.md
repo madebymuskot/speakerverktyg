@@ -15,6 +15,9 @@ Första utgåvan med synliga versionsnummer på alla moduler, rapport till admin
 
 ## Moduler
 
+### Klocka v1.8.4 – 9 december 2026
+Ångra för borttagna utvisningar återställer nu alla utvisningar som laget fått kryssade under den pågående avblåsningen, inte bara den senaste. Exempel: tre utvisningar kryssas av misstag – ett tryck på Ångra lägger tillbaka alla tre, och sedan kryssar klockföraren bort rätt utvisning. Varje utvisning återställs med den tid den skulle haft nu, enligt samma regel som tidigare; utgångna utvisningar kommer inte tillbaka. Ordningen i listan blir densamma som före kryssen, och kedjade straff som 2+2 behåller sin ordning. Efter ett tryck töms bufferten för laget och knappen försvinner. Livslängden är oförändrad: bufferten rensas när klockan startar, vid periodslut, periodbyte och Nollställ, och en utvisning som kryssas medan klockan går sparas inte. Tooltip: ”Ångra borttagna utvisningar i den här avblåsningen”. Pulsen från v1.8.3 är kvar.
+
 ### Klocka v1.8.3 – 9 december 2026
 Knappen Ångra för borttagen utvisning pulserar lugnt medan den är synlig: en gul kantlinje och ett mjukt gult sken (#FFB000, samma färg som används för meddelanden i Klocka) tonas in och ut, ca 1,4 s per cykel. Pulsen ändrar bara kantlinje och box-shadow, så knappens storlek och layouten rör sig inte. Den pulserar bara när den är synlig, dvs. när det finns något att ångra och klockan står still. Med inställningen för minskad rörelse (prefers-reduced-motion) pulserar den inte, utan visas med en fast gul kantlinje.
 

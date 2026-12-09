@@ -12,7 +12,7 @@ MK.LocalTransport={ // BroadcastChannel + localStorage (samma dator)
 MK.defaults=()=>({v:0,home:'Piteå HC',away:'Kalix HC',goals:[0,0],shots:[0,0],period:'P1',
   len:{P:20,PAUS:18,PRE:60,WU:40,WUL:20,OT:5,PB:70,PBS:60,PBN:0,WUN:0,TO:30,TON:0},clock:{running:false,remain:20*60000,startedAt:0},pens:[[],[]],timeout:null,toUsed:[0,0],pbUsed:null,live:0,pid:1,ev:[],startTime:'19:00',startDate:'2026-11-27'});
 MK.init=function(transports){MK.transports=transports||[MK.LocalTransport];let s=null;
-  for(const t of MK.transports){t.init(r=>{if(!MK.state||r.v>=MK.state.v){MK.state=r;MK.emit()}});s=s||t.load()}
+  for(const t of MK.transports){t.init(r=>{if(!MK.state||r.v>=MK.state.v){if(r.clock&&r.clock.running)r.penUndo=[[],[]];MK.state=r;MK.emit()}});s=s||t.load()}
   MK.state=Object.assign(MK.defaults(),s||{});if(!MK.state.len.v18){if(MK.state.len.PAUS===15)MK.state.len.PAUS=18;MK.state.len.v18=1};if(MK.state.len.TO==null)MK.state.len.TO=30;if(MK.state.len.TON==null)MK.state.len.TON=0;if(!Array.isArray(MK.state.toUsed))MK.state.toUsed=[0,0];if(MK.state.pbUsed===undefined)MK.state.pbUsed=null;if(MK.state.live==null){const s=MK.state;MK.state.live=!!(s.lastStop||s.clock.running||(s.ev&&s.ev.length)||(s.goals&&(s.goals[0]||s.goals[1]))||(s.period&&s.period!=='P1')||s.pbUsed||(s.toUsed&&(s.toUsed[0]||s.toUsed[1])));}MK.state.pens.forEach(a=>a.forEach(p=>{p.kind=p.kind||(p.min===10?'mis':p.min===5?'maj':'min')}));return MK.state};
 MK.on=f=>MK.listeners.push(f);MK.emit=()=>MK.listeners.forEach(f=>f(MK.state));
 MK.shotSync=s=>{const P=/^(P[1-9]|OT\d*)$/;if(!P.test(s.period))return;const o=s.shotPer||'P1';if(o===s.period)return;s.shotsBy=s.shotsBy||{};s.shotsBy[o]=s.shots.slice();s.shots=(s.shotsBy[s.period]||[0,0]).slice();s.shotPer=s.period};
@@ -54,7 +54,7 @@ MK.commit=function(){const s=MK.state,e0=MK.elapsed(s),e=MK.penEl(s);if(!s.clock
   for(const t of[0,1]){const r=MK.penSim(s,t,e);s.pens[t].forEach(p=>p.left=r.L.get(p.id));MK.stash(s,t,r,s.clock.remain);s.pens[t].forEach(p=>{if(p.coin&&r.gone.has(p.id)){p.left=0;p.done=true}});s.pens[t]=s.pens[t].filter(p=>p.done||!r.gone.has(p.id))}
   s.clock.remain=Math.max(0,s.clock.remain-e0);s.clock.startedAt=Date.now();};
 MK.matchOn=s=>{s=s||MK.state;return !!s.live};
-MK.start=()=>{const s=MK.state;if(s.clock.running||s.clock.remain<=0)return;MK.snap();s.clock.running=true;s.clock.startedAt=Date.now();if(/^(P[1-3]|OT)$/.test(s.period))s.live=1;MK.save()};
+MK.start=()=>{const s=MK.state;if(s.clock.running||s.clock.remain<=0)return;s.penUndo=[[],[]];MK.snap();s.clock.running=true;s.clock.startedAt=Date.now();if(/^(P[1-3]|OT)$/.test(s.period))s.live=1;MK.save()};
 MK.stop=()=>{const s=MK.state;if(!s.clock.running)return;MK.commit();s.clock.running=false;s.lastStop={period:s.period,remain:s.clock.remain,len:MK.periodLen(s.period),at:Date.now()};MK.save()};
 MK.toggle=()=>MK.state.clock.running?MK.stop():MK.start();
 // ===== Recall Game Clock (ångra felstart, Daktronics-stil) =====
@@ -150,7 +150,7 @@ MK.delPen=(t,id)=>{MK.commit();MK.state.recall=null;MK.noteDel(t,id);{const s=MK
 // Klocka v1.8: ångra borttagen utvisning. Vid borttagning med krysset sparas utvisningen och matchklockans läge (kvarvarande periodtid).
 //  Ångra lägger tillbaka den senast borttagna (per lag) med den tid den skulle haft nu: kvarvarande tid vid borttagningen minus
 //  spelad tid sedan dess (simulerat på en kopia av lagets utvisningar vid borttagningen, så kö/after-ordning räknas som om den aldrig tagits bort).
-//  Har den hunnit gå ut återställs den inte. Finns till nästa period eller Nollställ match.
+//  Har den hunnit gå ut återställs den inte. Finns bara under samma avblåsning: när matchklockan startar igen (MK.start) rensas ångra-bufferten, liksom vid periodbyte och Nollställ match (Klocka v1.8.1).
 MK.penUndoInfo=(t,s)=>{s=s||MK.state;const st=MK.penUndoStack(s,t),u=st[st.length-1];if(!u||u.period!==s.period)return null;
   const el=u.clockRemain-MK.remain(s),tmp={pens:[MK.cp(u.pens[0]),MK.cp(u.pens[1])]},p=tmp.pens[t].find(q=>q.id===u.id);if(!p)return null;
   if(p.kind!=='gm'&&el>0){const r=MK.penSim(tmp,t,el);if(r.gone.has(p.id))return{u,expired:true};p.left=r.L.get(p.id)??p.left;if(p.left<=0)return{u,expired:true}}
@@ -168,7 +168,7 @@ MK.undoDelPen=t=>{MK.commit();const s=MK.state,st=MK.penUndoStack(s,t);let res='
     if(Array.isArray(s.dels))s.dels=s.dels.filter(x=>x!==t+':'+u.id);
     res='ok';break}
   MK.save();return res};
-  if(p0){const ev=(s.ev||[]).find(e=>e.pids&&e.pids.includes(id));const U=MK.penUndoStack(s,t);U.push({id,period:s.period,clockRemain:MK.remain(s),pens:MK.cp(s.pens),ev:ev?{id:ev.id,del:marked,end:!!ev.end}:null});MK.penUndoStack(s,t).splice(0,Math.max(0,MK.penUndoStack(s,t).length-20))}}
+  if(p0&&!s.clock.running){const ev=(s.ev||[]).find(e=>e.pids&&e.pids.includes(id));const U=MK.penUndoStack(s,t);U.push({id,period:s.period,clockRemain:MK.remain(s),pens:MK.cp(s.pens),ev:ev?{id:ev.id,del:marked,end:!!ev.end}:null});MK.penUndoStack(s,t).splice(0,Math.max(0,MK.penUndoStack(s,t).length-20))}}
   MK.state.pens[t]=MK.state.pens[t].filter(p=>p.id!==id);MK.save()};
 MK.toUsed=(t,s)=>{s=s||MK.state;return !!(s.toUsed&&s.toUsed[t])};
 MK.pbSpent=s=>{s=s||MK.state;if(!s.pbUsed)return false;const p=s.period;if(/^(P[1-3]|OT)$/.test(p))return p===s.pbUsed;return true};
@@ -237,7 +237,7 @@ MK.autoTick=function(){const s=MK.state;if(s.pre&&MK.cd(s.pre)<=0){s.pre=null;MK
   MK.stop();const n=MK.nextOf(s);if(!n)return;
   if(n==='SLUT'){s.period='SLUT';s.next=null;s.clock.remain=0;MK.save();return}
   if(n==='OT'){s.period='PAUS';s.next='OT';s.clock.remain=0;s.clock.running=false;s.openSince=Date.now();MK.save();return}
-  s.period='PAUS';s.next=n;s.openSince=null;s.clock.remain=MK.periodLen('PAUS');s.clock.running=true;s.clock.startedAt=Date.now();MK.save()};
+  s.period='PAUS';s.next=n;s.openSince=null;s.clock.remain=MK.periodLen('PAUS');s.clock.running=true;s.clock.startedAt=Date.now();s.penUndo=[[],[]];MK.save()};
 MK.nextLabel=s=>s.period==='PAUS'&&s.next?'Nästa: '+s.next:'';
 MK.ab=n=>n.replace(/\s*HC$/,'').slice(0,3).toUpperCase();MK.short=(s,t)=>((s.short||[])[t]||MK.ab(t?s.away:s.home)).toUpperCase();
 // Numerär: vem har powerplay (10-min räknas inte)

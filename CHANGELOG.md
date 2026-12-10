@@ -15,6 +15,9 @@ Första utgåvan med synliga versionsnummer på alla moduler, rapport till admin
 
 ## Moduler
 
+### Klocka v1.8.9 – 10 december 2026
+Kontrollvyn: På alla bredder där lagdelarna ligger sida vid sida (från 801 px, t.ex. dator i fönster och iPad liggande) är höger lagdels rubrik (lagnamnet) nu högerställd mot lagdelens högerkant, på samma sätt som från 1150 px sedan v1.8.8. Därmed ligger lagdelsraden som ett paket, från vänster lagdels vänstra synliga kant till höger lagdels högra synliga kant, centrerad under mittlinjen mellan START och AVBRYT, även utan utvisningar. Knappar och fält i lagdelarna flyttas inte, och Ångra ligger som tidigare till höger om Utvisa där det får plats, annars under. iPad stående oförändrat.
+
 ### Klocka v1.8.8 – 10 december 2026
 Kontrollvyn: På breda skärmar (från 1150 px, t.ex. dator och iPad liggande) är höger lagdels innehåll nu högerställt, så att lagdelsradens synliga innehåll sticker ut lika mycket till vänster om START som till höger om AVBRYT. Innehållet i höger lagdel (rubrik, Mål, Skott, Utvisning och utvisningslistan) behåller sin inbördes ordning. Utvisningsraden i höger lagdel är minst 420 px bred, så Ångra ligger kvar till höger om Utvisa. Under 1150 px (t.ex. iPad stående) är utseendet oförändrat.
 

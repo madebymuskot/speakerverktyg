@@ -15,6 +15,9 @@ Första utgåvan med synliga versionsnummer på alla moduler, rapport till admin
 
 ## Moduler
 
+### Klocka v1.8.10 – 10 december 2026
+Kontrollvyn: På alla bredder där lagdelarna ligger sida vid sida (från 801 px, t.ex. dator i fönster och iPad liggande) flyttas nu höger lagdels hela block åt höger, så att avståndet från vänster lagdels vänstra synliga kant (Mål/Skott/Utvisning-etiketterna) till START är lika stort som avståndet från AVBRYT till höger lagdels högra synliga kant (t.ex. Utvisa-knappen), mätt på knappar, fält, etiketter och utvisningslisten och inte på rubriken. Höger lagdels rubrik (lagnamnet) är vänsterställd igen och står ovanför sina kontroller, precis som i vänster lagdel, och följer med blocket; även från 1150 px står rubriken och Laglista nu vänsterställda i blocket i stället för vid högerkanten. Den inbördes ordningen och vänsterställningen inne i blocken är oförändrad. Utvisningslisten krymper till sitt innehåll så att den inte gör ena sidan bredare. Vid 820 px behålls den tidigare brytningen där Utvisa hamnar under Nr- och tidsfältet, och höger block flyttas ändå så att avstånden blir lika; ingen sidledsscroll. Ångra ligger som tidigare till höger om Utvisa där det får plats, annars under. iPad stående oförändrat.
+
 ### Klocka v1.8.9 – 10 december 2026
 Kontrollvyn: På alla bredder där lagdelarna ligger sida vid sida (från 801 px, t.ex. dator i fönster och iPad liggande) är höger lagdels rubrik (lagnamnet) nu högerställd mot lagdelens högerkant, på samma sätt som från 1150 px sedan v1.8.8. Därmed ligger lagdelsraden som ett paket, från vänster lagdels vänstra synliga kant till höger lagdels högra synliga kant, centrerad under mittlinjen mellan START och AVBRYT, även utan utvisningar. Knappar och fält i lagdelarna flyttas inte, och Ångra ligger som tidigare till höger om Utvisa där det får plats, annars under. iPad stående oförändrat.
 

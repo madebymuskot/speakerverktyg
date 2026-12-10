@@ -85,8 +85,15 @@ h2.th{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 /* Klocka v1.8.8 */
 @media(min-width:1150px){#t1{display:flex;flex-direction:column;align-items:flex-end}#t1>*{max-width:100%}#t1>.tr{grid-template-columns:90px minmax(420px,max-content)}#t1>.tr>.putvrw{min-width:420px}}
 
-/* Klocka v1.8.9 */
-@media (min-width:801px) and (max-width:1149px){#t1>h2.th{text-align:right}}
+/* Klocka v1.8.10 */
+@media (min-width:801px) and (max-width:1149px){#t1>h2.th{text-align:start}}
+@media(min-width:1150px){#t1{display:block}#t1>.tr{grid-template-columns:90px minmax(0,1fr)}#t1>.tr>.putvrw{min-width:0}}
+@media (min-width:801px){
+ #t0 .pen .tnum,#t1 .pen .tnum{flex:0 1 auto!important}
+ #t0 .pen,#t1 .pen{width:fit-content;max-width:100%}
+ #t1{overflow-x:clip}
+ #t1>*{position:relative;left:var(--ts,0px)}
+}
 </style><style>#rcl{font-size:14px;padding:4px 10px;margin-left:6px}#rcl small{font-size:inherit;font-weight:inherit;margin-left:6px}#rcl:disabled{opacity:.4;cursor:default}
 #rcdlg{position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center}#rcdlg[hidden]{display:none}
 #rcdlg .rcb{background:#151515;border:3px solid #FFB000;border-radius:14px;padding:22px 26px;max-width:720px;width:92vw;box-shadow:0 10px 40px #000}
@@ -438,5 +445,35 @@ window.PTPICK={close};
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button.pundo');if(!b||b.classList.contains('off'))return;const t=+b.dataset.t,r=MK.undoDelPen(t);
  if(r==='expired'){PENUNDOMSG[t]='Utvisningen har hunnit gå ut och återställs inte';setTimeout(()=>{PENUNDOMSG[t]='';pens(0);pens(1)},3000)}else PENUNDOMSG[t]='';
  pens(0);pens(1)});
+</script>
+<script>
+/* Klocka v1.8.10: höger lagdels block (rubrik, kontroller, Laglista, utvisningslist) flyttas åt höger så att avståndet från vänster blocks vänsterkant till START = avståndet från AVBRYT till höger blocks högerkant. Mäts på synliga knappar, fält, etiketter och utvisningslisten, inte på rubriken. */
+(()=>{
+const root=document.documentElement;let pending=false,last=null;
+function vis(k){if(k.checkVisibility&&!k.checkVisibility({contentVisibilityAuto:true,visibilityProperty:true}))return false;const cs=getComputedStyle(k);return cs.display!=='none'&&cs.visibility!=='hidden'}
+function ext(t){const el=document.getElementById('t'+t);let L=1e9,R=-1e9;if(!el)return null;
+ const h2=el.querySelector(':scope > h2');
+ const cand=(l,r)=>{if(l<L)L=l;if(r>R)R=r};
+ const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n;
+ while(n=w.nextNode()){const tx=n.textContent.trim();if(!tx)continue;const p=n.parentElement;if(!p||p.closest('datalist,script,style'))continue;if(h2&&h2.contains(p))continue;if(!vis(p))continue;
+  const rg=document.createRange();rg.selectNodeContents(n);for(const b of rg.getClientRects())if(b.width>0&&b.height>0)cand(b.left,b.right)}
+ el.querySelectorAll('button,input,select,img,.pen').forEach(k=>{if(h2&&h2.contains(k))return;if(!vis(k))return;const b=k.getBoundingClientRect();if(b.width>0&&b.height>0)cand(b.left,b.right)});
+ return {L,R}}
+function set(v){const s=v.toFixed(2)+'px';if(s!==last){last=s;root.style.setProperty('--ts',s)}}
+function align(){pending=false;
+ if(innerWidth<801){set(0);return}
+ const a=ext(0),c=ext(1),go=document.getElementById('go'),ov=document.getElementById('ovx');
+ if(!a||!c||!go||!ov||a.L>1e8||c.R<-1e8)return;
+ const ohL=go.getBoundingClientRect().left-a.L, ohR=c.R-ov.getBoundingClientRect().right;
+ const cur=parseFloat(getComputedStyle(root).getPropertyValue('--ts'))||0;
+ set(Math.max(0,cur+(ohL-ohR)))}
+function sched(){if(pending)return;pending=true;requestAnimationFrame(align)}
+function init(){const kp=document.querySelector('.kplate');
+ if(window.ResizeObserver&&kp){new ResizeObserver(sched).observe(kp);[0,1].forEach(t=>{const e=document.getElementById('t'+t);if(e)new ResizeObserver(sched).observe(e)})}
+ if(window.MutationObserver)[0,1].forEach(t=>{const e=document.getElementById('t'+t);if(e)new MutationObserver(sched).observe(e,{childList:true,subtree:true,attributes:true,attributeFilter:['class','open'],characterData:true})});
+ addEventListener('resize',sched);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(sched);
+ sched()}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
 </script>
 </body></html>

@@ -1,7 +1,7 @@
 /* Synliga modulversioner (HOC-65). Källa: modver.json och changelog.json, med inbakad kopia som reserv. */
 (()=>{
 if(window.ModVer&&window.ModVer.__ok)return;
-const FALLBACK={"hub":"1.0","modules":{"klocka":{"name":"Klocka","v":"1.8.10"},"speaker":{"name":"Speaker","v":"1.0"},"speaker-fristaende":{"name":"Speaker fristående","v":"1.1"},"kommentator":{"name":"Kommentator","v":"1.0"},"paisen":{"name":"På isen","v":"1.0"},"skott":{"name":"Skott och tekning","v":"1.0"},"zon":{"name":"Zon och innehav","v":"1.0"},"ovr":{"name":"OVR Rapport","v":"1.1"},"resolume":{"name":"Resolume","v":"1.5"},"bas":{"name":"Båsskärm","v":"1.0"},"jumbotron":{"name":"Jumbotron","v":"1.0"},"tv":{"name":"TV-skärm","v":"1.0"},"ndi-scorebug":{"name":"NDI Scorebug","v":"1.0"},"ndi-mal":{"name":"NDI Mål","v":"1.0"},"ndi-utvisning":{"name":"NDI Utvisning","v":"1.0"},"domare":{"name":"Domarskärm","v":"1.0"},"omkladningsrum":{"name":"Omklädningsrum","v":"1.0"},"admin":{"name":"Admin","v":"1.1"},"server":{"name":"Serverskärm","v":"1.0"},"start":{"name":"Startsida","v":"1.1"},"publik":{"name":"Publik","v":"1.0"}},"pages":{"kontroll":"klocka","klocka":"klocka","speaker":"speaker","speaker-fristaende":"speaker-fristaende","kommentator":"kommentator","paisen":"paisen","skott":"skott","zon":"zon","ovr":"ovr","resolume":"resolume","bas":"bas","jumbotron":"jumbotron","jumbotron-forslag":"jumbotron","jumbotron-gammal":"jumbotron","tv":"tv","ndi-scorebug":"ndi-scorebug","ndi-mal":"ndi-mal","ndi-utvisning":"ndi-utvisning","domare":"domare","omkladningsrum":"omkladningsrum","admin":"admin","server":"server","index":"start","publik":"publik"}};
+const FALLBACK={"hub":"1.0","modules":{"klocka":{"name":"Klocka","v":"1.8.11"},"speaker":{"name":"Speaker","v":"1.0"},"speaker-fristaende":{"name":"Speaker fristående","v":"1.1"},"kommentator":{"name":"Kommentator","v":"1.0"},"paisen":{"name":"På isen","v":"1.0"},"skott":{"name":"Skott och tekning","v":"1.0"},"zon":{"name":"Zon och innehav","v":"1.0"},"ovr":{"name":"OVR Rapport","v":"1.1"},"resolume":{"name":"Resolume","v":"1.5"},"bas":{"name":"Båsskärm","v":"1.0"},"jumbotron":{"name":"Jumbotron","v":"1.0"},"tv":{"name":"TV-skärm","v":"1.0"},"ndi-scorebug":{"name":"NDI Scorebug","v":"1.0"},"ndi-mal":{"name":"NDI Mål","v":"1.0"},"ndi-utvisning":{"name":"NDI Utvisning","v":"1.0"},"domare":{"name":"Domarskärm","v":"1.0"},"omkladningsrum":{"name":"Omklädningsrum","v":"1.0"},"admin":{"name":"Admin","v":"1.1"},"server":{"name":"Serverskärm","v":"1.0"},"start":{"name":"Startsida","v":"1.1"},"publik":{"name":"Publik","v":"1.0"}},"pages":{"kontroll":"klocka","klocka":"klocka","speaker":"speaker","speaker-fristaende":"speaker-fristaende","kommentator":"kommentator","paisen":"paisen","skott":"skott","zon":"zon","ovr":"ovr","resolume":"resolume","bas":"bas","jumbotron":"jumbotron","jumbotron-forslag":"jumbotron","jumbotron-gammal":"jumbotron","tv":"tv","ndi-scorebug":"ndi-scorebug","ndi-mal":"ndi-mal","ndi-utvisning":"ndi-utvisning","domare":"domare","omkladningsrum":"omkladningsrum","admin":"admin","server":"server","index":"start","publik":"publik"}};
 let DATA=FALLBACK, LOG={hub:[],modules:{}};
 const appv=()=>String((typeof window!=='undefined'&&window.APPV)||'').trim();
 function pageFile(){
@@ -104,13 +104,26 @@ function makeBadge(){
 function place(){
   css();
   const i=info();
+  const title=(i.appv?('Bygg '+i.appv+' · '):'')+'Visa versionshistorik';
+  const html=esc(label(i))+(i.appv?' <span class="modver-appv">'+esc(i.appv)+'</span>':'');
   const existing=document.querySelectorAll('.modver-badge');
+  /* skriv bara när texten ändrats: en omskrivning ger en ny DOM-ändring som väcker observern igen (oändlig loop i Chrome när synklampan monteras efter hörnbrickan) */
   existing.forEach(el=>{
-    el.title=(i.appv?('Bygg '+i.appv+' · '):'')+'Visa versionshistorik';
-    el.innerHTML=esc(label(i))+(i.appv?' <span class="modver-appv">'+esc(i.appv)+'</span>':'');
+    if(el.title!==title)el.title=title;
+    if(el.dataset.mv!==html){el.dataset.mv=html;el.innerHTML=html}
   });
-  if(existing.length)return;
   const lamp=document.getElementById('lanlamp');
+  if(existing.length){
+    if(lamp&&!lamp.querySelector('.modver-badge')){
+      const mv=Array.prototype.find.call(existing,e=>!e.classList.contains('modver-hubrel'));
+      if(mv){
+        lamp.appendChild(mv);
+        const c=document.getElementById('modverCorner');
+        if(c&&!c.firstChild)c.remove();
+      }
+    }
+    return;
+  }
   if(lamp){
     lamp.appendChild(makeBadge());
     return;

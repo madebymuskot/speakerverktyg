@@ -104,6 +104,12 @@ h2.th{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .mrow.tnname>span.tnrow{grid-column:2/-1;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;min-width:0}
 .mrow.tnname .tnrow>button{margin:0}
 .mrow.tnname label.sm{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+
+/* Klocka v1.8.7 */
+#t0{justify-self:end;width:100%;max-width:560px}
+#t1{justify-self:start;width:100%;max-width:560px}
+@media(max-width:800px){#t0,#t1{justify-self:stretch;max-width:none}}
+@media(max-width:1000px){.mrow.gidrow{grid-template-columns:var(--lw,230px) minmax(0,420px) auto auto minmax(0,1fr)}.mrow.gidrow #gid{width:100%!important;max-width:400px;box-sizing:border-box}}
 </style><style>#rcl{font-size:14px;padding:4px 10px;margin-left:6px}#rcl small{font-size:inherit;font-weight:inherit;margin-left:6px}#rcl:disabled{opacity:.4;cursor:default}
 #rcdlg{position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center}#rcdlg[hidden]{display:none}
 #rcdlg .rcb{background:#151515;border:3px solid #FFB000;border-radius:14px;padding:22px 26px;max-width:720px;width:92vw;box-shadow:0 10px 40px #000}

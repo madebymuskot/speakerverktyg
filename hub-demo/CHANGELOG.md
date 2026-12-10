@@ -15,6 +15,9 @@ Första utgåvan med synliga versionsnummer på alla moduler, rapport till admin
 
 ## Moduler
 
+### Klocka v1.8.7 – 10 december 2026
+Kontrollvyn: Lagens kontrolldelar under klockan är centrerade på breda skärmar. Varje lagdel är högst 560 px bred, så de två lagdelarna ligger symmetriskt runt mitten med totalt högst cirka 1130 px i stället för att sträcka sig över hela plattan. Den gemensamma bakgrundsplattan är kvar i full bredd. På iPad (liggande och stående) och smalare skärmar är utseendet oförändrat, liksom Ångra-knappens placering. Sidledsscrollen på 820 och 768 px är åtgärdad: matchnummerfältet i rutan Match (swehockey) krymper nu i stället för att tvinga sidan bredare.
+
 ### Klocka v1.8.6 – 10 december 2026
 Kontrollvyn: Inställningen för lagnamn (namnfältet, ↺-knappen och förkortningsfältet Kort (TV)) för båda lagen är flyttad från lagens kontrolldelar till rutan Match (swehockey), där laglogotyperna laddas upp. Varje lag har nu sin namnrad direkt ovanför sin logotyprad: Lagnamn hemma, Hemmalogga, Lagnamn borta, Bortalogga. Fälten fungerar som förut: de sparas, uppdateras när namnet ändras utifrån (t.ex. från swehockey eller hubben) och skriver inte över det man håller på att skriva. Lagnamnen är borttagna från sidhuvudet; logotyperna är kvar där, och lagrubrikerna på lagens kontrolldelar visar fortfarande lagnamnen. Sidhuvudet är nu en rad även på iPad stående. Den röda linjen längst ner i sidhuvudet är tillbaka som före v1.8.5; de röda linjerna ovanför klockan och lagens kontrolldelar är fortfarande borta och den gemensamma bakgrundsplattan är kvar.
 

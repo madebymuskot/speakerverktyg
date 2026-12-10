@@ -15,6 +15,9 @@ Första utgåvan med synliga versionsnummer på alla moduler, rapport till admin
 
 ## Moduler
 
+### Klocka v1.8.8 – 10 december 2026
+Kontrollvyn: På breda skärmar (från 1150 px, t.ex. dator och iPad liggande) är höger lagdels innehåll nu högerställt, så att lagdelsradens synliga innehåll sticker ut lika mycket till vänster om START som till höger om AVBRYT. Innehållet i höger lagdel (rubrik, Mål, Skott, Utvisning och utvisningslistan) behåller sin inbördes ordning. Utvisningsraden i höger lagdel är minst 420 px bred, så Ångra ligger kvar till höger om Utvisa. Under 1150 px (t.ex. iPad stående) är utseendet oförändrat.
+
 ### Klocka v1.8.7 – 10 december 2026
 Kontrollvyn: Lagens kontrolldelar under klockan är centrerade på breda skärmar. Varje lagdel är högst 560 px bred, så de två lagdelarna ligger symmetriskt runt mitten med totalt högst cirka 1130 px i stället för att sträcka sig över hela plattan. Den gemensamma bakgrundsplattan är kvar i full bredd. På iPad (liggande och stående) och smalare skärmar är utseendet oförändrat, liksom Ångra-knappens placering. Sidledsscrollen på 820 och 768 px är åtgärdad: matchnummerfältet i rutan Match (swehockey) krymper nu i stället för att tvinga sidan bredare.
 

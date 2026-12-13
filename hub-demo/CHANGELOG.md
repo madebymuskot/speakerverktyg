@@ -84,6 +84,9 @@ Timeout-längden går att ställa in (standard 30 s) i en egen utfällbar meny u
 ### Klocka v1.0 – 2 december 2026
 Matchklocka med startruta där man söker dagens matcher på lagnamn, eller anger matchnummer. Synklampa, recall, utvisningar och serieförval.
 
+### Speaker v1.3 – 13 december 2026
+Fliken Manus: ett färdigt manus kan nu laddas upp med knappen LADDA UPP MANUS. Filer i formatet .docx, .txt och .md stöds. I .docx blir stycken med formatet Rubrik eller Titel rubrik på ett nytt block, och övriga stycken blir text. I .txt och .md blir rader som börjar med "# " rubrik, och tomma rader skiljer styckena åt. Filen läses direkt i webbläsaren och skickas ingenstans. Blocken hamnar i den kategori som är vald. Om manuset redan har innehåll frågar Speaker om de nya blocken ska läggas till sist, om de ska ersätta manuset eller om uppladdningen ska avbrytas. Under Mall finns en exempelmall att ladda ner, både som manusmall.txt och manusmall.docx.
+
 ### Speaker v1.2 – 13 december 2026
 Fliken Manus: när manuset är helt tomt visas nu formuläret NYTT BLOCK direkt under kategoriflikarna, så att man ser var man skriver utan att behöva scrolla. Tidigare låg det ett stort tomrum på cirka 470 px ovanför formuläret. När det finns block i manuset ser fliken ut som tidigare, med formuläret längst ner under blocken.
 
@@ -92,6 +95,9 @@ Fliken Utvisning och fliken Protokoll: händelserna visas nu under rubriker per 
 
 ### Speaker v1.0 – 2 december 2026
 Hubbens Speaker: laguppställning, mål, utvisningar och protokoll, synkad med Klockan.
+
+### Speaker fristående v1.4 – 13 december 2026
+Fliken Manus: ett färdigt manus kan nu laddas upp med knappen LADDA UPP MANUS. Filer i formatet .docx, .txt och .md stöds. I .docx blir stycken med formatet Rubrik eller Titel rubrik på ett nytt block, och övriga stycken blir text. I .txt och .md blir rader som börjar med "# " rubrik, och tomma rader skiljer styckena åt. Filen läses direkt i webbläsaren och skickas ingenstans. Blocken hamnar i den kategori som är vald. Om manuset redan har innehåll frågar Speaker om de nya blocken ska läggas till sist, om de ska ersätta manuset eller om uppladdningen ska avbrytas. Under Mall finns en exempelmall att ladda ner, både som manusmall.txt och manusmall.docx.
 
 ### Speaker fristående v1.3 – 13 december 2026
 Fliken Manus: när manuset är helt tomt visas nu formuläret NYTT BLOCK direkt under kategoriflikarna, så att man ser var man skriver utan att behöva scrolla. Tidigare låg det ett stort tomrum på cirka 470 px ovanför formuläret. När det finns block i manuset ser fliken ut som tidigare, med formuläret längst ner under blocken.

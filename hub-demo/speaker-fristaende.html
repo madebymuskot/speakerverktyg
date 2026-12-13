@@ -127,14 +127,34 @@ input[id^=xp]::-webkit-calendar-picker-indicator,#p0::-webkit-calendar-picker-in
 /* Tom Manus (inga block alls): formuläret för nytt block direkt under flikarna, utan det stora tomrummet. Med innehåll behålls marginalen. */
 #vX.xempty .xf{margin-top:16px}
 
+
+/* Manus-import: ladda upp färdigt manus och mallar. */
+#vX .ximp{margin-top:14px;background:#101010;border:1px solid #2a2a2a;border-radius:12px;padding:10px 12px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+#vX .ximp button{min-height:44px;padding:8px 16px;font-size:16px}
+#vX .ximp .ximpl{font:600 15px system-ui,Arial,sans-serif;color:#bbb}
+#vX .ximp a,#vX .ximp .ximplink{font:600 15px system-ui,Arial,sans-serif;color:#FFB000;background:none;border:0;padding:6px 2px;min-height:0;text-decoration:underline;cursor:pointer}
+#vX .ximp .ximpmsg{flex-basis:100%;font:400 15px/1.4 system-ui,Arial,sans-serif;color:#9fd39f}
+#vX .ximp .ximpmsg:empty{display:none}#vX .ximp .ximpmsg.err{color:#ff9292}
+#vX .ximpd{position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:12500;display:flex;align-items:center;justify-content:center;padding:20px}
+#vX .ximpd[hidden]{display:none!important}
+#vX .ximpbox{background:#1b1b1b;border:2px solid #FFB000;border-radius:14px;padding:22px 24px;max-width:640px;width:100%;display:grid;gap:12px;color:#fff}
+#vX .ximpbox h2{margin:0;font-size:24px}
+#vX .ximpbox p{margin:0;font:400 18px/1.45 system-ui,Arial,sans-serif}
+#vX .ximppv{font:400 15px/1.45 system-ui,Arial,sans-serif;color:#bbb;max-height:140px;overflow:auto}
+#vX .ximpbox .xb button{flex:1 1 180px}
+
 </style>
 <div class="xh">MANUS <small id="xcnt"></small></div>
 <div class="xs" id="xsub"></div>
+<div class="ximp" id="ximp"><button type="button" id="ximpbtn">LADDA UPP MANUS</button><input type="file" id="ximpfile" accept=".docx,.txt,.md,.markdown,text/plain,text/markdown,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden><span class="ximpl">Mall:</span><button type="button" class="ximplink" id="ximptxt">manusmall.txt</button><button type="button" class="ximplink" id="ximpdocx">manusmall.docx</button><div class="ximpmsg" id="ximpmsg" role="status"></div></div>
 <div class="xl" id="xlist"></div>
 <div class="xf" id="xform"><div class="xfh" id="xfh"></div><div class="xhint">Visa i (välj en eller flera). Samma block redigeras i alla valda flikar. Pilar flyttar bara i aktuell flik. Ta bort raderar överallt efter bekräftelse.</div><div class="xcs" id="xcs" role="group" aria-label="Visa blocket i kategorier"></div><div id="xerr" role="alert"></div><label for="xti">RUBRIK</label><input id="xti" maxlength="80" placeholder="t.ex. Halva potten" autocomplete="off"><label for="xtx">TEXT</label><textarea id="xtx" placeholder="Texten som ska läsas upp"></textarea>
 <div class="ximg-ed"><label for="xfile">BILD</label><p class="xhint">Bara i manuset, visas inte på skärm eller jumbotron. Logotyper behåller transparens.</p><input id="xfile" type="file" accept="image/*,image/png,image/jpeg,image/svg+xml,image/webp"><div id="xprev" class="ximg-wrap" hidden><span class="ximg-bg"><img id="xprevimg" alt="Förhandsvisning"></span><button type="button" id="xrmimg">Ta bort bild</button></div></div>
 
-<div class="xb"><button class="pri" id="xadd">LÄGG TILL BLOCK</button><button id="xcan" style="display:none">AVBRYT</button></div></div></main>
+<div class="xb"><button class="pri" id="xadd">LÄGG TILL BLOCK</button><button id="xcan" style="display:none">AVBRYT</button></div></div><div class="ximpd" id="ximpd" hidden role="dialog" aria-modal="true" aria-labelledby="ximpdh"><div class="ximpbox"><h2 id="ximpdh">Manuset är inte tomt</h2><p id="ximpdt"></p><div class="ximppv" id="ximppv"></div><p class="xhint">Lägg till sist behåller allt som finns. Ersätt tar bort alla befintliga block i alla kategorier.</p><div class="xb"><button type="button" class="pri" id="ximpapp">LÄGG TILL SIST</button><button type="button" id="ximprep">ERSÄTT MANUS</button><button type="button" id="ximpcan">AVBRYT</button></div></div></div>
+</main>
+
+
 <div class="bar"><button id="save">SPARA TILL PROTOKOLL<small>Ctrl+Enter</small></button></div>
 <div id="roster"></div>
 <style>.tabs{display:flex;gap:6px;padding:8px 12px;border-bottom:1px solid #333}.tabs button{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:17px;font-weight:800;padding:12px;background:#222;color:#bbb;border:1px solid #444;border-radius:8px}.tabs button.on{background:#333;color:#fff;border-color:#FFB000}
@@ -819,7 +839,163 @@ const show=()=>{VS.forEach(v=>$(v).style.display='none');$('vX').style.display='
 b.onclick=show;const sv=setView;setView=function(v){$('vX').style.display='none';b.classList.remove('on');closeLight();return sv.apply(this,arguments)};
 addEventListener('keydown',e=>{if(V!=='X')return;if(/^F\d+$/.test(e.key)||e.altKey)return;e.stopPropagation()},true);
 addEventListener('storage',e=>{if(e.key===KEY||e.key===SEL){load();if(V==='X')draw()}});
-load();form();window.MANUS={get blocks(){return B},get cat(){return cat},VER,KEY,processFile,srcOf,CATS,load,save,dropImg,referencedIds}})();
+load();form();window.MANUS={get blocks(){return B},get cat(){return cat},VER,KEY,processFile,srcOf,CATS,load,save,dropImg,referencedIds}/* Manus-import: ladda upp färdigt manus (.docx, .txt, .md). Allt läses i webbläsaren, inget nätverk. */
+let impPending=null,impFocus=null;
+const IMP_MAX=25*1024*1024;
+const crcTable=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=u=>{let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=crcTable[(c^u[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0};
+async function zipEntries(buf){const u=new Uint8Array(buf),dv=new DataView(buf);let e=-1;
+ for(let i=u.length-22;i>=Math.max(0,u.length-22-65535);i--){if(dv.getUint32(i,true)===0x06054b50){e=i;break}}
+ if(e<0)throw new Error('Filen är inte ett giltigt .docx (zip-katalogen saknas).');
+ const n=dv.getUint16(e+10,true),cd=dv.getUint32(e+16,true),out=new Map();let p=cd;
+ if(n===0xFFFF||cd===0xFFFFFFFF)throw new Error('Zip64-filer stöds inte.');
+ for(let k=0;k<n;k++){if(p+46>u.length||dv.getUint32(p,true)!==0x02014b50)throw new Error('Skadad .docx-fil (zip-katalog).');
+  const method=dv.getUint16(p+10,true),csize=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),lho=dv.getUint32(p+42,true);
+  const name=new TextDecoder().decode(u.subarray(p+46,p+46+nl));
+  out.set(name,{method,csize,lho});p+=46+nl+xl+cl}
+ return{u,dv,out}}
+async function zipRead(z,name){const en=z.out.get(name);if(!en)return null;const {u,dv}=z,h=en.lho;
+ if(h+30>u.length||dv.getUint32(h,true)!==0x04034b50)throw new Error('Skadad .docx-fil.');
+ const start=h+30+dv.getUint16(h+26,true)+dv.getUint16(h+28,true),data=u.subarray(start,start+en.csize);
+ if(en.method===0)return data;
+ if(en.method===8){if(typeof DecompressionStream!=='function')throw new Error('Webbläsaren kan inte packa upp .docx. Spara manuset som .txt i stället.');
+  const s=new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));return new Uint8Array(await new Response(s).arrayBuffer())}
+ throw new Error('Okänd komprimering i .docx-filen ('+en.method+').')}
+const localName=n=>String(n||'').split(':').pop();
+const normStyle=s=>String(s||'').toLowerCase().replace(/[\s_\-]+/g,'');
+const isHeadingName=s=>{const n=normStyle(s);return /^(heading|rubrik|title|titel)[0-9]*$/.test(n)};
+function headingStyles(xml){const ids=new Set(['title','titel']);if(!xml)return ids;
+ const doc=new DOMParser().parseFromString(xml,'application/xml');if(doc.getElementsByTagName('parsererror').length)return ids;
+ const st=[...doc.getElementsByTagName('*')].filter(e=>localName(e.nodeName)==='style'),info=new Map();
+ const child=(e,ln)=>[...e.children].find(c=>localName(c.nodeName)===ln);
+ const attr=(e,ln)=>{if(!e)return null;for(const a of e.attributes)if(localName(a.name)===ln)return a.value;return null};
+ st.forEach(s=>{const id=attr(s,'styleId');if(!id)return;const nm=child(s,'name'),bo=child(s,'basedOn'),ppr=child(s,'pPr'),ol=ppr?child(ppr,'outlineLvl'):null;
+  info.set(id,{name:attr(nm,'val'),based:attr(bo,'val'),outline:attr(ol,'val')})});
+ for(const id of info.keys()){let cur=id,seen=new Set();while(cur&&info.has(cur)&&!seen.has(cur)){seen.add(cur);const s=info.get(cur);
+   if(isHeadingName(cur)||isHeadingName(s.name)||(s.outline!=null&&Number(s.outline)<9)){ids.add(normStyle(id));break}cur=s.based}}
+ return ids}
+async function parseDocx(buf){const z=await zipEntries(buf);const dx=await zipRead(z,'word/document.xml');
+ if(!dx)throw new Error('Filen saknar dokumentinnehåll (word/document.xml). Är det en riktig .docx?');
+ const sx=await zipRead(z,'word/styles.xml');const heads=headingStyles(sx?new TextDecoder('utf-8').decode(sx):null);
+ const doc=new DOMParser().parseFromString(new TextDecoder('utf-8').decode(dx),'application/xml');
+ if(doc.getElementsByTagName('parsererror').length)throw new Error('Kunde inte läsa XML i .docx-filen.');
+ const paras=[];
+ const ptext=p=>{let t='';const walk=e=>{for(const c of e.children){const ln=localName(c.nodeName);
+   if(ln==='del'||ln==='moveFrom')continue;
+   if(ln==='t'){t+=c.textContent;continue}
+   if(ln==='tab'){t+='\t';continue}
+   if(ln==='br'||ln==='cr'){t+='\n';continue}
+   if(ln==='noBreakHyphen'){t+='-';continue}
+   if(ln==='txbxContent')continue;
+   walk(c)}};walk(p);return t};
+ const isHead=p=>{const ppr=[...p.children].find(c=>localName(c.nodeName)==='pPr');if(!ppr)return false;
+  for(const c of ppr.children){const ln=localName(c.nodeName);
+   if(ln==='pStyle'){for(const a of c.attributes)if(localName(a.name)==='val'){const v=a.value;if(isHeadingName(v)||heads.has(normStyle(v)))return true}}
+   if(ln==='outlineLvl'){for(const a of c.attributes)if(localName(a.name)==='val'&&Number(a.value)<9)return true}}
+  return false};
+ const visit=node=>{for(const c of node.children){const ln=localName(c.nodeName);
+  if(ln==='p')paras.push({h:isHead(c),t:ptext(c)});
+  else if(ln==='tbl'||ln==='tr'||ln==='tc'||ln==='sdt'||ln==='sdtContent'||ln==='customXml'||ln==='body'||ln==='ins'||ln==='hyperlink')visit(c)}};
+ const body=[...doc.documentElement.children].find(c=>localName(c.nodeName)==='body');if(!body)throw new Error('Kunde inte läsa .docx-innehållet.');
+ visit(body);
+ const items=[];let cur=null;const flush=()=>{if(cur&&(cur.title||cur.parts.length))items.push(cur);cur=null};
+ for(const p of paras){const t=p.t.replace(/[ \t]+\n/g,'\n').trim();
+  if(p.h){if(!t)continue;flush();cur={title:t.replace(/\s*\n\s*/g,' '),parts:[]};continue}
+  if(!t)continue;
+  if(!cur)cur={title:'',parts:[]};cur.parts.push(t)}
+ flush();
+ return items.map(b=>({title:b.title,text:b.parts.join('\n\n')}));}
+function decodeText(buf){const u=new Uint8Array(buf);
+ if(u[0]===0xFF&&u[1]===0xFE)return new TextDecoder('utf-16le').decode(u.subarray(2));
+ if(u[0]===0xFE&&u[1]===0xFF)return new TextDecoder('utf-16be').decode(u.subarray(2));
+ try{return new TextDecoder('utf-8',{fatal:true}).decode(u)}catch(e){return new TextDecoder('windows-1252').decode(u)}}
+function parseTxt(text){const lines=text.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').split('\n');
+ const items=[];let cur=null,para=[];
+ const endPara=()=>{if(para.length){if(!cur)cur={title:'',parts:[]};cur.parts.push(para.join('\n'))}para=[]};
+ const flush=()=>{endPara();if(cur&&(cur.title||cur.parts.length))items.push(cur);cur=null};
+ for(const raw of lines){const l=raw.replace(/\s+$/,'');
+  if(/^#{1,6}\s+\S/.test(l)||/^#$/.test(l.trim())){const t=l.replace(/^#{1,6}\s*/,'').replace(/\s+#+$/,'').trim();if(!t)continue;flush();cur={title:t,parts:[]};continue}
+  if(!l.trim()){endPara();continue}
+  para.push(l.trim())}
+ flush();
+ return items.map(b=>({title:b.title,text:b.parts.join('\n\n')}));}
+async function parseManusFile(file){const name=(file.name||'').toLowerCase();
+ if(file.size>IMP_MAX)throw new Error('Filen är för stor (max 25 MB).');
+ const buf=await file.arrayBuffer();
+ if(/\.docx$/.test(name))return parseDocx(buf);
+ if(/\.(txt|md|markdown|text)$/.test(name))return parseTxt(decodeText(buf));
+ if(/\.doc$/.test(name))throw new Error('Gammalt .doc-format stöds inte. Spara som .docx eller .txt i Word och försök igen.');
+ if(new Uint8Array(buf)[0]===0x50&&new Uint8Array(buf)[1]===0x4B)return parseDocx(buf);
+ throw new Error('Filtypen stöds inte. Använd .docx, .txt eller .md.');}
+/* Mallar: skapas i webbläsaren, inga extra filer behövs. */
+const TPL_TXT=['# Manusmall för Speaker','',
+'Stycken med formatet Rubrik blir rubrik på ett nytt block. Övriga rader blir text. En tom rad ger nytt stycke i samma block.','',
+'# Välkommen',
+'Välkomna till dagens match mellan hemmalaget och bortalaget.',
+'',
+'Skriv stycken under rubriken. En tom rad ger nytt stycke i samma block.',
+'',
+'# Halva potten',
+'I pausen dras vinnaren av Halva potten.','Lottnumret visas på tavlan.',
+'',
+'# Tack för idag',
+'Tack för att ni kom. Välkomna tillbaka nästa hemmamatch!','',
+'Rader som börjar med "# " blir rubrik på ett nytt block. Övriga rader blir text.',
+'Spara filen som .txt eller .md, eller i Word som .docx med styckeformatet Rubrik.',
+''].join('\r\n');
+const xmlEsc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+function makeDocx(paras){const body=paras.map(([st,t])=>'<w:p>'+(st?'<w:pPr><w:pStyle w:val="'+st+'"/></w:pPr>':'')+(t?'<w:r><w:t xml:space="preserve">'+xmlEsc(t)+'</w:t></w:r>':'')+'</w:p>').join('');
+ const files={
+ '[Content_Types].xml':'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>',
+ '_rels/.rels':'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>',
+ 'word/_rels/document.xml.rels':'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>',
+ 'word/styles.xml':'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style><w:style w:type="paragraph" w:styleId="Title"><w:name w:val="Title"/><w:basedOn w:val="Normal"/></w:style><w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:basedOn w:val="Normal"/><w:pPr><w:outlineLvl w:val="0"/></w:pPr></w:style><w:style w:type="paragraph" w:styleId="Heading2"><w:name w:val="heading 2"/><w:basedOn w:val="Normal"/><w:pPr><w:outlineLvl w:val="1"/></w:pPr></w:style></w:styles>',
+ 'word/document.xml':'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'+body+'<w:sectPr/></w:body></w:document>'};
+ const enc=new TextEncoder(),parts=[],cd=[];let off=0;
+ const u16=(a,v)=>{a.push(v&255,(v>>8)&255)},u32=(a,v)=>{a.push(v&255,(v>>8)&255,(v>>16)&255,(v>>>24)&255)};
+ for(const [name,txt] of Object.entries(files)){const nb=enc.encode(name),db=enc.encode(txt),crc=crc32(db);
+  const lh=[];u32(lh,0x04034b50);u16(lh,20);u16(lh,0x0800);u16(lh,0);u16(lh,0);u16(lh,0x5921);u32(lh,crc);u32(lh,db.length);u32(lh,db.length);u16(lh,nb.length);u16(lh,0);
+  const c=[];u32(c,0x02014b50);u16(c,20);u16(c,20);u16(c,0x0800);u16(c,0);u16(c,0);u16(c,0x5921);u32(c,crc);u32(c,db.length);u32(c,db.length);u16(c,nb.length);u16(c,0);u16(c,0);u16(c,0);u16(c,0);u32(c,0);u32(c,off);
+  const lhu=new Uint8Array([...lh,...nb]),cu=new Uint8Array([...c,...nb]);parts.push(lhu,db);cd.push(cu);off+=lhu.length+db.length}
+ const cdSize=cd.reduce((a,x)=>a+x.length,0),e=[];u32(e,0x06054b50);u16(e,0);u16(e,0);u16(e,cd.length);u16(e,cd.length);u32(e,cdSize);u32(e,off);u16(e,0);
+ return new Blob([...parts,...cd,new Uint8Array(e)],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'})}
+const TPL_DOCX=()=>makeDocx([['Title','Manusmall för Speaker'],[null,'Stycken med formatet Rubrik (Rubrik 1, Rubrik 2 … eller Titel) blir rubrik på ett nytt block. Övriga stycken blir text i blocket.'],[null,''],
+ ['Heading1','Välkommen'],[null,'Välkomna till dagens match mellan hemmalaget och bortalaget.'],[null,'Varje stycke under rubriken blir ett eget stycke i samma block.'],[null,''],
+ ['Heading1','Halva potten'],[null,'I pausen dras vinnaren av Halva potten.'],[null,'Lottnumret visas på tavlan.'],[null,''],
+ ['Heading2','Tack för idag'],[null,'Tack för att ni kom. Välkomna tillbaka nästa hemmamatch!']]);
+function dlBlob(blob,name){const a=document.createElement('a');const url=URL.createObjectURL(blob);a.href=url;a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(url);a.remove()},4000)}
+const impMsg=(t,err)=>{const m=$('ximpmsg');if(m){m.textContent=t||'';m.classList.toggle('err',!!err)}};
+function impShow(on){const d=$('ximpd');if(!d)return;if(on){impFocus=document.activeElement;d.hidden=false;const b=$('ximpapp');b&&b.focus()}else{d.hidden=true;if(impFocus&&impFocus.focus)try{impFocus.focus({preventScroll:true})}catch(e){}}}
+function impBlocks(items){return items.map((it,i)=>({id:Date.now()+'-imp'+i+'-'+Math.random().toString(36).slice(2,7),title:it.title,text:it.text,cats:[cat],cat,order:{}}))}
+function impApply(mode){if(!impPending)return;const items=impPending.items,name=impPending.name;impPending=null;impShow(false);
+ let gone=[];
+ if(mode==='replace'){gone=B.filter(b=>b.img).map(b=>b.img);B=[];if(ed!=null)reset()}
+ const start={};CK.forEach(c=>start[c]=nextOrder(c));
+ const nb=impBlocks(items);nb.forEach((b,i)=>b.order[cat]=start[cat]+i);B.push(...nb);
+ save();draw();
+ gone.forEach(img=>dropImg(img));
+ impMsg(items.length+' block från '+name+(mode==='replace'?' ersatte manuset.':mode==='append'?' lades till efter befintliga block.':' lades in.')+' Kategori: '+CN[cat]+'.');
+ if(nb[0])goBlock(nb[0].id)}
+async function impFile(file){if(!file)return;impMsg('Läser '+file.name+' …');
+ try{const items=await parseManusFile(file);
+  if(!items.length){impMsg('Hittade ingen text i '+file.name+'.',true);return}
+  if(!B.length){impPending={items,name:file.name};impApply('new');return}
+  impPending={items,name:file.name};
+  $('ximpdt').textContent='Manuset innehåller redan '+B.length+' block. Filen '+file.name+' ger '+items.length+' nya block i kategorin '+CN[cat]+'.';
+  const pv=$('ximppv');pv.innerHTML='';items.slice(0,4).forEach(it=>pv.appendChild(el('div','',(it.title||'(utan rubrik)')+(it.text?' – '+it.text.replace(/\s+/g,' ').slice(0,70):''))));if(items.length>4)pv.appendChild(el('div','','… och '+(items.length-4)+' till'));
+  impMsg('');impShow(true);
+ }catch(e){impMsg((e&&e.message)||'Kunde inte läsa filen.',true)}}
+if($('ximpfile')){$('ximpbtn').onclick=()=>$('ximpfile').click();
+ $('ximpfile').onchange=()=>{const f=$('ximpfile').files&&$('ximpfile').files[0];$('ximpfile').value='';impFile(f)};
+ $('ximptxt').onclick=()=>dlBlob(new Blob(['\uFEFF'+TPL_TXT],{type:'text/plain;charset=utf-8'}),'manusmall.txt');
+ $('ximpdocx').onclick=()=>dlBlob(TPL_DOCX(),'manusmall.docx');
+ $('ximpapp').onclick=()=>impApply('append');
+ $('ximprep').onclick=()=>impApply('replace');
+ $('ximpcan').onclick=()=>{impPending=null;impShow(false);impMsg('Uppladdningen avbröts. Manuset är oförändrat.')};
+ $('ximpd').addEventListener('click',e=>{if(e.target===$('ximpd')){impPending=null;impShow(false);impMsg('Uppladdningen avbröts. Manuset är oförändrat.')}});
+ addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('ximpd').hidden){impPending=null;impShow(false);impMsg('Uppladdningen avbröts. Manuset är oförändrat.')}},true);
+ if(window.MANUS)Object.assign(window.MANUS,{parseDocx,parseTxt,parseManusFile,TPL_DOCX,TPL_TXT,makeDocx,zipEntries,zipRead});}
+})();
 </script>
 
 <script>

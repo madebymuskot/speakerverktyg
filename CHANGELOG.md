@@ -156,14 +156,26 @@ Fristående Speaker utan koppling till Klockan. Sök match, ladda från Swehocke
 ### Kommentator v1.0 – 2 december 2026
 Kommentatorsvy med matchhändelser för sändning eller bås.
 
+### På isen v1.1 – 14 december 2026
+Periodslut-låset (rutan "Slut period N") upphör nu direkt när periodpausen är slut, både när pausen räknat ned till 0 och när den avbryts med Avbryt i Klockan. Tidigare låg låset kvar tills nästa period startades (första tekningen). Gäller hub-demon.
+
 ### På isen v1.0 – 2 december 2026
 På isen: vilka spelare som är ute, per lag, synkad med Klockan.
+
+### Skott och tekning v1.1 – 14 december 2026
+Periodslut-låset (rutan "Slut period N") upphör nu direkt när periodpausen är slut, både när pausen räknat ned till 0 och när den avbryts med Avbryt i Klockan. Tidigare låg låset kvar tills nästa period startades (första tekningen). Gäller hub-demon.
 
 ### Skott och tekning v1.0 – 2 december 2026
 Registrering av skott och tekningar med spelare och tekningspunkt.
 
+### Zon och innehav v1.1 – 14 december 2026
+Periodslut-låset (rutan "Slut period N") upphör nu direkt när periodpausen är slut, både när pausen räknat ned till 0 och när den avbryts med Avbryt i Klockan. Tidigare låg låset kvar tills nästa period startades (första tekningen). Gäller hub-demon.
+
 ### Zon och innehav v1.0 – 2 december 2026
 Zonmarkering på rinken och puckinnehav.
+
+### OVR Rapport v1.2 – 14 december 2026
+Periodslut-låset (rutan "Slut period N") upphör nu direkt när periodpausen är slut, både när pausen räknat ned till 0 och när den avbryts med Avbryt i Klockan. Tidigare låg låset kvar tills nästa period startades (första tekningen). Gäller hub-demon.
 
 ### OVR Rapport v1.1 – 2 december 2026
 OVR Rapport får bara vara öppen på en enhet åt gången, samma spärr som Klocka, Speaker, Skott och tekning och På isen. En andra enhet får en spärrruta med vilken enhet som redan har sidan. Platsen frigörs vid nedkoppling, efter cirka 10 sekunder utan kontakt, eller med Släpp på adminsidan.

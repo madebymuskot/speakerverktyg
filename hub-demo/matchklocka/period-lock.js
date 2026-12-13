@@ -32,7 +32,7 @@ function endedPeriod(s){
   }
   if(s.period==='SLUT')return endedFromSlut(s);
   if(PLAY.test(s.period)&&!s.clock.running&&remain(s)<=0)return s.period;
-  if(s.period!=='P1'&&atPeriodStart(s))return prevOf(s.period);
+  // HOC-92: när periodpausen är slut (nedräknad eller avbruten med Avbryt) laddas nästa period stoppad. Låset ska då upphöra direkt, inte vänta på första tek/periodstart.
   return null;
 }
 function label(p){return p==='OT'?'Slut förlängning':p?'Slut period '+p.replace(/^P/,''):'Slut period'}

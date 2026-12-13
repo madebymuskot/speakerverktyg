@@ -37,7 +37,10 @@ function draw(){const Z=J('zon_v1'),X=J('skott_v1'),S=J('matchklocka_demo_state_
   return `<h3>${esc(lab)}</h3>${g}<p class="mut zleg">${esc(A0)} = ${esc(tm(0))} · ${esc(A1)} = ${esc(tm(1))} · % = vunna av tekningarna på punkten · st = antal tekningar${u?` · <b>Ingen punkt angiven:</b> ${esc(tm(0))} ${u[0]}, ${esc(tm(1))} ${u[1]} (ej med i kartan)`:''}</p>`+(det?`<details class="zdet"><summary>Visa som tabell</summary>${det}</details>`:'')};
  let f=(PP.length>1?map('Hela matchen',R.fo.tot):'')+PP.map(p=>map(p,R.fo.per[p]||{})).join('');
  h+='<h2>Tekningar per punkt <small class="mut">(vinnare från Skott och tekning, punkt från Zon och innehav)</small></h2>'+(f||'<p class="mut">Inga tekningar registrerade.</p>');
- el.innerHTML=h}
+ /* HOC-93: bygg om bara när data ändrats, men behåll utfällda Visa som tabell över omritningen (annars fälls de ihop direkt av klick- och 2 s-omritningen). */
+ const hk=()=>{const o=[];let hd='';Array.prototype.forEach.call(el.children,c=>{if(/^H[23]$/.test(c.tagName))hd=c.textContent;else if(c.tagName==='DETAILS'&&c.classList.contains('zdet')&&c.open)o.push(hd)});return o};
+ const was=hk();el.innerHTML=h;
+ if(was.length){let hd='';Array.prototype.forEach.call(el.children,c=>{if(/^H[23]$/.test(c.tagName))hd=c.textContent;else if(c.tagName==='DETAILS'&&c.classList.contains('zdet')&&was.indexOf(hd)>=0)c.open=true})}}
 draw();setInterval(draw,2000);addEventListener('storage',e=>{if(e.key==='zon_v1'||e.key==='skott_v1')draw()});
 document.addEventListener('click',()=>setTimeout(()=>{last='';draw()},50));
 })();

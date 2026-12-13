@@ -174,6 +174,9 @@ Periodslut-låset (rutan "Slut period N") upphör nu direkt när periodpausen ä
 ### Zon och innehav v1.0 – 2 december 2026
 Zonmarkering på rinken och puckinnehav.
 
+### OVR Rapport v1.3 – 14 december 2026
+Visa som tabell under rinken (tekningar per punkt) går nu att fälla ut. Tidigare fälldes tabellen ihop igen direkt av sidans omritning efter klicket (och var 2:a sekund). Utfällda tabeller behålls nu över omritningen. Gäller hub-demon.
+
 ### OVR Rapport v1.2 – 14 december 2026
 Periodslut-låset (rutan "Slut period N") upphör nu direkt när periodpausen är slut, både när pausen räknat ned till 0 och när den avbryts med Avbryt i Klockan. Tidigare låg låset kvar tills nästa period startades (första tekningen). Gäller hub-demon.
 

@@ -75,6 +75,7 @@
       { "v": "1.0", "date": "2026-12-02", "text": "Zon och innehav: zonmarkering på rinken och puckinnehav." }
     ],
     "ovr": [
+      { "v": "1.3", "date": "2026-12-14", "text": "Visa som tabell under rinken (tekningar per punkt) går nu att fälla ut. Tidigare fälldes tabellen ihop igen direkt av sidans omritning efter klicket (och var 2:a sekund). Utfällda tabeller behålls nu över omritningen. Gäller hub-demon." },
       { "v": "1.2", "date": "2026-12-14", "text": "Periodslut-låset (rutan \"Slut period N\") upphör nu direkt när periodpausen är slut, både när pausen räknat ned till 0 och när den avbryts med Avbryt i Klockan. Tidigare låg låset kvar tills nästa period startades (första tekningen). Gäller hub-demon." },
       { "v": "1.1", "date": "2026-12-02", "text": "OVR Rapport får bara vara öppen på en enhet åt gången, samma spärr som Klocka, Speaker, Skott och tekning och På isen. En andra enhet får en spärrruta med vilken enhet som redan har sidan. Platsen frigörs vid nedkoppling, efter cirka 10 sekunder utan kontakt, eller med Släpp på adminsidan." },
       { "v": "1.0", "date": "2026-12-02", "text": "OVR Rapport: matchrapport, spelarstatistik och PDF-export." }

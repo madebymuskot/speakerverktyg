@@ -15,6 +15,9 @@ Första utgåvan med synliga versionsnummer på alla moduler, rapport till admin
 
 ## Moduler
 
+### Klocka v1.8.15 – 13 december 2026
+Kontrollvyn: listan "Utvisningar (n)" med utvisningskorten under varje lag är vänsterställd mot etikettkolumnen, så att den börjar direkt under ordet Utvisning i stället för under Nr-fältet. Gäller båda lagen. Korten i vänster lag blir något bredare eftersom de fortfarande slutar vid samma högerkant; korten i höger lag behåller sin bredd och flyttas åt vänster, så de sticker ut mindre åt höger. Vid 1024–1269 px försvinner den sidledsscroll som utvisningskorten i höger lag tidigare kunde ge.
+
 ### Klocka v1.8.14 – 13 december 2026
 Rutan Spelarbilder är borttagen ur Klockans kontrollvy. Spelarbilderna laddas nu upp centralt på hubbens adminsida (Admin), en gång per säsong.
 

@@ -84,8 +84,14 @@ Timeout-längden går att ställa in (standard 30 s) i en egen utfällbar meny u
 ### Klocka v1.0 – 2 december 2026
 Matchklocka med startruta där man söker dagens matcher på lagnamn, eller anger matchnummer. Synklampa, recall, utvisningar och serieförval.
 
+### Speaker v1.1 – 13 december 2026
+Fliken Utvisning och fliken Protokoll: händelserna visas nu under rubriker per period (Period 1, Period 2, Period 3, Övertid). Senaste perioden står överst och Period 1 längst ner, och inom varje period står händelserna i tidsordning med tidigast tid överst. Rubrik visas bara för perioder som har händelser. Placeringen styrs av period och tid, inte av när något registrerades, så en utvisning eller ett mål som tas bort och läggs in igen hamnar under rätt period på rätt plats i tiden. I Utvisning står bara tiden före spelaren, eftersom perioden står i rubriken.
+
 ### Speaker v1.0 – 2 december 2026
 Hubbens Speaker: laguppställning, mål, utvisningar och protokoll, synkad med Klockan.
+
+### Speaker fristående v1.2 – 13 december 2026
+Flikarna Utvisning och Protokoll: händelserna visas nu under rubriker per period (Period 1, Period 2, Period 3, Övertid). Senaste perioden står överst och Period 1 längst ner, och inom varje period står händelserna i tidsordning med tidigast tid överst. Rubrik visas bara för perioder som har händelser. Placeringen styrs av period och tid, inte av när något registrerades, så en utvisning eller ett mål som tas bort och läggs in igen hamnar under rätt period på rätt plats i tiden. I Utvisning står bara tiden före spelaren, eftersom perioden står i rubriken.
 
 ### Speaker fristående v1.1 – 2 december 2026
 Sök match: fälten Lag och Datum och knapparna Sök och Stäng överlappar inte längre på iPad. Datumfältet håller sig i sin kolumn, etiketterna ligger i linje, och på smal skärm hamnar knapparna på egen rad.

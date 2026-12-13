@@ -535,7 +535,7 @@ addEventListener('resize',relayout);addEventListener('scroll',relayout,true);
 if(window.visualViewport){visualViewport.addEventListener('resize',relayout);visualViewport.addEventListener('scroll',relayout)}
 })();
 </script>
-<script src="tvout.js?v=20261202-0836"></script><script src="kommtest.js?v=20261202-0836"></script><footer style="color:#777;font-size:12px;text-align:center;margin:24px 0 10px;opacity:.8">© 2026 Daniel Elfström · Demo</footer><script>/* Nummerkorrigering från Speaker: när Speaker lägger en utvisning i protokollet skickas valt spelarnummer (nyckel matchklocka_nrfix_v1_<händelse-id>, delas via localStorage eller LAN-hubben).
+<script src="spelarbilder.js?v=20261202-0836"></script><script src="tvout.js?v=20261202-0836"></script><script src="kommtest.js?v=20261202-0836"></script><footer style="color:#777;font-size:12px;text-align:center;margin:24px 0 10px;opacity:.8">© 2026 Daniel Elfström · Demo</footer><script>/* Nummerkorrigering från Speaker: när Speaker lägger en utvisning i protokollet skickas valt spelarnummer (nyckel matchklocka_nrfix_v1_<händelse-id>, delas via localStorage eller LAN-hubben).
    Samma utvisning (event-id) får det numret i händelselistan, utvisningslistan (pens) och utsläppta (pgone); tid och kvittning rörs inte. e.nrTs hindrar att samma korrigering tillämpas två gånger. */
 (()=>{const P='matchklocka_nrfix_v1_';
 function one(id,f){const s=MK.state;if(!s||!f)return false;const nr=String(parseInt(f.nr,10)),e=(s.ev||[]).find(x=>x.id===id);

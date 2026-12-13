@@ -15,6 +15,9 @@ Första utgåvan med synliga versionsnummer på alla moduler, rapport till admin
 
 ## Moduler
 
+### Klocka v1.8.13 – 13 december 2026
+Ny ruta Spelarbilder i kontrollvyn, under Match (swehockey): ladda upp hemmalagets spelarbilder som flera bildfiler döpta efter tröjnummer (till exempel 17.jpg, 17.png) eller en zip med sådana. Bilderna skalas till 300 px, sparas i webbläsaren och speglas till övriga enheter av LAN-synken (nyckeln speakerapp_lineup_fotos_v1), och visas i Speakers flik Spelare. Rutan visar vilka spelare i hemmalagets laglista som saknar bild och har knappar för att ta bort en bild eller alla.
+
 ### Klocka v1.8.12 – 10 december 2026
 Kontrollvyn: Paketet som centreras är nu vänsterlagets vänsterkant (rubrik/etiketter) till och med högerlagets fält för utvisningsminuter. Utvisa och Ångra räknas inte längre in, så layouten står still när Ångra visas eller försvinner. Lagdelarna ligger i två kolumner (vänster upp till 540 px, höger 344 px, 12 px emellan) som är centrerade i plattan, så paketets mitt ligger på mittpunkten mellan START:s vänsterkant och AVBRYT:s högerkant på alla bredder där lagdelarna ligger sida vid sida. Mellanrummet mellan vänster lags Utvisa och höger lags rubrik är cirka 126 px på breda skärmar (tidigare cirka 256 px); 1024–1099 px är vänster kolumn smalare (470 px) så att höger Utvisa får plats, och mellanrummet blir där cirka 56 px. Höger lags Utvisa och Ångra får sticka ut till höger om tidsfältet från 1024 px; under 1024 px faller de ner under fälten som tidigare vid smala bredder. Höger Ångra ligger under Utvisa 1024–1269 px och till höger om Utvisa från 1270 px. Skriptet och --ts-förskjutningen från v1.8.10/v1.8.11 är borttagna; placeringen görs bara med CSS. Rättningen av versionsbrickan från v1.8.11 är kvar. Staplat läge (upp till 800 px) oförändrat.
 
@@ -84,6 +87,9 @@ Timeout-längden går att ställa in (standard 30 s) i en egen utfällbar meny u
 ### Klocka v1.0 – 2 december 2026
 Matchklocka med startruta där man söker dagens matcher på lagnamn, eller anger matchnummer. Synklampa, recall, utvisningar och serieförval.
 
+### Speaker v1.5 – 13 december 2026
+Hubbens Speaker hämtar nu laglistan från Klockan (Match swehockey) i stället för att göra en egen hämtning från Swehockey med matchnummer. När Klockan hämtar en ny match eller en ny laglista bygger Speaker om sig själv (inte medan du skriver i ett fält). Har Klockan ingen match eller ingen laglista än visar Speaker ett tydligt meddelande och behåller det den visade. Hemmalagets spelarbild visas bredvid statistiken i fliken Spelare (bilderna laddas upp i Klocka, ruta Spelarbilder), och fliken Spelare visas även utan seriestatistik om det finns bilder. Rättat: målvakter visade 'undefined' i fliken Spelare – nu visas räddningsprocent, mål per match, matcher och nollor.
+
 ### Speaker v1.4 – 13 december 2026
 Mål och Utvisning: Enter i ett fält flyttar nu till nästa fält, precis som Tab. Tidigare tog spelarväljaren emot Enter i nummerfälten och lämnade fokus tomt, så man fick klicka eller trycka Tab för att komma vidare. Enter i sista fältet (tiden för bortalaget) sparar till protokollet, som Enter i tidsfälten gjorde tidigare. I hemmalagets tidsfält i Mål går Enter nu vidare till bortalagets målskytt i stället för att spara direkt. Ctrl+Enter sparar som förut.
 
@@ -98,6 +104,9 @@ Fliken Utvisning och fliken Protokoll: händelserna visas nu under rubriker per 
 
 ### Speaker v1.0 – 2 december 2026
 Hubbens Speaker: laguppställning, mål, utvisningar och protokoll, synkad med Klockan.
+
+### Speaker fristående v1.6 – 13 december 2026
+Fliken Spelare visas alltid och har längst ned en egen uppladdning av spelarbilder (Spelarbilder – ladda upp): flera bildfiler döpta efter tröjnummer (till exempel 17.jpg, 17.png) eller en zip. Bilderna skalas till 300 px, sparas bara i den här webbläsaren (ingen koppling till hubben), matchas mot den inlästa laglistan för laget du väljer och visas bredvid statistiken. Det går att se vilka spelare som saknar bild och att ta bort en bild eller alla. Rättat: målvakter visade 'undefined' i fliken Spelare – nu visas räddningsprocent, mål per match, matcher och nollor.
 
 ### Speaker fristående v1.5 – 13 december 2026
 Mål och Utvisning: Enter i ett fält flyttar nu till nästa fält, precis som Tab. Tidigare tog spelarväljaren emot Enter i nummerfälten och lämnade fokus tomt, så man fick klicka eller trycka Tab för att komma vidare. Enter i sista fältet (tiden för bortalaget) sparar till protokollet, som Enter i tidsfälten gjorde tidigare. I hemmalagets tidsfält i Mål går Enter nu vidare till bortalagets målskytt i stället för att spara direkt. Ctrl+Enter sparar som förut.

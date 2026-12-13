@@ -369,7 +369,7 @@ input{border:1px solid #444}input:focus{outline:none;border-color:#444;box-shado
 #vP>.lbl{border-bottom:1px solid #444;padding-bottom:4px}#roster b{color:#fff}
 .bar button{background:#2a2a2a;border:1px solid #444}.tm button{border-color:#444}
 .stb button{font-size:26px;padding:12px 28px;border:1px solid #444;background:#222;color:#fff;border-radius:10px;font-weight:800}.stb button.on{background:#16301b;color:#fff;border:3px solid #2ECC40;border-radius:12px;font-weight:900}
-#sc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}#sc .c{background:#151515;border:1px solid #333;border-radius:12px;padding:12px 16px}#sc .k{font-size:20px;color:#bbb;font-weight:700}#sc .v{font-size:64px;font-weight:900;line-height:1.05}#sc .d{font-size:22px;color:#ddd}#smatch{margin:18px 0 0}#smatch .sh{font-size:20px;font-weight:800;letter-spacing:1px;color:#fff;margin:0 0 10px}#smatch .sg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}#smatch .c{background:#151515;border:1px solid #333;border-radius:12px;padding:12px 16px}#smatch .k{font-size:20px;color:#bbb;font-weight:700}#smatch .v{font-size:64px;font-weight:900;line-height:1.05}#smatch .d{font-size:22px;color:#ddd}#smatch .miss{color:#888;font-size:18px;font-weight:600}
+#sc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}#sc .c{background:#151515;border:1px solid #333;border-radius:12px;padding:12px 16px}#sc .k{font-size:20px;color:#bbb;font-weight:700}#sc .v{font-size:64px;font-weight:900;line-height:1.05}#sc .d{font-size:22px;color:#ddd}#sc .c.ph{grid-row:span 2;display:flex;align-items:center;justify-content:center;padding:8px}#sc .c.ph img{max-width:100%;max-height:280px;border-radius:8px}#smatch{margin:18px 0 0}#smatch .sh{font-size:20px;font-weight:800;letter-spacing:1px;color:#fff;margin:0 0 10px}#smatch .sg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}#smatch .c{background:#151515;border:1px solid #333;border-radius:12px;padding:12px 16px}#smatch .k{font-size:20px;color:#bbb;font-weight:700}#smatch .v{font-size:64px;font-weight:900;line-height:1.05}#smatch .d{font-size:22px;color:#ddd}#smatch .miss{color:#888;font-size:18px;font-weight:600}
 .per{display:flex;gap:10px}.per button{font-size:24px;padding:8px 22px;min-width:70px;border:1px solid #444;background:#222;color:#fff;border-radius:8px;font-weight:800}.per button.on{background:#333;border-color:#444}.perLocked{pointer-events:none}.perLive{display:flex;align-items:center}.perNow{display:inline-block;font-size:24px;padding:8px 22px;min-width:70px;border:1px solid #444;background:#333;color:#fff;border-radius:8px;font-weight:800;text-align:center}body.fromClk .perRow{display:none!important}#hPer{flex:0 0 auto;order:9;align-self:center}#hPer[hidden]{display:none!important}#hPer:not([hidden]){margin-left:auto;display:flex;align-items:center}#hPer:not([hidden])+#hClk{margin-left:12px}#hPer .perNow{font-size:28px;padding:6px 14px;min-width:52px;line-height:1.1}@media(max-width:700px){#hPer .perNow{font-size:22px;padding:5px 10px;min-width:44px}}
 .tt{font-size:40px!important}#save{background:#16301b;color:#fff;border:3px solid #2ECC40}
 .pbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.pbar button{font-size:20px;padding:12px 18px;border-radius:10px;border:1px solid #444;background:#2a2a2a;color:#fff;font-weight:700}#vL .pbar{display:block;width:100%;margin:0}#lclr{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;box-sizing:border-box;min-height:64px;margin:10px 0 6px;padding:12px 16px;font-size:22px;font-weight:900;background:#2a2a2a;color:#fff;border:1px solid #444;border-radius:12px;font-family:inherit;-webkit-tap-highlight-color:transparent;cursor:pointer}#rsum{font-size:22px;color:#bbb;margin-left:10px}
@@ -386,13 +386,98 @@ input{border:1px solid #444}input:focus{outline:none;border-color:#444;box-shado
 .tabs button{flex:1 1 0!important;min-width:0;min-height:44px!important;padding:6px 2px!important;font-size:15px!important;border-radius:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tabs button.on{background:#333;border-color:#FFB000}.tabs .tl,.tabs small{display:none!important}.tabs .ts{display:inline}#toast{left:10px;right:10px;bottom:10px;font-size:18px}}
 </style>
+<script>/* Spelarbilder (HOC-88): filer namngivna efter tröjnummer (17.jpg, 17.png) eller en zip med sådana. Skalas till max 300 px (JPEG) och sparas som data-URL i localStorage.
+   Allt sker i webbläsaren – ingen CDN, ingen server. Matchas mot laglistans nummer. */
+(function(){'use strict';if(window.SPFOTO)return;
+var KEY='speakerapp_lineup_fotos_demo_v1',MAXD=300,Q=0.85;
+var norm=function(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'')};
+var raw=null,cache=null;
+function load(){var r=null;try{r=localStorage.getItem(KEY)}catch(e){}if(cache&&r===raw)return cache;raw=r;var o=null;try{o=JSON.parse(r)}catch(e){}if(!o||typeof o!=='object'||!o.photos||typeof o.photos!=='object')o={v:1,club:'',photos:{},ts:0};cache=o;return o}
+function save(o){o.v=1;o.ts=Date.now();var s=JSON.stringify(o);localStorage.setItem(KEY,s);raw=s;cache=o}
+function count(){return Object.keys(load().photos).length}
+function teamIdx(names,club){var c=norm(club);if(!c)return -1;var nn=names.map(norm),i=nn.indexOf(c);if(i>=0)return i;for(i=0;i<nn.length;i++){if(nn[i]&&(nn[i].indexOf(c)>=0||c.indexOf(nn[i])>=0))return i}return -1}
+function url(no,t,names){var o=load(),u=o.photos[String(parseInt(no,10))];if(!u)return null;var ix=teamIdx(names||[],o.club);return(ix<0?t===0:ix===t)?u:null}
+var MIME={jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',gif:'image/gif',heic:'image/heic',heif:'image/heif',avif:'image/avif',bmp:'image/bmp'};
+function mimeOf(n){var m=/\.([a-z0-9]+)$/i.exec(n||'');return m?MIME[m[1].toLowerCase()]||null:null}
+function numFromName(p){var b=String(p||'').split(/[\\/]/).pop().replace(/\.[^.]+$/,'');var m=/^\D*?(\d{1,2})\D*$/.exec(b);return m?String(+m[1]):null}
+async function zipEntries(buf){var u=new Uint8Array(buf),dv=new DataView(buf),e=-1;
+ for(var i=u.length-22;i>=Math.max(0,u.length-22-65535);i--){if(dv.getUint32(i,true)===0x06054b50){e=i;break}}
+ if(e<0)throw new Error('inte en giltig zip-fil');
+ var n=dv.getUint16(e+10,true),cd=dv.getUint32(e+16,true),out=new Map(),p=cd;
+ if(n===0xFFFF||cd===0xFFFFFFFF)throw new Error('Zip64 stöds inte');
+ for(var k=0;k<n;k++){if(p+46>u.length||dv.getUint32(p,true)!==0x02014b50)throw new Error('skadad zip-katalog');
+  var method=dv.getUint16(p+10,true),csize=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),lho=dv.getUint32(p+42,true);
+  out.set(new TextDecoder().decode(u.subarray(p+46,p+46+nl)),{method:method,csize:csize,lho:lho});p+=46+nl+xl+cl}
+ return{u:u,dv:dv,out:out}}
+async function zipRead(z,name){var en=z.out.get(name);if(!en)return null;var u=z.u,dv=z.dv,h=en.lho;
+ if(h+30>u.length||dv.getUint32(h,true)!==0x04034b50)throw new Error('skadad zip-fil');
+ var start=h+30+dv.getUint16(h+26,true)+dv.getUint16(h+28,true),data=u.subarray(start,start+en.csize);
+ if(en.method===0)return data;
+ if(en.method===8){if(typeof DecompressionStream!=='function')throw new Error('webbläsaren kan inte packa upp zip – ladda upp bilderna direkt');
+  var s=new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));return new Uint8Array(await new Response(s).arrayBuffer())}
+ throw new Error('okänd komprimering ('+en.method+')')}
+async function scale(blob){var bmp=null;
+ try{bmp=await createImageBitmap(blob,{imageOrientation:'from-image'})}catch(e){try{bmp=await createImageBitmap(blob)}catch(e2){bmp=null}}
+ var closeUrl=null;
+ if(!bmp){bmp=await new Promise(function(ok,no){var u=URL.createObjectURL(blob),im=new Image();closeUrl=u;im.onload=function(){ok(im)};im.onerror=function(){no(new Error('kunde inte läsa bilden'))};im.src=u})}
+ var w=bmp.width||bmp.naturalWidth,h=bmp.height||bmp.naturalHeight;if(!w||!h)throw new Error('tom bild');
+ var k=Math.min(1,MAXD/Math.max(w,h)),cw=Math.max(1,Math.round(w*k)),ch=Math.max(1,Math.round(h*k)),c=document.createElement('canvas');c.width=cw;c.height=ch;
+ var g=c.getContext('2d');g.fillStyle='#202020';g.fillRect(0,0,cw,ch);g.imageSmoothingQuality='high';g.drawImage(bmp,0,0,cw,ch);
+ if(bmp.close)bmp.close();if(closeUrl)URL.revokeObjectURL(closeUrl);
+ return c.toDataURL('image/jpeg',Q)}
+async function addFiles(list,club,prog){var res={ok:[],bad:[],skip:[]},items=[];
+ for(var fi=0;fi<list.length;fi++){var f=list[fi],n=f.name||'';
+  if(/\.zip$/i.test(n)||/zip/.test(f.type||'')){
+   try{var z=await zipEntries(await f.arrayBuffer());
+    for(var ent of z.out.keys()){if(/\/$/.test(ent)||/(^|\/)(__MACOSX\/|\._)/.test(ent)||!mimeOf(ent))continue;var d=await zipRead(z,ent);items.push({name:ent,blob:new Blob([d],{type:mimeOf(ent)})})}}
+   catch(e){res.bad.push(n+': '+e.message)}}
+  else if(mimeOf(n)||/^image\//.test(f.type||''))items.push({name:n,blob:f});else res.skip.push(n)}
+ var o=load(),draft={v:1,club:o.club,photos:Object.assign({},o.photos),ts:o.ts},i=0;
+ for(var it of items){i++;if(prog)prog(i,items.length);var no=numFromName(it.name);if(no==null){res.skip.push(it.name);continue}
+  try{draft.photos[no]=await scale(it.blob);res.ok.push(no)}catch(e){res.bad.push(it.name+': '+e.message)}}
+ if(res.ok.length){if(club)draft.club=club;save(draft)}
+ return res}
+function setClub(c){var o=load(),d={v:1,club:c,photos:o.photos,ts:o.ts};save(d)}
+function remove(no){var o=load();if(!(String(no) in o.photos))return;var p=Object.assign({},o.photos);delete p[String(no)];save({v:1,club:o.club,photos:p,ts:o.ts})}
+function clear(){var o=load();save({v:1,club:o.club,photos:{},ts:o.ts})}
+var CSS='.spf{font-size:16px;color:#ddd}.spf .spfh{font-size:20px;font-weight:800;color:#fff;margin:0 0 6px}.spf .spfr{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:6px 0}.spf .spfst{color:#bbb;font-size:14px}.spf .spfm{margin:8px 0;font-size:15px;color:#FFB000}.spf .spfm.ok{color:#7ddc7d}.spf .spfg{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.spf .spft{position:relative;width:78px;background:#151515;border:1px solid #333;border-radius:8px;padding:4px;text-align:center}.spf .spft img{width:70px;height:92px;object-fit:cover;border-radius:4px;display:block}.spf .spft b{display:block;font-size:16px;color:#fff}.spf .spft small{display:block;font-size:11px;color:#aaa;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.spf .spft.x{border-color:#AF2E32}.spf .spft button{position:absolute;right:2px;top:2px;width:22px;height:22px;padding:0;line-height:1;border-radius:11px;font-size:15px;background:#000a;color:#fff;border:1px solid #666}.spf select{font-size:16px}';
+function panel(root,opt){
+ if(!document.getElementById('spfCss')){var st=document.createElement('style');st.id='spfCss';st.textContent=CSS;document.head.appendChild(st)}
+ root.innerHTML='<div class="spf"><div class="spfh">'+(opt.title||'Spelarbilder')+'</div><div style="color:#aaa;font-size:14px">Filer namngivna efter tröjnummer (17.jpg, 17.png …) eller en zip med sådana. Skalas till 300 px och sparas i den här webbläsaren.</div><div class="spfr"><button type="button" class="spfup">Ladda upp bilder eller zip…</button><input type="file" class="spffile" multiple accept="image/*,.zip,application/zip" hidden><span class="spfcl"></span><span class="spfst"></span></div><div class="spfm"></div><div class="spfg"></div><div class="spfr"><button type="button" class="spfclr">Ta bort alla bilder</button></div></div>';
+ var q=function(c){return root.querySelector('.'+c)},btn=q('spfup'),fi=q('spffile'),st=q('spfst'),mm=q('spfm'),gg=q('spfg'),cl=q('spfcl'),clr=q('spfclr'),sel=null,last='';
+ if(opt.clubs){sel=document.createElement('select');cl.appendChild(document.createTextNode('Bilderna gäller lag: '));cl.appendChild(sel);sel.onchange=function(){try{setClub(sel.value)}catch(e){}refresh()}}
+ function names(){return opt.clubs?opt.clubs():[]}
+ function curClub(){var o=load();if(sel)return sel.value||o.club;return opt.clubName?(opt.clubName()||o.club):o.club}
+ function refresh(force){var o=load(),club=sel?(sel.value||o.club):(o.club||(opt.clubName&&opt.clubName())||''),R=opt.roster?opt.roster(club):[];
+  var sg=o.ts+'|'+club+'|'+R.map(function(p){return p.no+p.name}).join(',')+'|'+(sel?names().join(','):'');if(!force&&sg===last)return;last=sg;
+  if(sel){var nn=names(),keep=o.club||sel.value;sel.innerHTML='';nn.forEach(function(n){var op=document.createElement('option');op.textContent=n;op.value=n;sel.appendChild(op)});var ix=teamIdx(nn,keep);sel.value=nn[ix<0?0:ix]||''}
+  else cl.textContent=club?'Bilderna gäller: '+club:'';
+  var nos=Object.keys(o.photos).sort(function(a,b){return a-b}),inR=new Map(R.map(function(p){return[String(parseInt(p.no,10)),p.name]}));
+  gg.innerHTML='';nos.forEach(function(n){var d=document.createElement('div');d.className='spft'+(R.length&&!inR.has(n)?' x':'');var im=document.createElement('img');im.src=o.photos[n];im.alt='';var b=document.createElement('b');b.textContent='#'+n;var s=document.createElement('small');s.textContent=inR.has(n)?inR.get(n):(R.length?'ej i laglistan':'');var x=document.createElement('button');x.type='button';x.textContent='×';x.title='Ta bort bild '+n;x.onclick=function(){remove(n);refresh(true);if(opt.onChange)opt.onChange()};d.appendChild(im);d.appendChild(b);d.appendChild(s);d.appendChild(x);gg.appendChild(d)});
+  if(!nos.length){mm.className='spfm';mm.textContent=R.length?'Inga bilder uppladdade än – '+R.length+' spelare i laglistan saknar bild.':'Inga bilder uppladdade än.'}
+  else if(!R.length){mm.className='spfm';mm.textContent=nos.length+' bilder sparade. Ingen laglista att jämföra med än.'}
+  else{var miss=R.filter(function(p){return!o.photos[String(parseInt(p.no,10))]});
+   if(!miss.length){mm.className='spfm ok';mm.textContent='Alla '+R.length+' spelare i laglistan har bild.'}
+   else{mm.className='spfm';mm.textContent='Saknar bild ('+miss.length+' av '+R.length+'): '+miss.map(function(p){return'#'+parseInt(p.no,10)+' '+p.name}).join(' · ')}}
+  clr.disabled=!nos.length}
+ btn.onclick=function(){fi.value='';fi.click()};
+ fi.onchange=async function(){var fl=[].slice.call(fi.files||[]);if(!fl.length)return;btn.disabled=true;st.style.color='#bbb';st.textContent='Läser in…';
+  try{var r=await addFiles(fl,curClub(),function(i,n){st.textContent='Skalar bild '+i+' av '+n+'…'});
+   st.style.color=r.bad.length?'#FF6B70':'#7ddc7d';st.textContent=r.ok.length+' bilder sparade'+(r.skip.length?' · '+r.skip.length+' hoppades över (inget nummer i filnamnet): '+r.skip.slice(0,4).join(', ')+(r.skip.length>4?' …':''):'')+(r.bad.length?' · fel: '+r.bad.join('; '):'')}
+  catch(e){st.style.color='#FF6B70';st.textContent='Kunde inte spara: '+(e&&e.name==='QuotaExceededError'?'webbläsarens lagringsutrymme är fullt – ta bort bilder först.':e.message)}
+  btn.disabled=false;refresh(true);if(opt.onChange)opt.onChange()};
+ clr.onclick=function(){if(!confirm('Ta bort alla spelarbilder?'))return;clear();st.style.color='#bbb';st.textContent='Alla bilder borttagna.';refresh(true);if(opt.onChange)opt.onChange()};
+ addEventListener('storage',function(e){if(e.key===KEY)refresh()});
+ refresh(true);return{refresh:refresh}}
+window.SPFOTO={key:KEY,load:load,save:save,count:count,url:url,teamIdx:teamIdx,addFiles:addFiles,remove:remove,clear:clear,panel:panel,numFromName:numFromName,setClub:setClub};
+})();</script>
 <script>
 let D={"id": "1116171", "refs": [{"role": "Huvuddomare", "name": "Christer Sjöberg", "town": ""}, {"role": "Linjedomare", "name": "Franziska Stocker", "town": ""}, {"role": "Linjedomare", "name": "Philip Eriksson", "town": ""}], "title": "PIT - LSK (Line Up)", "lag": "U18", "u18": true, "date": "2026-11-29", "teams": [{"name": "Piteå HC", "color": "Red", "players": [{"no": "31", "first": "Edwin", "last": "Fredriksson", "pos": "Målvakt", "line": ""}, {"no": "1", "first": "Egon", "last": "Öberg", "pos": "Målvakt", "line": ""}, {"no": "66", "first": "Viggo", "last": "Lagerbom", "pos": "Back", "line": "Line 1"}, {"no": "52", "first": "Oliver", "last": "Dahlbäck", "pos": "Back", "line": "Line 1"}, {"no": "71", "first": "Lukas", "last": "Waaranperä", "pos": "Forward", "line": "Line 1"}, {"no": "41", "first": "Elias", "last": "Lundmark", "pos": "Forward", "line": "Line 1"}, {"no": "21", "first": "Erik", "last": "Bergman", "pos": "Forward", "line": "Line 1"}, {"no": "10", "first": "Max", "last": "Risberg", "pos": "Back", "line": "Line 2"}, {"no": "18", "first": "Alfred", "last": "Kjerrulf", "pos": "Back", "line": "Line 2"}, {"no": "22", "first": "Isaac", "last": "Holmgren", "pos": "Forward", "line": "Line 2"}, {"no": "9", "first": "Ville", "last": "Wimander", "pos": "Forward", "line": "Line 2"}, {"no": "91", "first": "Ludvig", "last": "Hansen", "pos": "Forward", "line": "Line 2"}, {"no": "11", "first": "Hampus", "last": "Karlsson", "pos": "Back", "line": "Line 3"}, {"no": "7", "first": "Joel", "last": "Ljungstedt", "pos": "Back", "line": "Line 3"}, {"no": "89", "first": "Svante", "last": "Borgeryd", "pos": "Forward", "line": "Line 3"}, {"no": "26", "first": "Jeronimo", "last": "Johansson", "pos": "Forward", "line": "Line 3"}, {"no": "27", "first": "Herman", "last": "Ebermark", "pos": "Forward", "line": "Line 3"}, {"no": "19", "first": "Liam", "last": "Eriksson", "pos": "Forward", "line": "Line 4"}, {"no": "4", "first": "Melker", "last": "Hurtig", "pos": "Forward", "line": "Line 4"}, {"no": "15", "first": "Frans", "last": "Öberg", "pos": "Forward", "line": "Line 4"}], "coaches": ["Head Coach: Fredriksson, Jens", "Assistant Coach: Nyström, Anders"]}, {"name": "Lycksele SK", "color": "Green", "players": [{"no": "1", "first": "Alexander", "last": "Hedman", "pos": "Målvakt", "line": ""}, {"no": "35", "first": "Helge", "last": "Bölenius", "pos": "Målvakt", "line": ""}, {"no": "8", "first": "Oskar", "last": "Bertilsson", "pos": "Back", "line": "Line 1"}, {"no": "5", "first": "Vidar", "last": "Högberg", "pos": "Back", "line": "Line 1"}, {"no": "16", "first": "Arvid", "last": "Nyman", "pos": "Forward", "line": "Line 1"}, {"no": "11", "first": "Wilmer", "last": "Wännberg", "pos": "Forward", "line": "Line 1"}, {"no": "21", "first": "Eliaz", "last": "Stenvall Holmlund", "pos": "Forward", "line": "Line 1"}, {"no": "23", "first": "Axel", "last": "Bygden", "pos": "Back", "line": "Line 2"}, {"no": "10", "first": "Elias", "last": "Aljowi", "pos": "Back", "line": "Line 2"}, {"no": "20", "first": "Bror", "last": "Söder Jonsson", "pos": "Forward", "line": "Line 2"}, {"no": "17", "first": "Elmer", "last": "Arvidsson", "pos": "Forward", "line": "Line 2"}, {"no": "18", "first": "Molle", "last": "Munter", "pos": "Forward", "line": "Line 2"}, {"no": "19", "first": "Pontus", "last": "Löfgren", "pos": "Back", "line": "Line 3"}, {"no": "12", "first": "Edvin", "last": "Murbäck", "pos": "Back", "line": "Line 3"}, {"no": "14", "first": "Halvar", "last": "Ivebo", "pos": "Forward", "line": "Line 3"}, {"no": "4", "first": "Liam", "last": "Lindström", "pos": "Forward", "line": "Line 3"}, {"no": "6", "first": "Melvin", "last": "Lindberg", "pos": "Forward", "line": "Line 3"}, {"no": "24", "first": "Andre", "last": "Linder", "pos": "Forward", "line": "Line 4"}, {"no": "25", "first": "Charlie", "last": "Granberg Bäckström", "pos": "Forward", "line": "Line 4"}, {"no": "22", "first": "William", "last": "Hedman", "pos": "Forward", "line": "Line 4"}], "coaches": ["Head Coach: Larsson, Kristian", "Assistant Coach: Wännberg, Peter"]}], "fetched": "2026-11-29 14:30", "gid": "1116171", "time": "15:30", "arena": "Isstadion LF Arena", "shots": null, "next": null, "next_away": null};const D0=D;
 /* Officiell line-up-ordning (swehockey): målvakter, femma 1–4 (backar, forwards), övriga. Speglat bortalag normaliseras som i speaker.py. */
 const LUORD=t=>{const P=t.players,ln=x=>parseInt(String(x.line||'').replace(/\D/g,''))||0,gk=P.filter(x=>x.pos==='Målvakt'),sk=P.filter(x=>x.pos!=='Målvakt'&&x.line),ex=P.filter(x=>x.pos!=='Målvakt'&&!x.line);
  if(sk.length>1&&ln(sk[0])>ln(sk[sk.length-1])){sk.reverse();gk.reverse()}
  if(t._num){const r=x=>x.pos==='Back'?0:1;sk.sort((a,b)=>ln(a)-ln(b)||r(a)-r(b))}t.players=gk.concat(sk,ex);delete t._num;return t};
-const LAG=D0.lag||(D0.u18?'U18':'A');const OVK='speakerapp_override_'+LAG.toLowerCase();D=(()=>{try{const o=JSON.parse(localStorage.getItem(OVK));if(o&&o.teams&&o.teams.length>1){if(!o.demo&&String(o.gid||o.id)===String(D0.gid||D0.id))return D0;o.teams.forEach(t=>{(t.players||[]).forEach(p=>{if(/^\d+$/.test(p.line||''))p.line='Line '+p.line});t._num=1;LUORD(t)});return o}}catch(e){}return D0})();try{window.D=D;window.OVK=OVK}catch(e){}let T=0,V='G';
+const LAG=D0.lag||(D0.u18?'U18':'A');const OVK='speakerapp_override_'+LAG.toLowerCase();D=(()=>{try{const o=JSON.parse(localStorage.getItem(OVK));if(o&&o.teams&&o.teams.length>1){if(!o.demo&&!o.klocka&&String(o.gid||o.id)===String(D0.gid||D0.id))return D0;o.teams.forEach(t=>{(t.players||[]).forEach(p=>{if(/^\d+$/.test(p.line||''))p.line='Line '+p.line});t._num=1;LUORD(t)});return o}}catch(e){}return D0})();try{window.D=D;window.OVK=OVK}catch(e){}let T=0,V='G';
 const $=id=>document.getElementById(id);
 const S=D.teams.map(()=>({g:['','',''],p:['',''],t:['',''],y:''}));
 const NM=i=>{const w=D.teams[i].name.trim().split(/\s+/);return w.length>1&&/^(SK|IF|IK|BK|IFK|AIK|HC|HK)$/.test(w[0])?w[1]:w[0]};
@@ -417,7 +502,7 @@ function setView(v){V=v;$('vG').style.display=v=='G'?'':'none';$('vM').style.dis
 function roster(){const rl=i=>'<div><b>'+(i?'BORTA · ':'HEMMA · ')+NM(i)+'</b>'+D.teams[i].players.slice().sort((a,b)=>a.no-b.no).map(p=>`<div>${p.no} – ${p.first} ${p.last}</div>`).join('')+'</div>';$('roster').classList.toggle('two',V=='M');if(V=='M'){$('roster').innerHTML=D.teams.map((t,i)=>rl(i)).join('');return}$('roster').innerHTML='<b>'+NM(T)+'</b>'+D.teams[T].players.slice().sort((a,b)=>a.no-b.no).map(p=>`<div>${p.no} – ${p.first} ${p.last}</div>`).join('')}
 function clr(){if(V=='R'||V=='L')return;if(V=='M'){S.forEach(q=>q.g=['','','']);TG.fill('');render();return}if(V=='G')TG[T]='';if(V=='P')TP.fill('');if(V=='S'){SS.v='';$('s0').value='';srender();return}if(V=='G')S[T].g=['','',''];else S.forEach(q=>{q.p=['',''];q.t=['',''];q.y=''});render()}
 
-let K3=0;const HAS=D.teams.some(t=>t.stats&&Object.keys(t.stats).length);const GCOLS=true;const NT=D.teams.length+3+(HAS?1:0),IL=D.teams.length+1,IR=D.teams.length+2,MI=NT,NTA=NT+1;
+let K3=0;const HAS=D.teams.some(t=>t.stats&&Object.keys(t.stats).length)||!!(window.SPFOTO&&SPFOTO.count());const GCOLS=true;const NT=D.teams.length+3+(HAS?1:0),IL=D.teams.length+1,IR=D.teams.length+2,MI=NT,NTA=NT+1;
 function go(k){K3=(k+NTA)%NTA;if(K3==MI||(GCOLS&&K3<D.teams.length)){if(K3<D.teams.length)T=K3;K3=MI;setView('M');render();roster()}else if(K3<D.teams.length){T=K3;setView('G');render();roster()}else if(K3==D.teams.length)setView('P');else if(K3==IL){setView('L');lrender()}else if(K3==IR)setView('R');else{setView('S');srender()}[...$('tabs').children].forEach(b=>b.classList.toggle('on',+b.dataset.k==K3))}
 function tabOrd(){const o=[IL];if(GCOLS)o.push(MI);for(let i=GCOLS?D.teams.length:0;i<=D.teams.length;i++)o.push(i);o.push(IR);if(HAS)o.push(NT-1);return o}
 function goPos(d){const o=tabOrd(),p=o.indexOf(K3);go(o[(p+d+o.length)%o.length])}
@@ -549,13 +634,18 @@ function smatchPaint(){
   else h+='<div class="sg">'+rows.map(r=>'<div class="c"><div class="k">'+r[0]+'</div><div class="v">'+r[1]+'</div><div class="d">'+r[2]+'</div></div>').join('')+'</div>';
   el.innerHTML=h;
 }
-function srender(){[...$('stb').children].forEach((b,j)=>b.classList.toggle('on',j==SS.t));const v=SS.v,tm=D.teams[SS.t];$('s0').value=v;$('rs0').innerHTML=look(v,SS.t);
+function srender(){srender0();spPhoto()}
+function srender0(){[...$('stb').children].forEach((b,j)=>b.classList.toggle('on',j==SS.t));const v=SS.v,tm=D.teams[SS.t];$('s0').value=v;$('rs0').innerHTML=look(v,SS.t);
  const s=v&&tm.stats&&tm.stats[String(parseInt(v))];
  if(!v){$('sc').innerHTML='';smatchPaint();return}
  if(!s){$('sc').innerHTML=tm.players.find(p=>p.no==String(parseInt(v)))?'<div class="c"><div class="k">STATISTIK</div><div class="d miss">Ingen seriestatistik för spelaren</div></div>':'';smatchPaint();return}
+ if(s.gk){const u=x=>x==null?'–':x,mc=(c,k,v,d,st)=>'<div class="c"><div class="k">'+k+'</div><div class="v"'+(st?' style="'+st+'"':'')+'>'+v+'</div><div class="d">'+d+'</div></div>';
+  $('sc').innerHTML=mc(0,'RÄDDNINGS-%',u(s.svp)+(s.svp!=null?' %':''),u(s.sv)+' av '+u(s.soga)+' skott')+mc(0,'MÅL PER MATCH',u(s.gaa),u(s.ga)+' insläppta mål')+mc(0,'MATCHER',u(s.gpi),s.w!=null?s.w+' vinster · '+s.l+' förluster':'matcher i serien')+(s.so!=null?mc(0,'NOLLOR',s.so,'hållna nollor'):'')+mc(0,'MODERKLUBB',s.yc||'–',s.yc?'Eliteprospects':'okänd','font-size:'+((s.yc||'').length>14?30:44)+'px;line-height:1.15;padding:10px 0');smatchPaint();return}
  const fo=s.fow+s.fol;
  $('sc').innerHTML=`<div class="c"><div class="k">POÄNG I SERIEN</div><div class="v">${s.g}+${s.a}=${s.tp}</div><div class="d">${s.gp} matcher</div></div>`+`<div class="c"><div class="k">POÄNG I POWERPLAY</div><div class="v">${s.ppg+s.ppa}</div><div class="d">${s.ppg} PP-mål · ${s.ppa} PP-assist</div></div>`+`<div class="c"><div class="k">+/–</div><div class="v" style="color:${s.pm<0?'#FF6B70':'#fff'}">${s.pm>0?'+':''}${s.pm<0?'–'+(-s.pm):s.pm}</div><div class="d">+${s.pl} / –${s.mi}</div></div>`+`<div class="c"><div class="k">UTVISNINGSMINUTER</div><div class="v">${s.pim}</div><div class="d">PIM i serien</div></div>`+`<div class="c"><div class="k">VUNNA TEKNINGAR</div><div class="v">${fo?s.fow:'–'}</div><div class="d">${fo?`av ${fo} (${Math.round(100*s.fow/fo)} %)`:'inga tekningar'}</div></div>`+`<div class="c"><div class="k">MODERKLUBB</div><div class="v" style="font-size:${(s.yc||'').length>14?30:44}px;line-height:1.15;padding:10px 0">${s.yc||'–'}</div><div class="d">${s.yc?'Eliteprospects':'okänd'}</div></div>`;smatchPaint()}
-$('ssrc').textContent=D.stats_src?'Källa: '+D.stats_src:'';
+function spPhoto(){const v=SS.v,tm=D.teams[SS.t];if(!v||!tm||!window.SPFOTO)return;const no=String(parseInt(v,10));if(!tm.players.find(p=>String(parseInt(p.no,10))===no))return;const u=SPFOTO.url(no,SS.t,D.teams.map(t=>t.name));if(!u)return;$('sc').insertAdjacentHTML('afterbegin','<div class="c ph"><img alt="" src="'+u+'"></div>')}
+addEventListener('storage',e=>{if(window.SPFOTO&&e.key===SPFOTO.key&&V==='S')srender()});
+$('ssrc').textContent=(D.stats_src?'Källa: '+D.stats_src:'')+(window.SPFOTO&&SPFOTO.count()?(D.stats_src?' · ':'')+'Spelarbilder: '+SPFOTO.count()+' st (laddas upp i Klocka)':'');
 (function(){const bump=()=>{if(typeof V!=='undefined'&&V==='S'&&SS&&SS.v)smatchPaint()};
 addEventListener('storage',e=>{if(e.key&&/protokoll_|skott_v1|paisen_v1|matchklocka_(demo_)?state_v1/.test(e.key))bump()});
 try{['matchklocka','matchklocka_demo'].forEach(n=>{const bc=new BroadcastChannel(n);bc.onmessage=bump})}catch(e){}
@@ -1179,32 +1269,47 @@ g.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();$('lm
  ['speakerapp_override_'+LAG.toLowerCase(),'fullt_seen','tleft_seen'].forEach(k=>localStorage.getItem(k)!==null&&del.push(k));
  del.forEach(k=>localStorage.removeItem(k));sessionStorage.setItem('lmSyncMsg','Modulen nollställd ('+del.length+' poster rensade)');location.reload()}})();</script>
 <script>/* Synka mot matchklocka: ta matchklockans laddade match (gid) – laguppställning hämtas från swehockey i officiell ordning (LUORD), annars klockans laglistor i dess ordning. Mål/ställning följer klockans händelser som vanligt. */
-{const msg=$('lmMsg');$('lmS').onclick=async()=>{let S=null;try{S=JSON.parse(localStorage.getItem('matchklocka_demo_state_v1'))}catch(e){}
-  const gid=S&&S.gid?String(S.gid).replace(/\D/g,''):'';if(!gid){msg.textContent='Matchklockan har ingen match laddad – ladda en match i Klocka först.';return}
-  const sc=S.goals?' · ställning '+S.goals[0]+'–'+S.goals[1]+' (från klockan)':'';
-  const same=String(D.gid||D.id)===gid;
+{const msg=$('lmMsg'),CK='matchklocka_demo_state_v1',BCN='matchklocka_demo';
+ /* HOC-88: hubbens Speaker hämtar laglistan från Klockans state (rosters) – ingen egen Swehockey-hämtning. Följer Klockan live (storage/lansync/BroadcastChannel + var 5:e sekund). */
+ const rdS=()=>{try{return JSON.parse(localStorage.getItem(CK))}catch(e){return null}};
+ const gidOf=S=>S&&S.gid?String(S.gid).replace(/\D/g,''):'';
+ const rost=S=>{const R=S&&S.rosters;return Array.isArray(R)&&R.length>=2&&R[0]&&R[0].length&&R[1]&&R[1].length?R:null};
+ const tnm=(S,t)=>String((S.swName&&S.swName[t])||(t?S.away:S.home)||(t?'Borta':'Hemma'));
+ const nrm=s=>String(s||'').toLowerCase().replace(/[^a-z0-9åäö]+/g,'');
+ const pkey=q=>String(parseInt(q.no,10))+':'+String(q.name||'').trim().replace(/\s+/g,' ');
+ const sigOf=S=>{const R=rost(S),g=gidOf(S);return g&&R?g+'|'+[0,1].map(t=>tnm(S,t)).join('/')+'|'+R.map(l=>l.map(q=>pkey(q)+':'+(q.pos||'')+':'+(q.ln||0)).join(',')).join('/'):''};
+ const d0key=p=>String(parseInt(p.no,10))+':'+(String(p.first||'')+' '+String(p.last||'')).trim().replace(/\s+/g,' ');
+ const same0=S=>{const R=rost(S);if(!R||gidOf(S)!==String(D0.gid||D0.id))return false;return [0,1].every(t=>R[t].map(pkey).sort().join('|')===((D0.teams[t]||{}).players||[]).map(d0key).sort().join('|'))};
+ const PS={M:'Målvakt',B:'Back',F:'Forward'};
+ const build=S=>{const R=rost(S),g=gidOf(S),base=g===String(D0.gid||D0.id)?JSON.parse(JSON.stringify(D0)):null,n=new Date(),p=x=>String(x).padStart(2,'0');
+  const tm=[0,1].map(t=>{const N=tnm(S,t),w=base&&base.teams&&base.teams[t]&&nrm(base.teams[t].name)===nrm(N)?base.teams[t]:null,old=new Map(((w&&w.players)||[]).map(x=>[String(parseInt(x.no,10)),x]));
+   const pl=R[t].map(q=>{const a=String(q.name||'').trim().split(/\s+/),f=a.shift()||'',l=a.join(' '),o=old.get(String(parseInt(q.no,10)));
+    return Object.assign({},o||{},{no:String(q.no),first:f,last:l,pos:PS[q.pos]||q.pos||(o&&o.pos)||'',line:q.ln?'Line '+q.ln:((o&&o.line)||'')})});
+   const o=w||{name:N,coaches:[]};o.players=pl;return o});
+  const o=base||{id:g,gid:g,u18:D0.u18,lag:D0.lag,title:tm[0].name+' – '+tm[1].name,date:S.startDate||'',time:S.startTime||'',arena:'',refs:[],shots:[]};
+  o.teams=tm;o.klocka=sigOf(S);o.fetched=n.getFullYear()+'-'+p(n.getMonth()+1)+'-'+p(n.getDate())+' '+p(n.getHours())+':'+p(n.getMinutes())+' (från Klockans laglista)';return o};
+ const cur=()=>String(D.gid||D.id||''),lab=()=>D.teams.map(t=>t.name).join(' – ');
+ const act=()=>{const a=document.activeElement;return !!a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&a.id!=='s0'&&String(a.value||'').length>0};
+ const hsh=s=>{let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return String(h)};
+ const goReload=(m,o)=>{try{sessionStorage.setItem('lmSyncMsg',m)}catch(e){}if(o)localStorage.setItem(OVK,JSON.stringify(o));else localStorage.removeItem(OVK);msg.textContent=m+' – laddar om…';setTimeout(()=>location.reload(),400)};
+ const throttled=(k,force)=>{if(force)return false;const gk='spkFollow_'+k;let t=0;try{t=+sessionStorage.getItem(gk)||0}catch(e){}if(Date.now()-t<60000)return true;try{sessionStorage.setItem(gk,String(Date.now()))}catch(e){}return false};
+ const sync=force=>{const S=rdS(),g=gidOf(S);
+  if(!g){msg.textContent='Klockan har ingen match laddad – Speaker visar '+lab()+' ('+cur()+'). Ladda matchen i Klocka (Match swehockey) så följer laglistan med hit.';return}
+  const sc=S.goals?' · ställning '+S.goals[0]+'–'+S.goals[1]+' (från klockan)':'',same=cur()===g;
   if(S.demo&&window.MKDEMO){
-    if(D.demo&&same){msg.textContent='Följer demomatchen: '+gid+sc;sessionStorage.removeItem('lmSyncMsg');return}
-    const o=MKDEMO.speakerPayload();
-    const js=JSON.stringify(o);
-    try{if(localStorage.getItem(OVK)!==js)localStorage.setItem(OVK,js)}catch(e){}
-    sessionStorage.setItem('lmSyncMsg','DEMO · '+o.title);
-    msg.textContent='Synkad mot demomatchen: '+o.title+' – laddar om…';
-    setTimeout(()=>location.reload(),400);return}
-  if(same){msg.textContent='Synkad mot matchklockan: match '+gid+' (redan laddad)'+sc;sessionStorage.removeItem('lmSyncMsg');return}
-  if(gid===String(D0.gid||D0.id)){
-    if(localStorage.getItem(OVK)){localStorage.removeItem(OVK);msg.textContent='Synkad mot matchklockan: match '+gid+' – laddar om…';sessionStorage.setItem('lmSyncMsg','Synkad mot matchklockan: match '+gid+sc);setTimeout(()=>location.reload(),300)}
-    else{msg.textContent='Synkad mot matchklockan: match '+gid+' (inbakad)'+sc;sessionStorage.removeItem('lmSyncMsg')}
-    return}
-  sessionStorage.setItem('lmSyncMsg','Synkad mot matchklockan: match '+gid+sc);
-  let o;
-  msg.textContent='Hämtar match '+gid+' från swehockey…';
-  try{o=await window.__fetchLineup(gid)}catch(e){
-   const R=S.rosters||[];if(R.length<2||!R[0].length){sessionStorage.removeItem('lmSyncMsg');msg.textContent='Kunde inte hämta match '+gid+' ('+e.message+') och klockan saknar laglistor';return}
-   const PS={M:'Målvakt',B:'Back',F:'Forward'},n=new Date(),p=x=>String(x).padStart(2,'0');
-   const tm=[0,1].map(t=>({name:(t?S.away:S.home)||(t?'Borta':'Hemma'),players:R[t].map(q=>{const w=String(q.name||'').trim().split(/\s+/);return{no:String(q.no),first:w.shift()||'',last:w.join(' '),pos:PS[q.pos]||q.pos||'',line:q.line||''}}),coaches:[]}));
-   tm.forEach(LUORD);o={id:gid,gid,u18:D0.u18,lag:D0.lag,title:tm[0].name+' – '+tm[1].name,date:'',time:'',arena:'',refs:[],shots:[],teams:tm,manual:1,fetched:n.getFullYear()+'-'+p(n.getMonth()+1)+'-'+p(n.getDate())+' '+p(n.getHours())+':'+p(n.getMinutes())+' (från matchklockan)'}}
-  localStorage.setItem(OVK,JSON.stringify(o));msg.textContent='Synkad mot matchklockan: match '+gid+' – laddar om…';setTimeout(()=>location.reload(),400)};
+   if(D.demo&&same){msg.textContent='Följer demomatchen: '+g+sc;return}
+   if(!force&&(act()||throttled('d'+g,false)))return;
+   const o=MKDEMO.speakerPayload();goReload('DEMO · '+o.title,o);return}
+  const R=rost(S);
+  if(!R){msg.textContent='Klockan har match '+g+' men ingen laglista än – hämta matchen i Klocka (Match swehockey) så följer spelarna med hit. Speaker visar tills vidare '+lab()+' ('+cur()+').';return}
+  const sig=sigOf(S),n=R[0].length+R[1].length;
+  if(D.klocka===sig||(D===D0&&same0(S))){msg.textContent='Följer Klockan: match '+g+' – '+lab()+' · '+n+' spelare från Klockans laglista'+sc;return}
+  if(!force){if(act()){msg.textContent='Ny laglista från Klockan (match '+g+') väntar – lämna fältet du skriver i så uppdateras Speaker.';return}if(throttled(hsh(sig),false))return}
+  if(same0(S)){goReload('Följer Klockan: match '+g+' (inbakad laglista)'+sc,null);return}
+  goReload('Laglista från Klockan: match '+g+sc,build(S))};
+ window.__spkSync=sync;$('lmS').onclick=()=>sync(true);
+ try{const bc=new BroadcastChannel(BCN);bc.onmessage=()=>setTimeout(()=>sync(false),150)}catch(e){}
+ sync(false);
 {const m=sessionStorage.getItem('lmSyncMsg');if(m){sessionStorage.removeItem('lmSyncMsg');msg.textContent=m+' · '+msg.textContent}}}</script>
 <script>/* POWERBREAK/PAUS-remsa: smal gul remsa överst med nedräkning medan Klockas powerbreak (state.pb) eller periodpaus pågår. Läser matchklocka_demo_state_v1 (storage + BroadcastChannel). Gör inget utan Klocka. */
 (()=>{const KEY='matchklocka_demo_state_v1';let S=null,el=null;const rd=()=>{try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}};rd();
@@ -1470,13 +1575,11 @@ if($('ximpfile')){$('ximpbtn').onclick=()=>$('ximpfile').click();
 </script>
 <script>/* Hubbens Speaker (HOC-24): ingen manuell matchnummer-inmatning – Speaker följer Klockans match (matchklocka_demo_state_v1.gid) automatiskt.
    Raden Matchnummer/Ladda match tas bort här; fristående Speaker (make_fristaende.py tar bort alla skript som läser klockans state) behåller den.
-   När Klockan har en annan match än Speaker körs Synka mot matchklocka av sig själv (högst en gång per match och minut, så att en misslyckad hämtning inte loopar). */
+   HOC-88: laglistan läses ur Klockans state (rosters) – Speaker gör ingen egen Swehockey-hämtning. När Klockans match eller laglista ändras bygger Speaker om sig själv (högst en gång per laglista och minut). */
 (()=>{const KEY='matchklocka_demo_state_v1',$=i=>document.getElementById(i);
  const g=$('lmGid'),b=$('lmB');if(g){const lab=g.previousElementSibling;if(lab&&/Matchnummer/.test(lab.textContent))lab.remove();g.remove()}if(b)b.remove();['lmDemo','lmDemo2','lmDemoBar'].forEach(id=>{const el=$(id);if(el)el.remove()});
  const bx=$('lmBox');if(bx){const db=bx.querySelector('.lmDemoBox');if(db)db.remove();const h=bx.querySelector('h2');if(h)h.textContent='Match – följer Klockan';const gr=bx.querySelector('.lmRow')||bx.querySelector('div');if(gr)gr.style.gridTemplateColumns='auto auto 1fr';
-  if(!$('lmNote')){const n=document.createElement('div');n.id='lmNote';n.style.cssText='color:#888;font-size:13px;margin-top:6px';n.textContent='Matchnummer anges bara i Klocka. Synklampan längst ned visar om sidan har kontakt med hubben och samma match som Klockan.';bx.appendChild(n)}}
- const cur=()=>String(D.gid||D.id||''),kg=()=>{try{const s=JSON.parse(localStorage.getItem(KEY));return s&&s.gid?String(s.gid).replace(/\D/g,''):''}catch(e){return ''}};
- const msg=$('lmMsg');if(msg){const k=kg();if(k&&k===cur())msg.textContent='Följer Klockan: match '+k+' – '+D.teams.map(t=>t.name).join(' – ')+(D.fetched?' · Hämtad '+D.fetched.replace(' (manuell)',''):'');else if(!k)msg.textContent='Klockan har ingen match laddad – visar '+D.teams.map(t=>t.name).join(' – ')+' ('+cur()+'). Ladda matchen i Klocka.'}
- function follow(){const k=kg();if(!k||k===cur())return;const gk='spkFollow_'+k;let t=0;try{t=+sessionStorage.getItem(gk)||0}catch(e){}if(Date.now()-t<60000)return;try{sessionStorage.setItem(gk,String(Date.now()))}catch(e){}const s=$('lmS');if(s)s.click()}
- addEventListener('storage',e=>{if(e.key===KEY)follow()});setInterval(follow,5000);setTimeout(follow,800)})();</script>
+  if(!$('lmNote')){const n=document.createElement('div');n.id='lmNote';n.style.cssText='color:#888;font-size:13px;margin-top:6px';n.textContent='Matchnummer och laglista hämtas bara i Klocka – Speaker tar laglistan därifrån och uppdateras av sig själv. Synklampan längst ned visar om sidan har kontakt med hubben och samma match som Klockan.';bx.appendChild(n)}}
+ const go=()=>{if(window.__spkSync)window.__spkSync(false)};
+ addEventListener('storage',e=>{if(e.key===KEY)go()});setInterval(go,5000);setTimeout(go,800)})();</script>
 <script src="matchklocka/demo-match.js?v=20261202-0836"></script><footer id="demofoot">© 2026 Daniel Elfström · Demo</footer></body></html>

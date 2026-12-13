@@ -84,11 +84,17 @@ Timeout-längden går att ställa in (standard 30 s) i en egen utfällbar meny u
 ### Klocka v1.0 – 2 december 2026
 Matchklocka med startruta där man söker dagens matcher på lagnamn, eller anger matchnummer. Synklampa, recall, utvisningar och serieförval.
 
+### Speaker v1.2 – 13 december 2026
+Fliken Manus: när manuset är helt tomt visas nu formuläret NYTT BLOCK direkt under kategoriflikarna, så att man ser var man skriver utan att behöva scrolla. Tidigare låg det ett stort tomrum på cirka 470 px ovanför formuläret. När det finns block i manuset ser fliken ut som tidigare, med formuläret längst ner under blocken.
+
 ### Speaker v1.1 – 13 december 2026
 Fliken Utvisning och fliken Protokoll: händelserna visas nu under rubriker per period (Period 1, Period 2, Period 3, Övertid). Senaste perioden står överst och Period 1 längst ner, och inom varje period står händelserna i tidsordning med tidigast tid överst. Rubrik visas bara för perioder som har händelser. Placeringen styrs av period och tid, inte av när något registrerades, så en utvisning eller ett mål som tas bort och läggs in igen hamnar under rätt period på rätt plats i tiden. I Utvisning står bara tiden före spelaren, eftersom perioden står i rubriken.
 
 ### Speaker v1.0 – 2 december 2026
 Hubbens Speaker: laguppställning, mål, utvisningar och protokoll, synkad med Klockan.
+
+### Speaker fristående v1.3 – 13 december 2026
+Fliken Manus: när manuset är helt tomt visas nu formuläret NYTT BLOCK direkt under kategoriflikarna, så att man ser var man skriver utan att behöva scrolla. Tidigare låg det ett stort tomrum på cirka 470 px ovanför formuläret. När det finns block i manuset ser fliken ut som tidigare, med formuläret längst ner under blocken.
 
 ### Speaker fristående v1.2 – 13 december 2026
 Flikarna Utvisning och Protokoll: händelserna visas nu under rubriker per period (Period 1, Period 2, Period 3, Övertid). Senaste perioden står överst och Period 1 längst ner, och inom varje period står händelserna i tidsordning med tidigast tid överst. Rubrik visas bara för perioder som har händelser. Placeringen styrs av period och tid, inte av när något registrerades, så en utvisning eller ett mål som tas bort och läggs in igen hamnar under rätt period på rätt plats i tiden. I Utvisning står bara tiden före spelaren, eftersom perioden står i rubriken.

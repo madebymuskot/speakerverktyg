@@ -329,6 +329,9 @@ input[id^=xp]::-webkit-calendar-picker-indicator,#p0::-webkit-calendar-picker-in
 #vX .ximg-lg .ximg-bg{padding:28px 32px;border-radius:14px;max-width:min(92vw,900px);max-height:88vh;cursor:default}
 #vX .ximg-lg .ximg-bg img{max-width:min(86vw,860px);max-height:80vh;cursor:default}
 
+/* Tom Manus (inga block alls): formuläret för nytt block direkt under flikarna, utan det stora tomrummet. Med innehåll behålls marginalen. */
+#vX.xempty .xf{margin-top:16px}
+
 </style>
 <div class="xh">MANUS <small id="xcnt"></small></div>
 <div class="xs" id="xsub"></div>
@@ -1237,7 +1240,7 @@ const pick=c=>{if(c===cat)return;cat=c;try{localStorage.setItem(SEL,c)}catch(e){
 function closeLight(){const lg=$('xlight');if(lg)lg.hidden=true}
 function openLight(img){const lg=$('xlight'),pic=$('xlightimg');if(!lg||!pic||!img)return;srcOf(img).then(s=>{if(!s)return;pic.src=s;lg.hidden=false})}
 function fillImgs(root){(root||$('xlist')).querySelectorAll('img[data-img]').forEach(pic=>{const id=pic.getAttribute('data-img');const b=B.find(x=>x.img&&x.img.id===id);if(!b)return;srcOf(b.img).then(s=>{if(s)pic.src=s})})}
-function draw(){const L=$('xlist'),T=inCat(cat);L.innerHTML='';$('xcnt').textContent=B.length?B.length+' block totalt':'';
+function draw(){const L=$('xlist'),T=inCat(cat);L.innerHTML='';$('xcnt').textContent=B.length?B.length+' block totalt':'';if($('vX'))$('vX').classList.toggle('xempty',!B.length);
  [...$('xsub').children].forEach(b=>{b.classList.toggle('on',b.dataset.c===cat);b.querySelector('small').textContent=inCat(b.dataset.c).length});form();
  if(!T.length){L.appendChild(el('div','xe','Inga block i '+CN[cat]+' ännu. Skriv en rubrik och en text nedanför och tryck Lägg till block.'));return}
  T.forEach((b,i)=>{const k=el('div','xk');k.dataset.id=b.id;

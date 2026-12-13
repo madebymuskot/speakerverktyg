@@ -15,6 +15,9 @@ Första utgåvan med synliga versionsnummer på alla moduler, rapport till admin
 
 ## Moduler
 
+### Klocka v1.8.18 – 14 december 2026
+Utvisa-knappen (båda lagen) är grå och går inte att trycka på medan matchklockan går i P1–P3 eller förlängning, och Enter/genvägen i tidsrutan stoppas också. Den blir aktiv igen så fort klockan stannar: vid avblåsning, timeout, powerbreak, paus och nedräkning före matchstart. Gäller hub-demon och matchklocka.
+
 ### Klocka v1.8.17 – 14 december 2026
 Klocka: Esc fungerar som Avbryt. Esc stänger den översta öppna dialogen eller panelen (Nollställ match, Recall, timeout redan använd, Redigera tid, väljare för spelare och utvisningstid, Tvinga period). I ett textfält ångrar Esc det skrivna och lämnar fältet utan att påverka klockan. Annars gör Esc samma sak som AVBRYT-knappen: avbryter periodpaus, timeout, powerbreak eller nedräkningen före match. Esc finns nu i listan under Inställningar → Kortkommandon.
 

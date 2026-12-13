@@ -583,7 +583,8 @@ const ORD=D.teams.flatMap((t,i)=>['p'+2*i,'y'+i,'pt'+i]);
 ORD.forEach((id,n)=>{if(id.startsWith('pt'))return;const el=$(id),tm=+(id[0]=='p'?id.slice(1)/2:id.slice(1));
  el.oninput=()=>{if(id[0]=='p'){el.value=el.value.replace(/\D/g,'');S[tm].p[0]=el.value}else S[tm].y=el.value;render()};
  el.onkeydown=e=>{const K=e.key;
-  if(K==='Enter'||(K==='Tab'&&!e.shiftKey)){e.preventDefault();$(ORD[(n+1)%ORD.length]).focus();return}
+  if(K==='Enter'&&!e.ctrlKey&&!e.metaKey){e.preventDefault();enterNext(el);return}
+  if(K==='Tab'&&!e.shiftKey){e.preventDefault();$(ORD[(n+1)%ORD.length]).focus();return}
   if(K==='Escape'){clr();return}
   if(id[0]=='p'&&(K==='+'||K==='*')){e.preventDefault();const q=S[tm],c=q.t[0];q.t[0]=TIMES[(TIMES.indexOf(c)+1)%TIMES.length];render()}}});
 
@@ -606,11 +607,12 @@ function cycP(d){if(FROMCLK)return;PER=PL[(PL.indexOf(PER)+d+PL.length)%PL.lengt
 if(FROMCLK){const syncPer=()=>{paintPer();trender()};addEventListener('storage',e=>{if(e.key&&CLKKEYS.includes(e.key))syncPer()});try{const BC=window['Broadcast'+'Channel'];if(BC){['match'+'klocka','match'+'klocka_demo'].forEach(n=>{const bc=new BC(n);bc.onmessage=syncPer})}}catch(e){}setInterval(syncPer,250);syncPer()}
 function tkeys(el,e){const K=e.key;if(K==='ArrowUp'||K==='p'||K==='P'){e.preventDefault();cycP(1);return true}if(K==='ArrowDown'){e.preventDefault();cycP(-1);return true}if(K==='Escape'){clr();return true}return false}
 $('gt').oninput=()=>{$('gt').value=TG[T]=fmtT($('gt').value);trender()};
-$('gt').onkeydown=e=>{if(tkeys($('gt'),e))return;if(e.key==='Enter'){e.preventDefault();save()}else if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();$('g0').focus()}};
+$('gt').onkeydown=e=>{if(tkeys($('gt'),e))return;if(e.key==='Enter'&&!e.ctrlKey&&!e.metaKey&&typeof V!=='undefined'&&V==='G'&&enterNext($('gt'))){e.preventDefault();return}if(e.key==='Enter'){e.preventDefault();save()}else if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();$('g0').focus()}};
 D.teams.forEach((t,i)=>{for(let j=0;j<3;j++){const el=$('m'+i+'_'+j);el.oninput=()=>{el.value=el.value.replace(/\D/g,'');S[i].g[j]=el.value;render()};
  el.onkeydown=e=>{const K=e.key;if(K==='Enter'||(K==='Tab'&&!e.shiftKey)){e.preventDefault();$(j<2?'m'+i+'_'+(j+1):'mt'+i).focus();return}if(K==='Escape'){e.preventDefault();clr()}}}
  const tt=$('mt'+i);tt.oninput=()=>{tt.value=TG[i]=fmtT(tt.value);trender()};
- tt.onkeydown=e=>{if(tkeys(tt,e))return;if(e.key==='Enter'){e.preventDefault();save()}else if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();$(i<D.teams.length-1?'m'+(i+1)+'_0':'m0_0').focus()}}});
+ tt.onkeydown=e=>{if(tkeys(tt,e))return;if(e.key==='Enter'){e.preventDefault();save()}else if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();$(i<D.teams.length-1?'m'+(i+1)+'_0':'m0_0').focus()}}
+ if(!tt.dataset.enterNav){tt.dataset.enterNav='1';tt.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.ctrlKey&&!e.metaKey&&enterNext(tt)){e.preventDefault();e.stopImmediatePropagation()}},true)}});
 D.teams.forEach((t,i)=>{const el=$('pt'+i),n=ORD.indexOf('pt'+i);el.oninput=()=>{el.value=TP[i]=fmtT(el.value)};
  el.onkeydown=e=>{if(tkeys(el,e))return;if(e.key==='Enter'||(e.key==='Tab'&&!e.shiftKey)){e.preventDefault();if(e.key==='Enter'&&n==ORD.length-1){save();return}$(ORD[(n+1)%ORD.length]).focus()}}});
 const PK='speakerfri_protokoll_'+D.id;let P=[];try{P=JSON.parse(localStorage.getItem(PK)||'[]')}catch(e){P=[]}
@@ -623,6 +625,17 @@ function save(){let n=0;
  else if(V=='M'){D.teams.forEach((t,i)=>{const s=S[i];if(!s.g[0])return;P.push({id:Date.now()+i,typ:'Mål',lag:i,per:PER,tid:TG[i],sc:pn(i,s.g[0]),a1:pn(i,s.g[1]),a2:pn(i,s.g[2])});n++;s.g=['','',''];TG[i]=''});if(!n){toast('Ange målskytt');$('m0_0').focus();return}}
  else if(V=='P'){D.teams.forEach((t,i)=>{const q=S[i];if(!q.p[0])return;P.push({id:Date.now()+i,typ:'Utvisning',lag:i,per:PER,tid:TP[i],pl:pn(i,q.p[0]),min:q.t[0]?(TL[q.t[0]]||q.t[0]):'',pt:q.y||''});n++;q.p=['',''];q.t=['',''];q.y='';TP[i]=''});if(!n){toast('Ange utvisad spelare');$('p0').focus();return}}
  else return;pst();render();first();toast(n>1?`Sparat ${n} händelser i protokollet`:'Sparat i protokollet')}
+/* HOC-86: Enter i Mål/Utvisning flyttar till nästa fält som Tab. Sista fältet: Enter sparar (som tidigare i tidsfälten). */
+function enterSeq(){if(typeof V==='undefined')return[];
+ if(V==='M')return D.teams.flatMap((t,i)=>['m'+i+'_0','m'+i+'_1','m'+i+'_2','mt'+i]).map(id=>$(id)).filter(Boolean);
+ if(V==='P'){const L=[...$('vP').querySelectorAll('input')].filter(x=>x.offsetParent&&!x.readOnly&&x.type!=='hidden'&&x.tabIndex>=0);return L.length?L:['p0','y0','pt0','p2','y1','pt1'].map(id=>$(id)).filter(Boolean)}
+ if(V==='G')return ['g0','g1','g2','gt'].map(id=>$(id)).filter(Boolean);
+ return[]}
+function enterNext(el){const L=enterSeq(),n=L.indexOf(el);if(n<0)return false;
+ if(n===L.length-1){save();return true}
+ const nx=L[n+1];try{nx.focus({preventScroll:true})}catch(e){nx.focus()}
+ if(nx.select&&nx.classList.contains('ty'))try{nx.select()}catch(e){}
+ return true}
 $('save').onclick=save;
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&(e.key==='Enter'||e.key==='s'||e.key==='S')){e.preventDefault();e.stopPropagation();save()}},true);
 const PO=p=>{const i=PL.indexOf(p==='FÖ'?'OT':p);return i<0?99:i};
@@ -870,7 +883,7 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){e.preventDefault();close();return}
   if(usePad())return;
   if(e.target!==cur.input&&!box().contains(e.target))return;
-  if(e.key==='Enter'){e.preventDefault();e.stopPropagation();const q=cur.q||'',list=(D.teams[cur.tm].players||[]).slice(),exact=list.find(p=>String(p.no)===q);pick(exact?String(exact.no):(q||''))}
+  if(e.key==='Enter'){e.preventDefault();e.stopPropagation();const inp=cur.input,q=cur.q||'',list=(D.teams[cur.tm].players||[]).slice(),exact=list.find(p=>String(p.no)===q);pick(exact?String(exact.no):(q||''));if(typeof enterNext==='function')enterNext(inp)}
 },true);
 const relayout=()=>{if(cur&&document.body.contains(cur.input))place();else if(cur)close()};
 addEventListener('resize',relayout);addEventListener('scroll',relayout,true);

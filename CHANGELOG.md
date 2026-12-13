@@ -84,6 +84,9 @@ Timeout-längden går att ställa in (standard 30 s) i en egen utfällbar meny u
 ### Klocka v1.0 – 2 december 2026
 Matchklocka med startruta där man söker dagens matcher på lagnamn, eller anger matchnummer. Synklampa, recall, utvisningar och serieförval.
 
+### Speaker v1.4 – 13 december 2026
+Mål och Utvisning: Enter i ett fält flyttar nu till nästa fält, precis som Tab. Tidigare tog spelarväljaren emot Enter i nummerfälten och lämnade fokus tomt, så man fick klicka eller trycka Tab för att komma vidare. Enter i sista fältet (tiden för bortalaget) sparar till protokollet, som Enter i tidsfälten gjorde tidigare. I hemmalagets tidsfält i Mål går Enter nu vidare till bortalagets målskytt i stället för att spara direkt. Ctrl+Enter sparar som förut.
+
 ### Speaker v1.3 – 13 december 2026
 Fliken Manus: ett färdigt manus kan nu laddas upp med knappen LADDA UPP MANUS. Filer i formatet .docx, .txt och .md stöds. I .docx blir stycken med formatet Rubrik eller Titel rubrik på ett nytt block, och övriga stycken blir text. I .txt och .md blir rader som börjar med "# " rubrik, och tomma rader skiljer styckena åt. Filen läses direkt i webbläsaren och skickas ingenstans. Blocken hamnar i den kategori som är vald. Om manuset redan har innehåll frågar Speaker om de nya blocken ska läggas till sist, om de ska ersätta manuset eller om uppladdningen ska avbrytas. Under Mall finns en exempelmall att ladda ner, både som manusmall.txt och manusmall.docx.
 
@@ -95,6 +98,9 @@ Fliken Utvisning och fliken Protokoll: händelserna visas nu under rubriker per 
 
 ### Speaker v1.0 – 2 december 2026
 Hubbens Speaker: laguppställning, mål, utvisningar och protokoll, synkad med Klockan.
+
+### Speaker fristående v1.5 – 13 december 2026
+Mål och Utvisning: Enter i ett fält flyttar nu till nästa fält, precis som Tab. Tidigare tog spelarväljaren emot Enter i nummerfälten och lämnade fokus tomt, så man fick klicka eller trycka Tab för att komma vidare. Enter i sista fältet (tiden för bortalaget) sparar till protokollet, som Enter i tidsfälten gjorde tidigare. I hemmalagets tidsfält i Mål går Enter nu vidare till bortalagets målskytt i stället för att spara direkt. Ctrl+Enter sparar som förut.
 
 ### Speaker fristående v1.4 – 13 december 2026
 Fliken Manus: ett färdigt manus kan nu laddas upp med knappen LADDA UPP MANUS. Filer i formatet .docx, .txt och .md stöds. I .docx blir stycken med formatet Rubrik eller Titel rubrik på ett nytt block, och övriga stycken blir text. I .txt och .md blir rader som börjar med "# " rubrik, och tomma rader skiljer styckena åt. Filen läses direkt i webbläsaren och skickas ingenstans. Blocken hamnar i den kategori som är vald. Om manuset redan har innehåll frågar Speaker om de nya blocken ska läggas till sist, om de ska ersätta manuset eller om uppladdningen ska avbrytas. Under Mall finns en exempelmall att ladda ner, både som manusmall.txt och manusmall.docx.

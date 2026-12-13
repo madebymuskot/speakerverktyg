@@ -1,7 +1,7 @@
 {
   "hub": "1.0",
   "modules": {
-    "klocka": { "name": "Klocka", "v": "1.8.13" },
+    "klocka": { "name": "Klocka", "v": "1.8.14" },
     "speaker": { "name": "Speaker", "v": "1.5" },
     "speaker-fristaende": { "name": "Speaker fristående", "v": "1.7" },
     "kommentator": { "name": "Kommentator", "v": "1.0" },
@@ -18,7 +18,7 @@
     "ndi-utvisning": { "name": "NDI Utvisning", "v": "1.0" },
     "domare": { "name": "Domarskärm", "v": "1.0" },
     "omkladningsrum": { "name": "Omklädningsrum", "v": "1.0" },
-    "admin": { "name": "Admin", "v": "1.1" },
+    "admin": { "name": "Admin", "v": "1.2" },
     "server": { "name": "Serverskärm", "v": "1.0" },
     "start": { "name": "Startsida", "v": "1.1" },
     "publik": { "name": "Publik", "v": "1.0" }

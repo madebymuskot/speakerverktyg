@@ -1,4 +1,4 @@
-/* Klocka: Spelarbilder (HOC-88) – uppladdning av hemmalagets spelarbilder. Bilderna ligger i localStorage-nyckeln speakerapp_lineup_fotos_v1 (speglas mellan enheter av lansync) och visas i Speakers flik Spelare.
+/* Admin: Spelarbilder (HOC-88) – uppladdning av hemmalagets spelarbilder på adminsidan. Bilderna ligger i localStorage-nyckeln speakerapp_lineup_fotos_v1 (speglas mellan enheter av lansync) och visas i Speakers flik Spelare.
    Matchas mot Klockans laglista (hemmalaget) på tröjnummer. */
 (function(){
 /* Spelarbilder (HOC-88): filer namngivna efter tröjnummer (17.jpg, 17.png) eller en zip med sådana. Skalas till max 300 px (JPEG) och sparas som data-URL i localStorage.
@@ -86,15 +86,19 @@ function panel(root,opt){
  refresh(true);return{refresh:refresh}}
 window.SPFOTO={key:KEY,load:load,save:save,count:count,url:url,teamIdx:teamIdx,addFiles:addFiles,remove:remove,clear:clear,panel:panel,numFromName:numFromName,setClub:setClub};
 })();
-var tries=0;
+/* Adminsidan (/admin på hubben, hub-demo/admin.html i demon): kortet läggs efter kortet Klocka. Laglistan läses ur Klockans state i localStorage (samma origo; på hubben speglas den av LAN-synken). */
+var P=null,DEMO=/\/hub-demo\//.test(location.pathname),CKEYS=DEMO?['matchklocka_demo_state_v1','matchklocka_state_v1']:['matchklocka_state_v1','matchklocka_demo_state_v1'];
+function rdClock(){for(var i=0;i<CKEYS.length;i++){try{var s=JSON.parse(localStorage.getItem(CKEYS[i]));if(s&&typeof s==='object')return s}catch(e){}}return null}
 function mount(){
  if(document.getElementById('spfBox'))return;
- var h2=[].slice.call(document.querySelectorAll('.box.full>h2')).filter(function(h){return /Match \(swehockey\)/.test(h.textContent)})[0];
- if(typeof MK==='undefined'||!MK.state||!h2){if(++tries<100)setTimeout(mount,300);return}
- var nb=document.createElement('div');nb.className='box full';nb.id='spfBox';h2.parentElement.after(nb);
- var names=function(){var S=MK.state;return[(S.swName&&S.swName[0])||S.home||'',(S.swName&&S.swName[1])||S.away||'']};
- var p=SPFOTO.panel(nb,{title:'Spelarbilder (hemmalaget)',clubName:function(){return names()[0]},roster:function(club){var R=MK.state.rosters;if(!R||!R.length)return[];var ix=SPFOTO.teamIdx(names(),club);return(R[ix<0?0:ix]||[]).map(function(q){return{no:q.no,name:q.name}})}});
- MK.on(function(){p.refresh()});setInterval(function(){p.refresh()},3000);
+ var kc=[].slice.call(document.querySelectorAll('.card>h2')).filter(function(h){return h.textContent.trim()==='Klocka'})[0];
+ if(!kc)return;
+ var nb=document.createElement('div');nb.className='card';nb.id='spfBox';
+ var anchor=kc.parentElement,nx=anchor.nextElementSibling;if(nx&&nx.classList.contains('sub'))anchor=nx;
+ anchor.after(nb);
+ var names=function(){var S=rdClock()||{};return[(S.swName&&S.swName[0])||S.home||'',(S.swName&&S.swName[1])||S.away||'']};
+ P=SPFOTO.panel(nb,{title:'Spelarbilder (hemmalaget) – laddas upp en gång per säsong',clubName:function(){return names()[0]},roster:function(club){var S=rdClock(),R=S&&S.rosters;if(!R||!R.length)return[];var ix=SPFOTO.teamIdx(names(),club);return(R[ix<0?0:ix]||[]).map(function(q){return{no:q.no,name:q.name}})}});
+ setInterval(function(){if(P&&P.refresh)P.refresh()},3000);
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);else mount();
 })();

@@ -15,6 +15,9 @@ Första utgåvan med synliga versionsnummer på alla moduler, rapport till admin
 
 ## Moduler
 
+### Klocka v1.8.14 – 13 december 2026
+Rutan Spelarbilder är borttagen ur Klockans kontrollvy. Spelarbilderna laddas nu upp centralt på hubbens adminsida (Admin), en gång per säsong.
+
 ### Klocka v1.8.13 – 13 december 2026
 Ny ruta Spelarbilder i kontrollvyn, under Match (swehockey): ladda upp hemmalagets spelarbilder som flera bildfiler döpta efter tröjnummer (till exempel 17.jpg, 17.png) eller en zip med sådana. Bilderna skalas till 300 px, sparas i webbläsaren och speglas till övriga enheter av LAN-synken (nyckeln speakerapp_lineup_fotos_v1), och visas i Speakers flik Spelare. Rutan visar vilka spelare i hemmalagets laglista som saknar bild och har knappar för att ta bort en bild eller alla.
 
@@ -188,6 +191,9 @@ Domarskärm med matchklocka och ställning.
 
 ### Omklädningsrum v1.0 – 2 december 2026
 Omklädningsrumsskärm.
+
+### Admin v1.2 – 13 december 2026
+Nytt kort Spelarbilder på adminsidan, efter kortet Klocka: ladda upp hemmalagets spelarbilder som flera bildfiler döpta efter tröjnummer (till exempel 17.jpg, 17.png) eller en zip. Bilderna skalas till 300 px och sparas under samma nyckel som tidigare (speakerapp_lineup_fotos_v1), så LAN-synken sprider dem till övriga enheter. Kortet visar vilka spelare i hemmalagets laglista som saknar bild, om laglistan finns, och har knappar för att ta bort en bild eller alla. Uppladdningen görs en gång per säsong. Speaker visar bilden i fliken Spelare när det finns en bild för spelarens nummer, annars ingen bild.
 
 ### Admin v1.1 – 3 december 2026
 Nytt kort Resolume (OSC): adress, OSC-port, webbport, ljudmixer, värden för paus och spela, test av anslutning samt tabell med knappnamn och mål (kolumn, layer, klipp, längd) för modulen Resolume.

@@ -93,6 +93,9 @@ Timeout-längden går att ställa in (standard 30 s) i en egen utfällbar meny u
 ### Klocka v1.0 – 2 december 2026
 Matchklocka med startruta där man söker dagens matcher på lagnamn, eller anger matchnummer. Synklampa, recall, utvisningar och serieförval.
 
+### Speaker v1.6 – 13 december 2026
+Utvisning: utvisningstyperna i listan är nu de engelska IIHF-termerna (till exempel Holding, Hooking, Tripping, Slashing, Cross-checking, Interference) i stället för de svenska. Ny term: Holding the stick. Utvisningstypen visas på engelska i Protokoll, CSV och de ifyllda fälten. Äldre protokoll och demomatchen som sparats med svenska namn visas automatiskt med motsvarande engelska term.
+
 ### Speaker v1.5 – 13 december 2026
 Hubbens Speaker hämtar nu laglistan från Klockan (Match swehockey) i stället för att göra en egen hämtning från Swehockey med matchnummer. När Klockan hämtar en ny match eller en ny laglista bygger Speaker om sig själv (inte medan du skriver i ett fält). Har Klockan ingen match eller ingen laglista än visar Speaker ett tydligt meddelande och behåller det den visade. Hemmalagets spelarbild visas bredvid statistiken i fliken Spelare (bilderna laddas upp i Klocka, ruta Spelarbilder), och fliken Spelare visas även utan seriestatistik om det finns bilder. Rättat: målvakter visade 'undefined' i fliken Spelare – nu visas räddningsprocent, mål per match, matcher och nollor.
 
@@ -110,6 +113,9 @@ Fliken Utvisning och fliken Protokoll: händelserna visas nu under rubriker per 
 
 ### Speaker v1.0 – 2 december 2026
 Hubbens Speaker: laguppställning, mål, utvisningar och protokoll, synkad med Klockan.
+
+### Speaker fristående v1.8 – 13 december 2026
+Utvisning: utvisningstyperna i listan är nu de engelska IIHF-termerna (till exempel Holding, Hooking, Tripping, Slashing, Cross-checking, Interference) i stället för de svenska. Ny term: Holding the stick. Utvisningstypen visas på engelska i Protokoll, CSV och de ifyllda fälten. Äldre protokoll och demomatchen som sparats med svenska namn visas automatiskt med motsvarande engelska term. Fungerar fristående som tidigare.
 
 ### Speaker fristående v1.7 – 13 december 2026
 Spelarbilderna är borttagna ur Speaker fristående: uppladdningen längst ned i fliken Spelare, lagvalet, bildvisningen och den egna lagringen (speakerfri_fotos_v1) finns inte längre. Fliken Spelare visas åter bara när det finns seriestatistik, som före v1.6. Rättningen att målvakter visar räddningsprocent, mål per match, matcher och nollor i stället för 'undefined' är kvar. Hubbens spelarbilder (Klocka och hubbens Speaker) är oförändrade.

@@ -93,6 +93,9 @@ Timeout-längden går att ställa in (standard 30 s) i en egen utfällbar meny u
 ### Klocka v1.0 – 2 december 2026
 Matchklocka med startruta där man söker dagens matcher på lagnamn, eller anger matchnummer. Synklampa, recall, utvisningar och serieförval.
 
+### Speaker v1.7 – 13 december 2026
+Utvisning: Charging är tillagd i listan över utvisningstyper. Huvudtackling visas nu som Checking to the head i stället för Head-butting, och sparade utvisningar med Head-butting visas också som Checking to the head. Övriga engelska IIHF-termer, till exempel Kneeing och Too many players on the ice, är oförändrade.
+
 ### Speaker v1.6 – 13 december 2026
 Utvisning: utvisningstyperna i listan är nu de engelska IIHF-termerna (till exempel Holding, Hooking, Tripping, Slashing, Cross-checking, Interference) i stället för de svenska. Ny term: Holding the stick. Utvisningstypen visas på engelska i Protokoll, CSV och de ifyllda fälten. Äldre protokoll och demomatchen som sparats med svenska namn visas automatiskt med motsvarande engelska term.
 
@@ -113,6 +116,9 @@ Fliken Utvisning och fliken Protokoll: händelserna visas nu under rubriker per 
 
 ### Speaker v1.0 – 2 december 2026
 Hubbens Speaker: laguppställning, mål, utvisningar och protokoll, synkad med Klockan.
+
+### Speaker fristående v1.9 – 13 december 2026
+Utvisning: Charging är tillagd i listan över utvisningstyper. Huvudtackling visas nu som Checking to the head i stället för Head-butting, och sparade utvisningar med Head-butting visas också som Checking to the head. Övriga engelska IIHF-termer, till exempel Kneeing och Too many players on the ice, är oförändrade. Fungerar fristående som tidigare.
 
 ### Speaker fristående v1.8 – 13 december 2026
 Utvisning: utvisningstyperna i listan är nu de engelska IIHF-termerna (till exempel Holding, Hooking, Tripping, Slashing, Cross-checking, Interference) i stället för de svenska. Ny term: Holding the stick. Utvisningstypen visas på engelska i Protokoll, CSV och de ifyllda fälten. Äldre protokoll och demomatchen som sparats med svenska namn visas automatiskt med motsvarande engelska term. Fungerar fristående som tidigare.

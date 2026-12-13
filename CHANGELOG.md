@@ -15,6 +15,9 @@ Första utgåvan med synliga versionsnummer på alla moduler, rapport till admin
 
 ## Moduler
 
+### Klocka v1.8.17 – 14 december 2026
+Klocka: Esc fungerar som Avbryt. Esc stänger den översta öppna dialogen eller panelen (Nollställ match, Recall, timeout redan använd, Redigera tid, väljare för spelare och utvisningstid, Tvinga period). I ett textfält ångrar Esc det skrivna och lämnar fältet utan att påverka klockan. Annars gör Esc samma sak som AVBRYT-knappen: avbryter periodpaus, timeout, powerbreak eller nedräkningen före match. Esc finns nu i listan under Inställningar → Kortkommandon.
+
 ### Klocka v1.8.16 – 13 december 2026
 Kontrollvyn: alla utvisningskort i listan "Utvisningar (n)" har nu samma fasta bredd, från vänsterkanten av etiketten Utvisning till högerkanten av Utvisa-knappen i samma lagkolumn. Gäller båda lagen. Långa spelarnamn kortas med … medan nummer, minuter, tid, mm:ss-fältet och ✕-knappen syns helt. Ingen sidledsscroll vid 800, 1024, 1120, 1200 eller 1280 px. Dessutom finns nu ett rejält tomrum (100 px) mellan lagdelarna med Utvisningar-listorna och den röda skiljelinjen ovanför Match (swehockey).
 

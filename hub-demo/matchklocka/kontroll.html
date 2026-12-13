@@ -154,7 +154,7 @@ h2.th{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 <details class="fold sgrp" id="pbFold"><summary>Powerbreak</summary><div class="srow"><span>Powerbreak, längd</span><input id="lPB" type="number" step="any"><span>s</span></div><div class="srow"><span>Signal efter</span><input id="lPBS" type="number" step="any"><span><span class="un">s</span><label id="lPBNl" style="margin-left:0;white-space:nowrap;cursor:pointer"><input type="checkbox" id="lPBN" style="width:22px;height:22px;vertical-align:middle;margin-right:8px"> Ingen signal vid slut</label></span></div><div class="krow" id="pbRstRow"><button type="button" id="pbRst">Återställ powerbreak</button></div></details><details class="fold sgrp" id="toFold"><summary>Timeout</summary><div class="srow"><span>Timeout, längd</span><input id="lTO" type="number" step="any"><span><span class="un">s</span><label id="lTONl" style="margin-left:0;white-space:nowrap;cursor:pointer"><input type="checkbox" id="lTON" style="width:22px;height:22px;vertical-align:middle;margin-right:8px"> Ingen signal vid slut</label></span></div><div class="krow" id="toRstRow"><button type="button" id="toRst0">Återställ timeout hemma</button><button type="button" id="toRst1">Återställ timeout borta</button></div></details>
 <details class="fold sgrp"><summary>Nedräkning och uppvärmning</summary><div class="srow"><span>Nedräkning före match</span><input id="lPRE" type="number" step="any"><span>min</span></div><div class="srow"><span>Uppvärmning före match</span><input id="lWU" type="number" step="any"><span>min</span></div><div class="srow"><span>Uppvärmningslängd</span><input id="lWUL" type="number" step="any"><span><span class="un">min</span><label id="lWUNl" style="margin-left:0;white-space:nowrap;cursor:pointer"><input type="checkbox" id="lWUN" style="width:22px;height:22px;vertical-align:middle;margin-right:8px"> Ingen signal vid slut</label></span></div></details>
 <details class="fold sgrp"><summary>Klockans riktning</summary><div class="krow"><span class="dirseg" role="radiogroup" aria-label="Klockans riktning"><button type="button" role="radio" id="up" title="Klockan räknar uppåt (från 00:00)">Räkna upp</button><button type="button" role="radio" id="dn" title="Klockan räknar nedåt (från periodens längd)">Räkna ner</button></span></div></details>
-<details class="fold sgrp" id="kkFold"><summary>Kortkommandon</summary><table style="font-size:20px;margin-top:8px;border-collapse:collapse"><tr><th align="left">Funktion</th><th align="left">Knapplåda</th><th align="left">Tangentbord</th></tr><tr><td>Starta / stoppa klockan</td><td>F13</td><td>Mellanslag</td></tr><tr><td>Hemma mål +1</td><td>F14</td><td>Q</td></tr><tr><td>Hemma mål −1</td><td>F15</td><td>A</td></tr><tr><td>Borta mål +1</td><td>F16</td><td>P</td></tr><tr><td>Borta mål −1</td><td>F17</td><td>L</td></tr><tr><td>Signal (håll in)</td><td>–</td><td>B</td></tr></table><p style="font-size:18px">Knapparna fungerar inte medan du skriver i ett textfält. Klicka utanför fältet först. Knappen som trycks blinkar gult.</p></details></div>
+<details class="fold sgrp" id="kkFold"><summary>Kortkommandon</summary><table style="font-size:20px;margin-top:8px;border-collapse:collapse"><tr><th align="left">Funktion</th><th align="left">Knapplåda</th><th align="left">Tangentbord</th></tr><tr><td>Starta / stoppa klockan</td><td>F13</td><td>Mellanslag</td></tr><tr><td>Hemma mål +1</td><td>F14</td><td>Q</td></tr><tr><td>Hemma mål −1</td><td>F15</td><td>A</td></tr><tr><td>Borta mål +1</td><td>F16</td><td>P</td></tr><tr><td>Borta mål −1</td><td>F17</td><td>L</td></tr><tr><td>Signal (håll in)</td><td>–</td><td>B</td></tr><tr><td>Avbryt: stänger öppen dialog, redigering eller panel (Tvinga period); i ett textfält ångras det skrivna och fältet lämnas; annars avbryts paus, timeout, powerbreak eller nedräkning (samma som AVBRYT)</td><td>–</td><td>Esc</td></tr></table><p style="font-size:18px">Knapparna fungerar inte medan du skriver i ett textfält. Klicka utanför fältet först. Knappen som trycks blinkar gult.</p></details></div>
 <div class="box full" id="kact">
 <div class="actrow" id="ktbox"><button id="kommtestb" type="button" title="Kontrollerar att alla anslutna enheter svarar och har samma match laddad som Klockan. Påverkar inte matchen.">Kommunikationstest</button><p class="acthelp">Kontrollerar att anslutna moduler svarar och har samma match som Klockan. Påverkar inte matchen.</p></div>
 <div class="actrow"><button id="perT" title="Visa knappar för att tvinga en period (normalt sköts perioder automatiskt)">Tvinga period…</button><p class="acthelp">Byter period manuellt om klockan hamnat fel. Klockan stoppas och sätts till den periodens längd. Normalt sköts perioder och paus automatiskt.</p></div>
@@ -680,5 +680,28 @@ window.PTPICK={close};
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button.pundo');if(!b||b.classList.contains('off'))return;const t=+b.dataset.t,r=MK.undoDelPen(t);
  if(r==='expired'){PENUNDOMSG[t]='Utvisningen har hunnit gå ut och återställs inte';setTimeout(()=>{PENUNDOMSG[t]='';pens(0);pens(1)},3000)}else PENUNDOMSG[t]='';
  pens(0);pens(1)});
+</script>
+<script>/* HOC-91: Esc = Avbryt. Ordning: öppna dialoger sköter sig själva; sedan öppen väljare/redigering/panelen Tvinga period; sedan textfält (Esc ångrar det skrivna och lämnar fältet); sist AVBRYT-knappen för paus, timeout, powerbreak och nedräkning före match. */
+(()=>{const $=id=>document.getElementById(id);
+const vis=e=>!!e&&!e.hidden&&getComputedStyle(e).display!=='none';
+const orig=new WeakMap();
+document.addEventListener('focusin',e=>{const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'))orig.set(t,t.value)},true);
+const isField=t=>t&&((t.tagName==='INPUT'&&!/^(checkbox|radio|button|submit|file|range)$/.test(t.type))||t.tagName==='TEXTAREA'||t.isContentEditable);
+addEventListener('keydown',e=>{
+ if(e.key!=='Escape'||e.ctrlKey||e.altKey||e.metaKey)return;
+ if($('rsm')||vis($('rcdlg'))||vis($('usedlg')))return;
+ const sk=$('skStart');if(sk&&sk.classList.contains('on'))return;
+ const t=e.target;
+ const pn=$('pnPick'),pt=$('ptPick');
+ if(vis(pn)||vis(pt)){if(isField(t)){if(orig.has(t))t.value=orig.get(t);t.blur()}return}
+ const ed=$('edbox');
+ if(ed&&!ed.hidden){if(t&&t.id==='tset')return;e.preventDefault();$('tcancel').click();return}
+ const pb=$('perbox');
+ if(pb&&!pb.hidden){e.preventDefault();pb.hidden=true;return}
+ if(isField(t)){e.preventDefault();if(t.tagName!=='TEXTAREA'&&!t.isContentEditable&&orig.has(t)&&t.value!==orig.get(t)){t.value=orig.get(t);t.dispatchEvent(new Event('input',{bubbles:true}))}t.blur();return}
+ const ov=$('ovx');
+ if(ov&&!ov.disabled&&MK.current(MK.state)){e.preventDefault();MK.advance()}
+});
+})();
 </script>
 </body></html>

@@ -225,6 +225,9 @@ NDI-målskärm för sändning.
 ### NDI Utvisning v1.0 – 2 december 2026
 NDI-utvisningsskärm för sändning.
 
+### Domarskärm v1.1 – 14 december 2026
+Domarskärmen har tydligt mellanrum mellan korten, ordningen är nu Utvisningar överst, raden "(Kvittas: …)" direkt under utvisningarna och Mål längst ned, och rubriken AKTUELL AVBLÅSNING är ca 30 % mindre. Gäller hub-demon och matchklocka.
+
 ### Domarskärm v1.0 – 2 december 2026
 Domarskärm med matchklocka och ställning.
 

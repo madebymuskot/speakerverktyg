@@ -16,7 +16,7 @@
     "ndi-scorebug": { "name": "NDI Scorebug", "v": "1.0" },
     "ndi-mal": { "name": "NDI Mål", "v": "1.0" },
     "ndi-utvisning": { "name": "NDI Utvisning", "v": "1.0" },
-    "domare": { "name": "Domarskärm", "v": "1.0" },
+    "domare": { "name": "Domarskärm", "v": "1.1" },
     "omkladningsrum": { "name": "Omklädningsrum", "v": "1.0" },
     "admin": { "name": "Admin", "v": "1.2" },
     "server": { "name": "Serverskärm", "v": "1.0" },

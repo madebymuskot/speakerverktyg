@@ -2,14 +2,14 @@
 html,body{background:#05070b;color:#fff;margin:0;height:100%;overflow:hidden}
 body{font-family:system-ui,Arial,sans-serif;display:flex;flex-direction:column;padding:2.2vh 3vw;box-sizing:border-box}
 #hd{flex-wrap:wrap;column-gap:2vw;display:flex;justify-content:space-between;align-items:baseline;border-bottom:.4vh solid #333;padding-bottom:1vh;font-weight:900}
-#hd .t{font-size:clamp(22px,3.4vw,64px);color:#FFB000}#hd .c{font-size:clamp(26px,4.2vw,80px)}#hd .kvr{font-size:clamp(10px,1.4vw,27px);font-weight:800;color:#ccc}#hd .hk{font-size:clamp(52px,min(8.4vw,15vh),160px);line-height:1}#hd .hk.stp{color:#FF4136}#hd .hk.run{color:#5f5}
-#list{flex:1;overflow:hidden;padding-top:1.6vh;display:flex;flex-direction:column;gap:1.6vh}
+#hd .t{font-size:clamp(15px,2.4vw,45px);color:#FFB000}#hd .c{font-size:clamp(26px,4.2vw,80px)}#hd .kvr{font-size:clamp(10px,1.4vw,27px);font-weight:800;color:#ccc}#hd .hk{font-size:clamp(52px,min(8.4vw,15vh),160px);line-height:1}#hd .hk.stp{color:#FF4136}#hd .hk.run{color:#5f5}
+#list{flex:1;overflow:hidden;padding-top:2.4vh;display:flex;flex-direction:column;gap:3.2vh}
 .ev{border-left:1.4vw solid #888;background:#11151d;padding:1.2vh 1.6vw;border-radius:.6vw}
 .ev.g{border-color:#2ecc71}.ev.p{border-color:#ff4d4d}
 .r1{display:flex;justify-content:space-between;gap:2vw;font-size:clamp(20px,2.6vw,50px);font-weight:900;color:#ccc}
 .r1 .k{color:#fff}.big{font-size:clamp(28px,4vw,76px);font-weight:900;line-height:1.1}
 .sm{font-size:clamp(20px,2.7vw,52px);font-weight:800;color:#e6e6e6}
-.lb{color:#FFC233}.kv{font-size:clamp(20px,2.6vw,50px);font-weight:900;color:#FFD166;padding:.6vh .4vw}
+.lb{color:#FFC233}.kv{font-size:clamp(20px,2.6vw,50px);font-weight:900;color:#FFD166;padding:.6vh .4vw;margin-top:-1.4vh}
 #idle{flex:1;display:grid;place-items:center;text-align:center}#idle .p{font-size:clamp(30px,5vw,96px);font-weight:900;color:#FFB000}#idle .c{font-size:clamp(80px,16vw,300px);font-weight:900;line-height:1}#idle .s{font-size:clamp(20px,2.6vw,50px);color:#aaa;font-weight:800}
 .none{font-size:clamp(24px,3vw,56px);color:#aaa;font-weight:800;text-align:center;margin-top:10vh}
 #ban{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;column-gap:2vw;margin-top:1.6vh;padding:1vh 1.6vw;background:#FFB000;color:#000;border-radius:.6vw;font-weight:900}#ban .bl{font-size:clamp(28px,4vw,76px);line-height:1.1}#ban .bt{font-size:clamp(56px,min(11vw,18vh),210px);line-height:1}
@@ -43,14 +43,14 @@ $('hc').innerHTML=esc(MK.pshort(s.period))+' · <span class="hk '+(run?'run':'st
   if(!list){$('list').hidden=true;$('hd').hidden=true;$('idle').hidden=(cur==='paus');$('ban').classList.toggle('full',cur==='paus');$('ip').textContent=MK.pname(s.period).toUpperCase();$('ic').textContent=MK.fmtP(MK.remain(s));$('is').textContent=s.home+'  '+s.goals[0]+' – '+s.goals[1]+'  '+s.away;return}
   $('ban').classList.remove('full');$('list').hidden=false;$('hd').hidden=false;$('idle').hidden=true;
   const sp=SPK(s),key=JSON.stringify([list,sp.length,s.v]);if(key===last)return;last=key;
-  const kv=[],h=[];
+  const kv=[],h=[],gl=[];/* HOC-95: ordning Utvisningar, (Kvittas: ...), Mål (mål längst ned) */
   list.forEach(e=>{const r=spFor(s,e,sp)||{},tm=esc(e.el);
     if(e.typ==='Mål'){const sc=who(s,e.t,r.sc),a=[who(s,e.t,r.a1),who(s,e.t,r.a2)].filter(Boolean);
-      h.push(`<div class="ev g"><div class="r1"><span class="k"><span class="lb">MÅL</span> – ${esc(team(s,e.t))}</span></div><div class="big">${sc||'Målskytt ej registrerad'}</div><div class="sm">${a.length?a.map((x,i)=>'<span class="lb">A'+(i+1)+':</span> '+x).join('&nbsp;&nbsp;·&nbsp;&nbsp;'):'Ingen assist'}</div></div>`)}
+      gl.push(`<div class="ev g"><div class="r1"><span class="k"><span class="lb">MÅL</span> – ${esc(team(s,e.t))}</span></div><div class="big">${sc||'Målskytt ej registrerad'}</div><div class="sm">${a.length?a.map((x,i)=>'<span class="lb">A'+(i+1)+':</span> '+x).join('&nbsp;&nbsp;·&nbsp;&nbsp;'):'Ingen assist'}</div></div>`)}
     else{const line=`${who(s,e.t,r.pl,e.nr)||'#?'} ${esc(team(s,e.t))} ${esc(e.lbl||e.min)} min`;
       if(e.coin){kv.push(line);return}
       h.push(`<div class="ev p"><div class="r1"><span class="k">UTVISNING – ${esc(team(s,e.t))}</span></div><div class="big">${who(s,e.t,r.pl,e.nr)||'#?'} · ${esc(e.lbl||e.min)} min</div>${r.pt?`<div class="sm">${esc(r.pt)}</div>`:''}</div>`)}});
-  if(kv.length)h.push(`<div class="kv">(Kvittas: ${kv.join(' – ')})</div>`);
+  if(kv.length)h.push(`<div class="kv">(Kvittas: ${kv.join(' – ')})</div>`);gl.forEach(x=>h.push(x));
   $('list').innerHTML=h.join('')||'<div class="none">Inga mål eller utvisningar i denna avblåsning</div>'}
 MK.view(render);
 </script></body></html>

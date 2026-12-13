@@ -108,6 +108,7 @@
       { "v": "1.0", "date": "2026-12-02", "text": "NDI-utvisningsskärm för sändning." }
     ],
     "domare": [
+      { "v": "1.1", "date": "2026-12-14", "text": "Domarskärmen har tydligt mellanrum mellan korten, ordningen är nu Utvisningar överst, raden \"(Kvittas: …)\" direkt under utvisningarna och Mål längst ned, och rubriken AKTUELL AVBLÅSNING är ca 30 % mindre. Gäller hub-demon och matchklocka." },
       { "v": "1.0", "date": "2026-12-02", "text": "Domarskärm med matchklocka och ställning." }
     ],
     "omkladningsrum": [

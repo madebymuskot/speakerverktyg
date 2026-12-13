@@ -105,6 +105,9 @@ Fliken Utvisning och fliken Protokoll: händelserna visas nu under rubriker per 
 ### Speaker v1.0 – 2 december 2026
 Hubbens Speaker: laguppställning, mål, utvisningar och protokoll, synkad med Klockan.
 
+### Speaker fristående v1.7 – 13 december 2026
+Spelarbilderna är borttagna ur Speaker fristående: uppladdningen längst ned i fliken Spelare, lagvalet, bildvisningen och den egna lagringen (speakerfri_fotos_v1) finns inte längre. Fliken Spelare visas åter bara när det finns seriestatistik, som före v1.6. Rättningen att målvakter visar räddningsprocent, mål per match, matcher och nollor i stället för 'undefined' är kvar. Hubbens spelarbilder (Klocka och hubbens Speaker) är oförändrade.
+
 ### Speaker fristående v1.6 – 13 december 2026
 Fliken Spelare visas alltid och har längst ned en egen uppladdning av spelarbilder (Spelarbilder – ladda upp): flera bildfiler döpta efter tröjnummer (till exempel 17.jpg, 17.png) eller en zip. Bilderna skalas till 300 px, sparas bara i den här webbläsaren (ingen koppling till hubben), matchas mot den inlästa laglistan för laget du väljer och visas bredvid statistiken. Det går att se vilka spelare som saknar bild och att ta bort en bild eller alla. Rättat: målvakter visade 'undefined' i fliken Spelare – nu visas räddningsprocent, mål per match, matcher och nollor.
 

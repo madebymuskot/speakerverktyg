@@ -16,7 +16,7 @@ Första utgåvan med synliga versionsnummer på alla moduler, rapport till admin
 ## Moduler
 
 ### Klocka v1.8.16 – 13 december 2026
-Kontrollvyn: alla utvisningskort i listan "Utvisningar (n)" har nu samma fasta bredd, från vänsterkanten av etiketten Utvisning till högerkanten av Utvisa-knappen i samma lagkolumn. Gäller båda lagen. Långa spelarnamn kortas med … medan nummer, minuter, tid, mm:ss-fältet och ✕-knappen syns helt. Ingen sidledsscroll vid 800, 1024, 1120, 1200 eller 1280 px.
+Kontrollvyn: alla utvisningskort i listan "Utvisningar (n)" har nu samma fasta bredd, från vänsterkanten av etiketten Utvisning till högerkanten av Utvisa-knappen i samma lagkolumn. Gäller båda lagen. Långa spelarnamn kortas med … medan nummer, minuter, tid, mm:ss-fältet och ✕-knappen syns helt. Ingen sidledsscroll vid 800, 1024, 1120, 1200 eller 1280 px. Dessutom finns nu ett rejält tomrum (100 px) mellan lagdelarna med Utvisningar-listorna och den röda skiljelinjen ovanför Match (swehockey).
 
 ### Klocka v1.8.15 – 13 december 2026
 Kontrollvyn: listan "Utvisningar (n)" med utvisningskorten under varje lag är vänsterställd mot etikettkolumnen, så att den börjar direkt under ordet Utvisning i stället för under Nr-fältet. Gäller båda lagen. Korten i vänster lag blir något bredare eftersom de fortfarande slutar vid samma högerkant; korten i höger lag behåller sin bredd och flyttas åt vänster, så de sticker ut mindre åt höger. Vid 1024–1269 px försvinner den sidledsscroll som utvisningskorten i höger lag tidigare kunde ge.

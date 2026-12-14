@@ -10,6 +10,9 @@ Svensk, löpande historik för hubbens utgåvor och varje modul. Varje versionsh
 
 ## Hubb
 
+### 1.2 – 15 december 2026
+Klocka 1.8.19 installerad på Macen: Powerbreak och Timeout är gråa och spärrade medan klockan går, Timeout även under periodpausen och under en pågående powerbreak, och Avbryt stänger powerbreaken vid första trycket (felet gällde knappar som skrevs om flera gånger per sekund).
+
 ### 1.1 – 14 december 2026
 Hubbens riktiga källa är synkad med sajten och installerad på Macen: Klocka 1.8.18, Speaker 1.7, Speaker fristående 1.9, OVR Rapport 1.3, Domarskärm 1.1, Båsskärm 1.1, Admin 1.2 med kortet Spelarbilder, samt periodlås-fixen. Speakergeneratorns mallar (template.html och template-fristaende.html) är uppdaterade så att nya byggen ger samma Speaker som sajten.
 

@@ -1,5 +1,5 @@
 {
-  "hub": "1.1",
+  "hub": "1.2",
   "modules": {
     "klocka": { "name": "Klocka", "v": "1.8.19" },
     "speaker": { "name": "Speaker", "v": "1.7" },

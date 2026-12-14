@@ -179,7 +179,11 @@ MK.undoDelPen=t=>{MK.commit();const s=MK.state,E=MK.penUndoEntries(t,s);let res=
   MK.state.pens[t]=MK.state.pens[t].filter(p=>p.id!==id);MK.save()};
 MK.toUsed=(t,s)=>{s=s||MK.state;return !!(s.toUsed&&s.toUsed[t])};
 MK.pbSpent=s=>{s=s||MK.state;if(!s.pbUsed)return false;const p=s.period;if(/^(P[1-3]|OT)$/.test(p))return p===s.pbUsed;return true};
-MK.setTimeout_=t=>{if(t==null){MK.state.timeout=null;MK.save();return}MK.stop();const l=MK.state.len,s=MK.state;s.timeout={team:t,endsAt:Date.now()+(l.TO||30)*1000,sig:false};s.toUsed=Array.isArray(s.toUsed)?s.toUsed.slice():[0,0];s.toUsed[t]=1;MK.save()};
+/* HOC-97: Powerbreak spärras medan klockan går (P1-P3, OT). Timeout spärras medan klockan går, under PAUS och under en aktiv powerbreak (IIHF 87.1). */
+MK.runLive=s=>{s=s||MK.state;return !!(s&&s.clock&&s.clock.running&&/^(P[1-3]|OT)$/.test(s.period))};
+MK.pbBlocked=s=>MK.runLive(s);
+MK.toBlocked=s=>{s=s||MK.state;return MK.runLive(s)||s.period==='PAUS'||MK.cd(s.pb)>0};
+MK.setTimeout_=t=>{if(t==null){MK.state.timeout=null;MK.save();return}if(MK.toBlocked())return;MK.stop();const l=MK.state.len,s=MK.state;s.timeout={team:t,endsAt:Date.now()+(l.TO||30)*1000,sig:false};s.toUsed=Array.isArray(s.toUsed)?s.toUsed.slice():[0,0];s.toUsed[t]=1;MK.save()};
 MK.clearToUsed=t=>{const s=MK.state;s.toUsed=Array.isArray(s.toUsed)?s.toUsed.slice():[0,0];s.toUsed[t]=0;MK.save()};
 MK.clearPbUsed=()=>{MK.state.pbUsed=null;MK.save()};
 MK.newMid=()=>'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
@@ -196,7 +200,7 @@ MK.fmtUp=ms=>{const sec=Math.floor(ms/1000);return Math.floor(sec/60)+':'+String
 MK.setDir=d=>{MK.state.dir=d;MK.save()};
 MK.setShown=ms=>{const s=MK.state;MK.setTime(MK.dir(s)==='up'&&s.period!=='PAUS'?MK.periodLen(s.period)-ms:ms)};
 MK.editPen=(t,id,ms)=>{MK.commit();MK.state.recall=null;const p=MK.state.pens[t].find(p=>p.id===id);if(p){p.left=Math.max(0,ms);if(p.coin)p.done=p.left<=0}MK.state.pens[t]=MK.state.pens[t].filter(p=>p.left>0||p.kind==='gm'||p.done);MK.save()};
-MK.powerbreak=on=>{if(on){MK.stop();const n=Date.now(),l=MK.state.len,s=MK.state;s.pb={start:n,endsAt:n+(l.PB||70)*1000,sigAt:n+(l.PBS??60)*1000,sig:false};s.pbUsed=s.period||'P1'}else MK.state.pb=null;MK.save()};
+MK.powerbreak=on=>{if(on){if(MK.pbBlocked())return;MK.stop();const n=Date.now(),l=MK.state.len,s=MK.state;s.pb={start:n,endsAt:n+(l.PB||70)*1000,sigAt:n+(l.PBS??60)*1000,sig:false};s.pbUsed=s.period||'P1'}else MK.state.pb=null;MK.save()};
 MK.cd=x=>x?Math.max(0,x.endsAt-Date.now()):0;
 MK.overlay=s=>{const t=MK.cd(s.timeout),p=MK.cd(s.pb),f=MK.cd(s.pre);if(f>0){const w=MK.warm(s);return{k:'MATCHSTART OM',v:MK.fmtH(f),pre:1,w:w.txt,wph:w.ph}}
   if(t>0)return{k:'TIMEOUT '+(s.timeout.team?s.away:s.home).toUpperCase(),v:MK.fmtP(t)};if(p>0)return{k:'POWERBREAK',v:MK.fmtP(p)};return null};

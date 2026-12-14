@@ -1,7 +1,7 @@
 {
   "hub": "1.1",
   "modules": {
-    "klocka": { "name": "Klocka", "v": "1.8.18" },
+    "klocka": { "name": "Klocka", "v": "1.8.19" },
     "speaker": { "name": "Speaker", "v": "1.7" },
     "speaker-fristaende": { "name": "Speaker fristående", "v": "1.9" },
     "kommentator": { "name": "Kommentator", "v": "1.0" },

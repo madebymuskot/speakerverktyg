@@ -18,6 +18,9 @@ Första utgåvan med synliga versionsnummer på alla moduler, rapport till admin
 
 ## Moduler
 
+### Klocka v1.8.19 – 15 december 2026
+Powerbreak är grå och går inte att starta medan matchklockan går i P1–P3 eller förlängning. Timeout är grå och spärrad medan klockan går, under periodpausen (PAUS) och under en pågående powerbreak, i linje med IIHF 87.1 (en timeout per avbrott). Spärren gäller också om något annat än knappen försöker starta dem. Buggfix: Avbryt stängde inte en powerbreak förrän efter många tryck. Orsaken var att Klocka skrev om innehållet i Avbryt-knappen (och i Timeout-knapparna och START/STOPP) flera gånger per sekund; i Safari/WebKit tappas ett tryck när det som trycktes på byts ut mellan nedtryck och uppsläpp. Nu skrivs knapparna bara om när texten ändras, så Avbryt (och Esc) stänger powerbreaken vid första trycket. Powerbreak-remsan på Båsskärm, Domarskärm och jumbotron försvinner när powerbreaken avbryts. Gäller hub-demon och matchklocka.
+
 ### Klocka v1.8.18 – 14 december 2026
 Utvisa-knappen (båda lagen) är grå och går inte att trycka på medan matchklockan går i P1–P3 eller förlängning, och Enter/genvägen i tidsrutan stoppas också. Den blir aktiv igen så fort klockan stannar: vid avblåsning, timeout, powerbreak, paus och nedräkning före matchstart. Gäller hub-demon och matchklocka.
 

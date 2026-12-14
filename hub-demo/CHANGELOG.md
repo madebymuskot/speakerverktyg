@@ -10,6 +10,9 @@ Svensk, löpande historik för hubbens utgåvor och varje modul. Varje versionsh
 
 ## Hubb
 
+### 1.1 – 14 december 2026
+Hubbens riktiga källa är synkad med sajten och installerad på Macen: Klocka 1.8.18, Speaker 1.7, Speaker fristående 1.9, OVR Rapport 1.3, Domarskärm 1.1, Båsskärm 1.1, Admin 1.2 med kortet Spelarbilder, samt periodlås-fixen. Speakergeneratorns mallar (template.html och template-fristaende.html) är uppdaterade så att nya byggen ger samma Speaker som sajten.
+
 ### 1.0 – 2 december 2026
 Första utgåvan med synliga versionsnummer på alla moduler, rapport till admin när en enhet ansluter, och en gemensam versionshistorik. Hubben innehåller Klocka, Speaker, På isen, Skott och tekning, Zon och innehav, OVR Rapport, visningsskärmar, admin och serverskärm i det skick de hade den 2 december 2026.
 

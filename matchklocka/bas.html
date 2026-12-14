@@ -43,6 +43,9 @@ body{font-family:system-ui,Arial,sans-serif;display:flex;flex-direction:column;p
 #list.n2 .pen.out .tm,#list.n2 .pen.gm .tm{font-size:clamp(40px,min(18vw,16vh),160px)}
 #list.n2 .pen.wait .tm{font-size:clamp(18px,min(5vw,5.5vh),48px)}
 #list.n2 .st{font-size:clamp(11px,1.8vh,18px)}
+/* HOC-96: Powerbreak-remsa (samma amber som Domarskärmens banner). Fyller hela ytan när laget inte har några utvisningar. */
+#ban{flex:0 0 auto;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;column-gap:2vw;margin-top:1.4vh;padding:1vh 2vw;background:#FFB000;color:#000;border-radius:1.2vw;font-weight:900}#ban .bl{font-size:clamp(22px,4.6vh,64px);line-height:1.1;letter-spacing:.04em}#ban .bt{font-size:clamp(44px,min(12vw,13vh),170px);line-height:1;font-variant-numeric:tabular-nums}
+#ban.full{flex:1;flex-direction:column;align-items:center;justify-content:center;text-align:center;margin-bottom:1.4vh}#ban.full .bl{font-size:clamp(34px,8vh,110px)}#ban.full .bt{font-size:clamp(100px,min(28vw,40vh),420px)}
 #idle{flex:1;display:grid;place-items:center;text-align:center}
 #idle .z{font-size:clamp(22px,5vh,56px);font-weight:900;color:#888}
 body.go{background:#2ecc40;color:#000}
@@ -58,6 +61,7 @@ body.go #hd .tm{color:#000}
   <div class="meta"><div class="k" id="kicker">BÅS</div><div class="tm" id="team"></div></div>
   <div id="clk"><div class="p" id="per"></div><div class="t tnum" id="ct"></div></div>
 </div>
+<div id="ban" hidden></div>
 <div id="list"></div>
 <div id="idle" hidden><div class="z" id="idleT">Inga utvisningar</div></div>
 <script src="clock.js?v=20261202-0836"></script>
@@ -95,7 +99,9 @@ function render(s){
   const L=rows(s,T), go=L.length>0&&L.every(r=>r.mode==='out');
   document.body.classList.toggle('go',go);
   $('list').className=L.length>1?'n2':'';
-  $('list').hidden=!L.length;$('idle').hidden=!!L.length;
+  const pbOn=MK.current(s)==='powerbreak',ban=$('ban');
+  if(pbOn){const t=MK.fmtP(MK.cd(s.pb));if(ban.dataset.k!==t){ban.dataset.k=t;ban.innerHTML='<span class="bl">POWERBREAK</span><span class="bt tnum">'+esc(t)+'</span>'}ban.hidden=false;ban.classList.toggle('full',!L.length)}else{ban.hidden=true;ban.dataset.k='';ban.classList.remove('full')}
+  $('list').hidden=!L.length;$('idle').hidden=!!L.length||pbOn;
   if(!L.length){$('idleT').textContent='Inga utvisningar';return}
   $('list').innerHTML=L.map(({p,left,mode})=>{
     const nm=esc(MK.pname2(s,T,p.nr)||'');

@@ -207,6 +207,9 @@ Utseendet blandar hubbens färger och ramar med layouten från den första LED-m
 ### Resolume v1.0 – 3 december 2026
 Första versionen av styrning av Resolume via OSC, som en del av hubben (matchklocka/resolume.html, kort på startsidan). Startsidan har Match (fäller ut Matchklocka och Specialmatch) och Träning, och en ljudikon nere i hörnet på alla sidor som leder till Ljud. Matchklocka har knapparna Matchklocka, Sponsorfilm, Pausloop och Mål; Träning har Träning/Friåkning, Skridskodisco, Nattläge och Content 1–3 (klippnamn läses från Resolume). Aktiv knapp är grön. Specialmatch har Match 1–5, var och en med egen sida: Matchredo (laddar matchfilmen pausad vid start), Starta match, Stoppa match och ett reglage för position med klockvisning. Ljud har fyra reglage med varsin mute mot Behringer X-Air, med namn som kan ändras. Hubben skickar OSC, och anslutningsstatus till Resolume visas. Knappmål, Resolume-adress och portar ställs in under Admin.
 
+### Båsskärm v1.1 – 14 december 2026
+Powerbreak visas nu på båsskärmarna (hemma och borta): en tydlig amber remsa "POWERBREAK" med nedräkningen överst, och hela ytan när laget inte har några utvisningar. Remsan försvinner när powerbreaken tar slut eller avbryts i Klockan. Tidigare visade båsskärmen ingenting om powerbreak. Gäller hub-demon och matchklocka.
+
 ### Båsskärm v1.0 – 2 december 2026
 Visningsskärm för utvisningsbåset, hemma eller borta.
 

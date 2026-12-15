@@ -1582,4 +1582,4 @@ if($('ximpfile')){$('ximpbtn').onclick=()=>$('ximpfile').click();
   if(!$('lmNote')){const n=document.createElement('div');n.id='lmNote';n.style.cssText='color:#888;font-size:13px;margin-top:6px';n.textContent='Matchnummer och laglista hämtas bara i Klocka – Speaker tar laglistan därifrån och uppdateras av sig själv. Synklampan längst ned visar om sidan har kontakt med hubben och samma match som Klockan.';bx.appendChild(n)}}
  const go=()=>{if(window.__spkSync)window.__spkSync(false)};
  addEventListener('storage',e=>{if(e.key===KEY)go()});setInterval(go,5000);setTimeout(go,800)})();</script>
-<script src="matchklocka/demo-match.js?v=20261202-0836"></script></body></html>
+<script src="matchklocka/demo-match.js?v=20261202-0836"></script><script src="matchklocka/no-match.js?v=20261202-0836"></script></body></html>

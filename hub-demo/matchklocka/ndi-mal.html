@@ -16,4 +16,4 @@ MK.view(s=>{const ev=(s.ev||[]).filter(e=>e.typ==='Mål'&&!e.del);
  $('hd').style.background=NDI.col(t);$('hd').style.color=NDI.fg(t);$('mal').textContent='MÅL – '+NDI.short(team);
  $('sc').innerHTML=`${sH}–${sA}<small>${NDI.short(s.home).slice(0,3)}–${NDI.short(s.away).slice(0,3)}</small>`;
  const p=NDI.proto(cur.id);const as=p?[p.a1,p.a2].filter(Boolean).map(NDI.pl).join(', '):'';
- $('bd').innerHTML=`<span class="tm">${cur.per||''} ${cur.el||''}</span>${p&&p.sc?NDI.pl(p.sc):NDI.short(team)}${as?`<div class="as">Assist: ${as}</div>`:''}`})</script><script>/* Time of day: dölj matchdata, visa klockslag */MK.idleLayer({bg:/[?&]bg=transparent/.test(location.search)||!/[?&]bg=/.test(location.search)?'transparent':'#0d0d0d'})</script></body></html>
+ $('bd').innerHTML=`<span class="tm">${cur.per||''} ${cur.el||''}</span>${p&&p.sc?NDI.pl(p.sc):NDI.short(team)}${as?`<div class="as">Assist: ${as}</div>`:''}`})</script><script>/* Time of day: dölj matchdata, visa klockslag */MK.idleLayer({bg:/[?&]bg=transparent/.test(location.search)||!/[?&]bg=/.test(location.search)?'transparent':'#0d0d0d'})</script><script src="no-match.js?v=20261202-0836"></script></body></html>

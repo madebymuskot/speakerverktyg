@@ -10,6 +10,9 @@ Svensk, löpande historik för hubbens utgåvor och varje modul. Varje versionsh
 
 ## Hubb
 
+### 1.3 – 15 december 2026
+Ingen match laddad: en halvgenomskinlig ruta med klubbloggan ligger över alla moduler och visningsskärmar (utom Klocka, Admin och startsidan) tills Klocka har laddat en match. Installerad på Macen.
+
 ### 1.2 – 15 december 2026
 Klocka 1.8.19 installerad på Macen: Powerbreak och Timeout är gråa och spärrade medan klockan går, Timeout även under periodpausen och under en pågående powerbreak, och Avbryt stänger powerbreaken vid första trycket (felet gällde knappar som skrevs om flera gånger per sekund).
 
@@ -20,6 +23,55 @@ Hubbens riktiga källa är synkad med sajten och installerad på Macen: Klocka 1
 Första utgåvan med synliga versionsnummer på alla moduler, rapport till admin när en enhet ansluter, och en gemensam versionshistorik. Hubben innehåller Klocka, Speaker, På isen, Skott och tekning, Zon och innehav, OVR Rapport, visningsskärmar, admin och serverskärm i det skick de hade den 2 december 2026.
 
 ## Moduler
+
+### Speaker v1.8 – 15 december 2026
+Ny ruta "Ingen match laddad": en halvgenomskinlig ruta med Piteå HC:s klubblogga ligger över modulen eller skärmen så länge Klocka inte har laddat någon match, i samma stil som rutan vid periodpaus. Den försvinner direkt när en match laddas i Klocka (även demomatchen) och kommer tillbaka om matchen nollställs. Rutan fångar inga klick. Klocka, Admin och startsidan täcks inte.
+
+### Kommentator v1.1 – 15 december 2026
+Ny ruta "Ingen match laddad": en halvgenomskinlig ruta med Piteå HC:s klubblogga ligger över modulen eller skärmen så länge Klocka inte har laddat någon match, i samma stil som rutan vid periodpaus. Den försvinner direkt när en match laddas i Klocka (även demomatchen) och kommer tillbaka om matchen nollställs. Rutan fångar inga klick. Klocka, Admin och startsidan täcks inte.
+
+### På isen v1.2 – 15 december 2026
+Ny ruta "Ingen match laddad": en halvgenomskinlig ruta med Piteå HC:s klubblogga ligger över modulen eller skärmen så länge Klocka inte har laddat någon match, i samma stil som rutan vid periodpaus. Den försvinner direkt när en match laddas i Klocka (även demomatchen) och kommer tillbaka om matchen nollställs. Rutan fångar inga klick. Klocka, Admin och startsidan täcks inte.
+
+### Skott och tekning v1.2 – 15 december 2026
+Ny ruta "Ingen match laddad": en halvgenomskinlig ruta med Piteå HC:s klubblogga ligger över modulen eller skärmen så länge Klocka inte har laddat någon match, i samma stil som rutan vid periodpaus. Den försvinner direkt när en match laddas i Klocka (även demomatchen) och kommer tillbaka om matchen nollställs. Rutan fångar inga klick. Klocka, Admin och startsidan täcks inte.
+
+### Zon och innehav v1.2 – 15 december 2026
+Ny ruta "Ingen match laddad": en halvgenomskinlig ruta med Piteå HC:s klubblogga ligger över modulen eller skärmen så länge Klocka inte har laddat någon match, i samma stil som rutan vid periodpaus. Den försvinner direkt när en match laddas i Klocka (även demomatchen) och kommer tillbaka om matchen nollställs. Rutan fångar inga klick. Klocka, Admin och startsidan täcks inte.
+
+### OVR Rapport v1.4 – 15 december 2026
+Ny ruta "Ingen match laddad": en halvgenomskinlig ruta med Piteå HC:s klubblogga ligger över modulen eller skärmen så länge Klocka inte har laddat någon match, i samma stil som rutan vid periodpaus. Den försvinner direkt när en match laddas i Klocka (även demomatchen) och kommer tillbaka om matchen nollställs. Rutan fångar inga klick. Klocka, Admin och startsidan täcks inte.
+
+### Resolume v1.6 – 15 december 2026
+Ny ruta "Ingen match laddad": en halvgenomskinlig ruta med Piteå HC:s klubblogga ligger över modulen eller skärmen så länge Klocka inte har laddat någon match, i samma stil som rutan vid periodpaus. Den försvinner direkt när en match laddas i Klocka (även demomatchen) och kommer tillbaka om matchen nollställs. Rutan fångar inga klick. Klocka, Admin och startsidan täcks inte.
+
+### Båsskärm v1.2 – 15 december 2026
+Ny ruta "Ingen match laddad": en halvgenomskinlig ruta med Piteå HC:s klubblogga ligger över modulen eller skärmen så länge Klocka inte har laddat någon match, i samma stil som rutan vid periodpaus. Den försvinner direkt när en match laddas i Klocka (även demomatchen) och kommer tillbaka om matchen nollställs. Rutan fångar inga klick. Klocka, Admin och startsidan täcks inte.
+
+### Jumbotron v1.1 – 15 december 2026
+Ny ruta "Ingen match laddad": en halvgenomskinlig ruta med Piteå HC:s klubblogga ligger över modulen eller skärmen så länge Klocka inte har laddat någon match, i samma stil som rutan vid periodpaus. Den försvinner direkt när en match laddas i Klocka (även demomatchen) och kommer tillbaka om matchen nollställs. Rutan fångar inga klick. Klocka, Admin och startsidan täcks inte.
+
+### TV-skärm v1.1 – 15 december 2026
+Ny ruta "Ingen match laddad": en halvgenomskinlig ruta med Piteå HC:s klubblogga ligger över modulen eller skärmen så länge Klocka inte har laddat någon match, i samma stil som rutan vid periodpaus. Den försvinner direkt när en match laddas i Klocka (även demomatchen) och kommer tillbaka om matchen nollställs. Rutan fångar inga klick. Klocka, Admin och startsidan täcks inte.
+
+### NDI Scorebug v1.1 – 15 december 2026
+Ny ruta "Ingen match laddad": en halvgenomskinlig ruta med Piteå HC:s klubblogga ligger över modulen eller skärmen så länge Klocka inte har laddat någon match, i samma stil som rutan vid periodpaus. Den försvinner direkt när en match laddas i Klocka (även demomatchen) och kommer tillbaka om matchen nollställs. Rutan fångar inga klick. Klocka, Admin och startsidan täcks inte.
+
+### NDI Mål v1.1 – 15 december 2026
+Ny ruta "Ingen match laddad": en halvgenomskinlig ruta med Piteå HC:s klubblogga ligger över modulen eller skärmen så länge Klocka inte har laddat någon match, i samma stil som rutan vid periodpaus. Den försvinner direkt när en match laddas i Klocka (även demomatchen) och kommer tillbaka om matchen nollställs. Rutan fångar inga klick. Klocka, Admin och startsidan täcks inte.
+
+### NDI Utvisning v1.1 – 15 december 2026
+Ny ruta "Ingen match laddad": en halvgenomskinlig ruta med Piteå HC:s klubblogga ligger över modulen eller skärmen så länge Klocka inte har laddat någon match, i samma stil som rutan vid periodpaus. Den försvinner direkt när en match laddas i Klocka (även demomatchen) och kommer tillbaka om matchen nollställs. Rutan fångar inga klick. Klocka, Admin och startsidan täcks inte.
+
+### Domarskärm v1.2 – 15 december 2026
+Ny ruta "Ingen match laddad": en halvgenomskinlig ruta med Piteå HC:s klubblogga ligger över modulen eller skärmen så länge Klocka inte har laddat någon match, i samma stil som rutan vid periodpaus. Den försvinner direkt när en match laddas i Klocka (även demomatchen) och kommer tillbaka om matchen nollställs. Rutan fångar inga klick. Klocka, Admin och startsidan täcks inte.
+
+### Omklädningsrum v1.1 – 15 december 2026
+Ny ruta "Ingen match laddad": en halvgenomskinlig ruta med Piteå HC:s klubblogga ligger över modulen eller skärmen så länge Klocka inte har laddat någon match, i samma stil som rutan vid periodpaus. Den försvinner direkt när en match laddas i Klocka (även demomatchen) och kommer tillbaka om matchen nollställs. Rutan fångar inga klick. Klocka, Admin och startsidan täcks inte.
+
+### Serverskärm v1.1 – 15 december 2026
+Ny ruta "Ingen match laddad": en halvgenomskinlig ruta med Piteå HC:s klubblogga ligger över modulen eller skärmen så länge Klocka inte har laddat någon match, i samma stil som rutan vid periodpaus. Den försvinner direkt när en match laddas i Klocka (även demomatchen) och kommer tillbaka om matchen nollställs. Rutan fångar inga klick. Klocka, Admin och startsidan täcks inte.
+
 
 ### Klocka v1.8.19 – 15 december 2026
 Powerbreak är grå och går inte att starta medan matchklockan går i P1–P3 eller förlängning. Timeout är grå och spärrad medan klockan går, under periodpausen (PAUS) och under en pågående powerbreak, i linje med IIHF 87.1 (en timeout per avbrott). Spärren gäller också om något annat än knappen försöker starta dem. Buggfix: Avbryt stängde inte en powerbreak förrän efter många tryck. Orsaken var att Klocka skrev om innehållet i Avbryt-knappen (och i Timeout-knapparna och START/STOPP) flera gånger per sekund; i Safari/WebKit tappas ett tryck när det som trycktes på byts ut mellan nedtryck och uppsläpp. Nu skrivs knapparna bara om när texten ändras, så Avbryt (och Esc) stänger powerbreaken vid första trycket. Powerbreak-remsan på Båsskärm, Domarskärm och jumbotron försvinner när powerbreaken avbryts. Gäller hub-demon och matchklocka.

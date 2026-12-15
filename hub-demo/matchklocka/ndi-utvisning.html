@@ -14,4 +14,4 @@ MK.view(s=>{const ev=(s.ev||[]).filter(e=>e.typ==='Utvisning'&&!e.del);
  $('k').style.background=NDI.col(t);$('k').style.color=NDI.fg(t);$('k').textContent='UTVISNING – '+NDI.short(team);
  const pl=p&&p.pl?NDI.pl(p.pl):(cur.nr?'#'+cur.nr:NDI.short(team));
  $('b').innerHTML=`${pl}<small>${p&&p.pt?p.pt+' · ':''}${cur.per||''} ${cur.el||''}</small>`;
- $('m').textContent=(cur.lbl||cur.min||'')+' MIN'})</script><script>/* Time of day: dölj matchdata, visa klockslag */MK.idleLayer({bg:/[?&]bg=transparent/.test(location.search)||!/[?&]bg=/.test(location.search)?'transparent':'#0d0d0d'})</script></body></html>
+ $('m').textContent=(cur.lbl||cur.min||'')+' MIN'})</script><script>/* Time of day: dölj matchdata, visa klockslag */MK.idleLayer({bg:/[?&]bg=transparent/.test(location.search)||!/[?&]bg=/.test(location.search)?'transparent':'#0d0d0d'})</script><script src="no-match.js?v=20261202-0836"></script></body></html>

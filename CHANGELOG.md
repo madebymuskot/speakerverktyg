@@ -10,6 +10,9 @@ Svensk, löpande historik för hubbens utgåvor och varje modul. Varje versionsh
 
 ## Hubb
 
+### 1.5 – 15 december 2026
+Hubb 1.5: På isen 1.3 installerad på Macen (tröghet vid markering av spelare och line, 3 sekunder).
+
 ### 1.4 – 15 december 2026
 Ingen match laddad: rutan är borttagen från de publika skärmarna (jumbotron, TV, NDI-skärmarna och Omklädningsrum). Den finns kvar på Båsskärm, Domarskärm, Serverskärm och operatörsmodulerna. Samma utgåva: Klocka 1.8.20 går automatiskt över i Time of day fem minuter efter avslutad match. Samma utgåva: målknapparna +/− är gråa medan klockan går, och Båsskärm 1.3 visar pausskylt under periodpausen.
 
@@ -62,6 +65,9 @@ Ny ruta "Ingen match laddad": en halvgenomskinlig ruta med Piteå HC:s klubblogg
 
 ### Kommentator v1.1 – 15 december 2026
 Ny ruta "Ingen match laddad": en halvgenomskinlig ruta med Piteå HC:s klubblogga ligger över modulen eller skärmen så länge Klocka inte har laddat någon match, i samma stil som rutan vid periodpaus. Den försvinner direkt när en match laddas i Klocka (även demomatchen) och kommer tillbaka om matchen nollställs. Rutan fångar inga klick. Klocka, Admin och startsidan täcks inte.
+
+### På isen v1.3 – 15 december 2026
+Tröghet vid markering: när en spelare eller en hel line markeras på eller av isen syns det direkt, men bytet skrivs i istidsloggen först när markeringen stått oförändrad i 3 sekunder. Feltryck som ångras eller rättas inom tiden kommer aldrig med i istiden, och bytet får tiden för trycket, så istiden blir exakt. Fungerar även när klockan står, över periodslut och efter omladdning.
 
 ### På isen v1.2 – 15 december 2026
 Ny ruta "Ingen match laddad": en halvgenomskinlig ruta med Piteå HC:s klubblogga ligger över modulen eller skärmen så länge Klocka inte har laddat någon match, i samma stil som rutan vid periodpaus. Den försvinner direkt när en match laddas i Klocka (även demomatchen) och kommer tillbaka om matchen nollställs. Rutan fångar inga klick. Klocka, Admin och startsidan täcks inte.

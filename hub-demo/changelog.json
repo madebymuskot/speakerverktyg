@@ -1,6 +1,11 @@
 {
   "hub": [
     {
+      "v": "1.5",
+      "date": "2026-12-15",
+      "text": "Hubb 1.5: På isen 1.3 installerad på Macen (tröghet vid markering av spelare och line, 3 sekunder)."
+    },
+    {
       "v": "1.4",
       "date": "2026-12-15",
       "text": "Ingen match laddad: rutan är borttagen från de publika skärmarna (jumbotron, TV, NDI-skärmarna och Omklädningsrum). Den finns kvar på Båsskärm, Domarskärm, Serverskärm och operatörsmodulerna. Samma utgåva: Klocka 1.8.20 går automatiskt över i Time of day fem minuter efter avslutad match."
@@ -88,6 +93,7 @@
       { "v": "1.0", "date": "2026-12-02", "text": "Kommentatorsvy med matchhändelser för sändning eller bås." }
     ],
     "paisen": [
+      { "v": "1.3", "date": "2026-12-15", "text": "Tröghet vid markering: när en spelare eller en hel line markeras på eller av isen syns det direkt, men bytet skrivs i istidsloggen först när markeringen stått oförändrad i 3 sekunder. Feltryck som ångras eller rättas inom tiden kommer aldrig med i istiden, och bytet får tiden för trycket, så istiden blir exakt. Fungerar även när klockan står, över periodslut och efter omladdning." },
       { "v": "1.2", "date": "2026-12-15", "text": "Ny ruta \"Ingen match laddad\": en halvgenomskinlig ruta med Piteå HC:s klubblogga ligger över modulen eller skärmen så länge Klocka inte har laddat någon match, i samma stil som rutan vid periodpaus. Den försvinner direkt när en match laddas i Klocka (även demomatchen) och kommer tillbaka om matchen nollställs. Rutan fångar inga klick. Klocka, Admin och startsidan täcks inte." },
       { "v": "1.1", "date": "2026-12-14", "text": "Periodslut-låset (rutan \"Slut period N\") upphör nu direkt när periodpausen är slut, både när pausen räknat ned till 0 och när den avbryts med Avbryt i Klockan. Tidigare låg låset kvar tills nästa period startades (första tekningen). Gäller hub-demon." },
       { "v": "1.0", "date": "2026-12-02", "text": "På isen: vilka spelare som är ute, per lag, synkad med Klockan." }

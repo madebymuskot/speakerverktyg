@@ -171,7 +171,7 @@ let sig='';function render(){const s=MK.state,k=JSON.stringify([s.short,s.swName
  [0,1].forEach(t=>{const e=$('t'+t)&&$('t'+t).querySelector('h2.th');if(!e)return;const n=(t?s.away:s.home)||(t?'Borta':'Hemma');if(e.textContent!==n)e.textContent=n;e.title=n});{const hl=[s.homeLogo||window.PITLOGO||document.getElementById('hL0').getAttribute('src'),s.awayLogo||''];[0,1].forEach(t=>{const im=$('hL'+t);if(!im)return;if(hl[t]){if(im.getAttribute('src')!==hl[t])im.setAttribute('src',hl[t]);im.hidden=false}else im.hidden=true})};if($('to0').textContent!==s.home)$('to0').textContent=s.home;if($('to1').textContent!==s.away)$('to1').textContent=s.away;pbToGate();$('to0').classList.toggle('spent',MK.matchOn()&&MK.toUsed(0));$('to1').classList.toggle('spent',MK.matchOn()&&MK.toUsed(1));$('pb').classList.toggle('spent',MK.matchOn()&&MK.pbSpent());if($('toRst0'))$('toRst0').disabled=!MK.toUsed(0);if($('toRst1'))$('toRst1').disabled=!MK.toUsed(1);if($('pbRst'))$('pbRst').disabled=!MK.pbSpent();$('toLab').textContent='Timeout '+(s.len.TO??30)+' s:';$('clk').textContent=MK.fmtShown(s);$('clk').className='tnum'+(s.clock.running?' run':'');
  {const gt=s.clock.running?'STOPP':'START';if($('go').textContent!==gt)$('go').textContent=gt}$('go').className=s.clock.running?'stop':'start';$('st').innerHTML=MK.openPause(s)?'<span class="cper">Paus</span> – väntar på domare (räknar upp)':'<span class="cper">'+MK.pname(s.period)+'</span>'+(s.clock.running?' · klockan går':' · stoppad');
  document.querySelectorAll('[data-p]').forEach(b=>b.classList.toggle('on',b.dataset.p===s.period));$('dn').classList.toggle('on',MK.dir(s)==='down');$('up').classList.toggle('on',MK.dir(s)==='up');$('dn').setAttribute('aria-checked',MK.dir(s)==='down'?'true':'false');$('up').setAttribute('aria-checked',MK.dir(s)==='up'?'true':'false');
- const o=MK.overlay(s);$('ov').textContent=[o?(o.w?o.w+' · ':'')+o.k+' '+o.v:'',s.tod?'TIME OF DAY':''].filter(Boolean).join(' · ');pens(0);pens(1);rel();
+ const o=MK.overlay(s);$('ov').textContent=[o?(o.w?o.w+' · ':'')+o.k+' '+o.v:'',MK.todOn(s)?'TIME OF DAY':''].filter(Boolean).join(' · ');pens(0);pens(1);rel();
  if(document.activeElement!==$('pre')){const pv=MK.presetShown(s);if($('pre').value!==pv)$('pre').value=pv}
  for(const x of['P','PAUS','OT','PRE','WU','WUL','PB','PBS','TO'])if(document.activeElement!==$('l'+x))$('l'+x).value=s.len[x]??({PB:70,PBS:60,PRE:60,WU:40,WUL:20,TO:30})[x];
  {const wn=!!s.len.WUN;if($('lWUN').checked!==wn)$('lWUN').checked=wn}
@@ -207,10 +207,35 @@ if($('toRst0'))$('toRst0').onclick=()=>MK.clearToUsed(0);
 if($('toRst1'))$('toRst1').onclick=()=>MK.clearToUsed(1);
 if($('pbRst'))$('pbRst').onclick=()=>MK.clearPbUsed();
 
-$('todb').onclick=()=>MK.setTod();$('mute').onclick=()=>{MK.setMute();if(MK.state.mute&&typeof BZ!=='undefined')BZ.off()};
-setInterval(()=>{const s=MK.state,on=(b,a,bg,fg)=>{b.style.background=a?bg:'';b.style.color=a?fg:'';b.style.outline=a?'3px solid #fff':''};on($('todb'),s.tod,'#FFB000','#000');
+$('todb').onclick=()=>{const s=MK.state;if(MK.todOn(s)){if(s.period==='SLUT')MK.todCancelAuto();else MK.setTod(false)}else{s.todCancel=0;MK.setTod(true)}};
+/* Automatisk Time of day 5 min efter avslutad match: status, nedräkning och knappar. Elementen skapas en gång; text skrivs bara när den ändras. */
+(()=>{const box=document.createElement('div');box.id='todauto';box.hidden=true;box.style.cssText='margin-top:6px;font-weight:800;font-size:18px';
+ const txt=document.createElement('div');txt.id='todautoTxt';txt.style.cssText='padding:6px 10px;border-radius:8px;background:#1d2a3a;color:#cfe3ff';
+ const row=document.createElement('div');row.style.marginTop='4px';
+ const bc=document.createElement('button');bc.type='button';bc.id='todautoCancel';bc.textContent='Avbryt automatisk Time of day';
+ const bb=document.createElement('button');bb.type='button';bb.id='todautoBack';bb.textContent='Tillbaka till matchvyn';
+ row.appendChild(bc);row.appendChild(bb);box.appendChild(txt);box.appendChild(row);
+ const ib=$('idlebox');ib.parentNode.insertBefore(box,ib.nextSibling);
+ bc.onclick=()=>MK.todCancelAuto();bb.onclick=()=>MK.todCancelAuto();
+ const fmt=ms=>{const s=Math.ceil(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+ const setT=(el,v)=>{if(el.textContent!==v)el.textContent=v};
+ setInterval(()=>{const s=MK.state;if(!s)return;MK.todTrack();
+  let show=false,t='',cancel=false,back=false;
+  if(s.period==='SLUT'){
+   if(s.todCancel){show=true;t='Automatisk Time of day är avbruten.'+(s.tod?' Time of day är påslagen manuellt.':'')}
+   else if(MK.todOn(s)){show=true;t='TIME OF DAY PÅ – automatiskt efter matchslut. Skärmarna visar klockslag '+MK.todStr();back=true}
+   else{const l=MK.todAutoLeft(s);if(l!=null){show=true;t='Matchen är slut. Time of day slås på automatiskt om '+fmt(l);cancel=true}}
+  }
+  if(box.hidden===show)box.hidden=!show;
+  if(show)setT(txt,t);
+  if(bc.hidden===cancel)bc.hidden=!cancel;
+  if(bb.hidden===back)bb.hidden=!back;
+ },250);
+})();
+$('mute').onclick=()=>{MK.setMute();if(MK.state.mute&&typeof BZ!=='undefined')BZ.off()};
+setInterval(()=>{const s=MK.state,on=(b,a,bg,fg)=>{b.style.background=a?bg:'';b.style.color=a?fg:'';b.style.outline=a?'3px solid #fff':''};on($('todb'),MK.todOn(s),'#FFB000','#000');
  const bl=s.mute&&Date.now()%1000<500;{const m=$('mute');m.style.background=bl?'#ff2a2a':'';m.style.color=bl?'#fff':'';m.style.outline=''}$('mute').textContent='Mute';
- $('idleind').innerHTML=(s.tod?'<div style="background:'+(Date.now()%1000<500?'#FFB000':'#7a5400')+';color:#000;padding:6px;border-radius:8px;font-size:18px">● TIME OF DAY PÅ – skärmarna visar klockslag '+MK.todTxt(0)+(s.clock.running?' · matchklockan går i bakgrunden':'')+'</div>':'')},200);$('ovx').onclick=()=>MK.advance();
+ $('idleind').innerHTML=(MK.todOn(s)?'<div style="background:'+(Date.now()%1000<500?'#FFB000':'#7a5400')+';color:#000;padding:6px;border-radius:8px;font-size:18px">● TIME OF DAY PÅ – skärmarna visar klockslag '+MK.todTxt(0)+(s.clock.running?' · matchklockan går i bakgrunden':'')+'</div>':'')},200);$('ovx').onclick=()=>MK.advance();
 for(const x of['P','PAUS','OT','PRE','WU','WUL','PB','PBS','TO'])$('l'+x).onchange=e=>{MK.state.len[x]=+e.target.value;MK.save()};
 $('lWUN').onchange=e=>{MK.state.len.WUN=e.target.checked?1:0;MK.save()};
 $('lPBN').onchange=e=>{MK.state.len.PBN=e.target.checked?1:0;MK.save()};$('lTON').onchange=e=>{MK.state.len.TON=e.target.checked?1:0;MK.save()};

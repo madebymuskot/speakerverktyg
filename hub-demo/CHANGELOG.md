@@ -11,7 +11,7 @@ Svensk, löpande historik för hubbens utgåvor och varje modul. Varje versionsh
 ## Hubb
 
 ### 1.4 – 15 december 2026
-Ingen match laddad: rutan är borttagen från de publika skärmarna (jumbotron, TV, NDI-skärmarna och Omklädningsrum). Den finns kvar på Båsskärm, Domarskärm, Serverskärm och operatörsmodulerna.
+Ingen match laddad: rutan är borttagen från de publika skärmarna (jumbotron, TV, NDI-skärmarna och Omklädningsrum). Den finns kvar på Båsskärm, Domarskärm, Serverskärm och operatörsmodulerna. Samma utgåva: Klocka 1.8.20 går automatiskt över i Time of day fem minuter efter avslutad match.
 
 ### 1.3 – 15 december 2026
 Ingen match laddad: en halvgenomskinlig ruta med klubbloggan ligger över alla moduler och visningsskärmar (utom Klocka, Admin och startsidan) tills Klocka har laddat en match. Installerad på Macen.
@@ -26,6 +26,13 @@ Hubbens riktiga källa är synkad med sajten och installerad på Macen: Klocka 1
 Första utgåvan med synliga versionsnummer på alla moduler, rapport till admin när en enhet ansluter, och en gemensam versionshistorik. Hubben innehåller Klocka, Speaker, På isen, Skott och tekning, Zon och innehav, OVR Rapport, visningsskärmar, admin och serverskärm i det skick de hade den 2 december 2026.
 
 ## Moduler
+
+### Klocka v1.8.20 – 15 december 2026
+Klockan går automatiskt över i Time of day fem minuter efter avslutad match (perioden SLUT). Den befintliga Time of day-funktionen används, så jumbotron, TV, NDI-skärmarna och Omklädningsrum visar klockslaget. Sluttiden sparas, så nedräkningen och läget överlever omladdning, och skärmarna växlar även om Klocka är stängd. I Klocka visas en nedräkning med knappen "Avbryt automatisk Time of day", och när läget är påslaget finns knappen "Tillbaka till matchvyn". Time of day-knappen fungerar som tidigare. Ny match, ny period eller nollställning återgår till normalt läge. De äldre jumbotron-sidorna (gammal och förslag) har fått samma Time of day-lager som övriga skärmar.
+
+### Jumbotron v1.3 – 15 december 2026
+Time of day: den här jumbotron-sidan har fått samma Time of day-lager som övriga skärmar, så den visar klockslaget när Time of day är på, även när det slås på automatiskt fem minuter efter avslutad match.
+
 
 ### Jumbotron v1.2 – 15 december 2026
 Rutan "Ingen match laddad" är borttagen från den här publika skärmen. Jumbotron, TV, NDI-skärmarna och Omklädningsrum visar ingen ruta, logga eller text när ingen match är laddad, inte heller via /screens/.

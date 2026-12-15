@@ -285,6 +285,23 @@ MK.setCoin=(t,id,on)=>{MK.commit();const s=MK.state,p=s.pens[t].find(p=>p.id===i
 // Påverkar ingen klock-/match-state, inga ljud eller sekvenser. Ren toggle via knappen. Matchklockan
 // påverkas inte alls (kan gå/programmeras i bakgrunden); START stänger INTE av läget. Kontroll visar alltid matchtid.
 MK.setTod=on=>{const s=MK.state;s.tod=on===undefined?!s.tod:!!on;MK.save()};
+/* Klocka: automatisk Time of day 5 min efter avslutad match (period SLUT). Bygger på den befintliga Time of day (s.tod).
+   s.slutAt = tidpunkt då matchen blev SLUT (sparas i state, så nedräkningen överlever omladdning). s.todAuto = Time of day slogs på automatiskt.
+   s.todCancel = operatören har avbrutit nedräkningen eller gått tillbaka manuellt; då sker ingen automatisk växling förrän ny match/SLUT igen.
+   Skärmarna räknar själva fram läget ur slutAt, så det fungerar även om Klocka är stängd. s.todDelayMs används bara i test (förkortad tid). */
+MK.TOD_AUTO_MS=5*60000;
+MK.todDelay=s=>{s=s||MK.state;return s&&s.todDelayMs>0?s.todDelayMs:MK.TOD_AUTO_MS};
+MK.todAutoOn=s=>{s=s||MK.state;return !!(s&&s.period==='SLUT'&&s.slutAt&&!s.todCancel&&Date.now()>=s.slutAt+MK.todDelay(s))};
+MK.todOn=s=>{s=s||MK.state;return !!(s&&(s.tod||MK.todAutoOn(s)))};
+MK.todAutoLeft=s=>{s=s||MK.state;if(!s||s.period!=='SLUT'||!s.slutAt||s.todCancel)return null;return Math.max(0,s.slutAt+MK.todDelay(s)-Date.now())};
+MK.todCancelAuto=()=>{const s=MK.state;s.todCancel=1;s.tod=false;s.todAuto=0;MK.save()};
+MK.todTrack=()=>{const s=MK.state;if(!s)return;let ch=false;
+  if(s.period==='SLUT'){if(!s.slutAt){s.slutAt=Date.now();ch=true}}
+  else if(s.slutAt||s.todCancel||s.todAuto){s.slutAt=null;s.todCancel=0;if(s.todAuto){s.todAuto=0;s.tod=false}ch=true}
+  if(s.todAuto&&!s.tod){s.todAuto=0;ch=true}
+  if(MK.todAutoOn(s)&&!s.tod){s.tod=true;s.todAuto=1;ch=true}
+  if(ch)MK.save()};
+
 MK.todStr=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 MK.todTxt=blink=>{const d=new Date(),t=MK.todStr();return t.slice(0,2)+'<span style="opacity:'+(blink&&d.getMilliseconds()>=500?0.15:1)+'">:</span>'+t.slice(3)};
 // ===== Mute (s.mute): tystar allt ljud ut. Sekvenser (powerbreak, periodslut m.m.) löper som vanligt.
@@ -292,8 +309,8 @@ MK.todTxt=blink=>{const d=new Date(),t=MK.todStr();return t.slice(0,2)+'<span st
 MK.muted=()=>!!(MK.state&&MK.state.mute);MK.setMute=on=>{MK.state.mute=on===undefined?!MK.state.mute:!!on;MK.save()};
 MK.idleLayer=o=>{o=o||{};const d=document.createElement('div');d.id='idlelayer';d.hidden=true;const st=document.createElement('style');
   st.textContent='#idlelayer{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;background:'+(o.bg||'#0d0d0d')+';color:#fff;text-align:center}'+(o.css||'')+'#idlelayer[hidden]{display:none}#idlelayer .idt{font-size:'+(o.big||'34vh')+';font-weight:900;line-height:1;font-variant-numeric:tabular-nums}#idlelayer .ids{font-size:'+(o.s||'7vh')+';font-weight:700;opacity:.8;margin-top:2vh}';
-  document.head.appendChild(st);document.body.appendChild(d);let last='';const f=()=>{const s=MK.state;if(s){const h=s.tod?'<div class="idt">'+MK.todTxt(1)+'</div><div class="ids">'+(s.home||'Piteå HC')+'</div>':'';d.hidden=!h;if(h!==last){d.innerHTML=h;last=h}}requestAnimationFrame(f)};f()};
-MK.todHide=id=>{const f=()=>{const e=document.getElementById(id);if(e&&MK.state)e.style.visibility=MK.state.tod?'hidden':'';requestAnimationFrame(f)};f()};
+  document.head.appendChild(st);document.body.appendChild(d);let last='';const f=()=>{const s=MK.state;if(s){const h=MK.todOn(s)?'<div class="idt">'+MK.todTxt(1)+'</div><div class="ids">'+(s.home||'Piteå HC')+'</div>':'';d.hidden=!h;if(h!==last){d.innerHTML=h;last=h}}requestAnimationFrame(f)};f()};
+MK.todHide=id=>{const f=()=>{const e=document.getElementById(id);if(e&&MK.state)e.style.visibility=MK.todOn(MK.state)?'hidden':'';requestAnimationFrame(f)};f()};
 // Utgångar: vilka skärmar som är aktiva (state.outputs[nyckel]===false => släckt)
 // HIDDEN-SCREENS: skärmar som Daniel lagt åt sidan. De döljs i Klockas Utgångar-lista (och i startsidornas länkar, se index.html/matchklocka/index.html)
 // men sidorna fungerar vid direkt URL och räknas alltid som PÅ. Ta bort en nyckel ur listan nedan för att få tillbaka den i Utgångar.

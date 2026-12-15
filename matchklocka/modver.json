@@ -1,7 +1,7 @@
 {
   "hub": "1.4",
   "modules": {
-    "klocka": { "name": "Klocka", "v": "1.8.19" },
+    "klocka": { "name": "Klocka", "v": "1.8.20" },
     "speaker": { "name": "Speaker", "v": "1.8" },
     "speaker-fristaende": { "name": "Speaker fristående", "v": "1.9" },
     "kommentator": { "name": "Kommentator", "v": "1.1" },
@@ -11,7 +11,7 @@
     "ovr": { "name": "OVR Rapport", "v": "1.4" },
     "resolume": { "name": "Resolume", "v": "1.6" },
     "bas": { "name": "Båsskärm", "v": "1.2" },
-    "jumbotron": { "name": "Jumbotron", "v": "1.2" },
+    "jumbotron": { "name": "Jumbotron", "v": "1.3" },
     "tv": { "name": "TV-skärm", "v": "1.2" },
     "ndi-scorebug": { "name": "NDI Scorebug", "v": "1.2" },
     "ndi-mal": { "name": "NDI Mål", "v": "1.2" },

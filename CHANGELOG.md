@@ -10,6 +10,9 @@ Svensk, löpande historik för hubbens utgåvor och varje modul. Varje versionsh
 
 ## Hubb
 
+### 1.4 – 15 december 2026
+Ingen match laddad: rutan är borttagen från de publika skärmarna (jumbotron, TV, NDI-skärmarna och Omklädningsrum). Den finns kvar på Båsskärm, Domarskärm, Serverskärm och operatörsmodulerna.
+
 ### 1.3 – 15 december 2026
 Ingen match laddad: en halvgenomskinlig ruta med klubbloggan ligger över alla moduler och visningsskärmar (utom Klocka, Admin och startsidan) tills Klocka har laddat en match. Installerad på Macen.
 
@@ -23,6 +26,25 @@ Hubbens riktiga källa är synkad med sajten och installerad på Macen: Klocka 1
 Första utgåvan med synliga versionsnummer på alla moduler, rapport till admin när en enhet ansluter, och en gemensam versionshistorik. Hubben innehåller Klocka, Speaker, På isen, Skott och tekning, Zon och innehav, OVR Rapport, visningsskärmar, admin och serverskärm i det skick de hade den 2 december 2026.
 
 ## Moduler
+
+### Jumbotron v1.2 – 15 december 2026
+Rutan "Ingen match laddad" är borttagen från den här publika skärmen. Jumbotron, TV, NDI-skärmarna och Omklädningsrum visar ingen ruta, logga eller text när ingen match är laddad, inte heller via /screens/.
+
+### TV-skärm v1.2 – 15 december 2026
+Rutan "Ingen match laddad" är borttagen från den här publika skärmen. Jumbotron, TV, NDI-skärmarna och Omklädningsrum visar ingen ruta, logga eller text när ingen match är laddad, inte heller via /screens/.
+
+### NDI Scorebug v1.2 – 15 december 2026
+Rutan "Ingen match laddad" är borttagen från den här publika skärmen. Jumbotron, TV, NDI-skärmarna och Omklädningsrum visar ingen ruta, logga eller text när ingen match är laddad, inte heller via /screens/.
+
+### NDI Mål v1.2 – 15 december 2026
+Rutan "Ingen match laddad" är borttagen från den här publika skärmen. Jumbotron, TV, NDI-skärmarna och Omklädningsrum visar ingen ruta, logga eller text när ingen match är laddad, inte heller via /screens/.
+
+### NDI Utvisning v1.2 – 15 december 2026
+Rutan "Ingen match laddad" är borttagen från den här publika skärmen. Jumbotron, TV, NDI-skärmarna och Omklädningsrum visar ingen ruta, logga eller text när ingen match är laddad, inte heller via /screens/.
+
+### Omklädningsrum v1.2 – 15 december 2026
+Rutan "Ingen match laddad" är borttagen från den här publika skärmen. Jumbotron, TV, NDI-skärmarna och Omklädningsrum visar ingen ruta, logga eller text när ingen match är laddad, inte heller via /screens/.
+
 
 ### Speaker v1.8 – 15 december 2026
 Ny ruta "Ingen match laddad": en halvgenomskinlig ruta med Piteå HC:s klubblogga ligger över modulen eller skärmen så länge Klocka inte har laddat någon match, i samma stil som rutan vid periodpaus. Den försvinner direkt när en match laddas i Klocka (även demomatchen) och kommer tillbaka om matchen nollställs. Rutan fångar inga klick. Klocka, Admin och startsidan täcks inte.

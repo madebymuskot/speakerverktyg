@@ -99,9 +99,10 @@ function render(s){
   const L=rows(s,T), go=L.length>0&&L.every(r=>r.mode==='out');
   document.body.classList.toggle('go',go);
   $('list').className=L.length>1?'n2':'';
-  const pbOn=MK.current(s)==='powerbreak',ban=$('ban');
-  if(pbOn){const t=MK.fmtP(MK.cd(s.pb));if(ban.dataset.k!==t){ban.dataset.k=t;ban.innerHTML='<span class="bl">POWERBREAK</span><span class="bt tnum">'+esc(t)+'</span>'}ban.hidden=false;ban.classList.toggle('full',!L.length)}else{ban.hidden=true;ban.dataset.k='';ban.classList.remove('full')}
-  $('list').hidden=!L.length;$('idle').hidden=!!L.length||pbOn;
+  /* Båsskärm: POWERBREAK-remsan (1.1) och, från 1.3, pausskylt under periodpausen (PAUS) med samma pausnedräkning och text som Domarskärmen. Fyller skärmen när laget saknar utvisningar, visas som remsa när utvisningar finns. innerHTML skrivs bara när texten ändras. */
+  const curB=MK.current(s),pbOn=curB==='powerbreak',pausOn=curB==='paus',banOn=pbOn||pausOn,ban=$('ban');
+  if(banOn){const lab=pbOn?'POWERBREAK':'PAUS'+(MK.openPause(s)?' – väntar på domare':s.next?' – nästa '+s.next:''),t=pbOn?MK.fmtP(MK.cd(s.pb)):MK.fmtShown(s),k=lab+'|'+t;if(ban.dataset.k!==k){ban.dataset.k=k;ban.innerHTML='<span class="bl">'+esc(lab)+'</span><span class="bt tnum">'+esc(t)+'</span>'}ban.hidden=false;ban.classList.toggle('full',!L.length)}else{ban.hidden=true;ban.dataset.k='';ban.classList.remove('full')}
+  $('list').hidden=!L.length;$('idle').hidden=!!L.length||banOn;
   if(!L.length){$('idleT').textContent='Inga utvisningar';return}
   $('list').innerHTML=L.map(({p,left,mode})=>{
     const nm=esc(MK.pname2(s,T,p.nr)||'');

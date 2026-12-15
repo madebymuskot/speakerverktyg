@@ -121,7 +121,7 @@ MK.evSync=s=>{(s.ev||[]).forEach(e=>{if(e.typ!=='Utvisning'||e.del||e.end||!e.pi
   if(e.pids.some(id=>A.some(p=>p.id===id&&!p.done&&MK.penLeft(s,p,e.t)>0)))return;
   let at=null;((s.pgone||[])[e.t]||[]).forEach(g=>{if(e.pids.includes(g.p.id)&&g.per===s.period)at=at==null?g.at:Math.min(at,g.at)});
   e.end=MK.evT(s,at==null?MK.remain(s):at)})};
-MK.goal=(t,d)=>{MK.commit();const s=MK.state;if(d<0&&s.goals[t]<=0)return;s.goals[t]=Math.max(0,s.goals[t]+d);
+MK.goal=(t,d)=>{MK.commit();const s=MK.state;if(MK.runLive(s))return;/* Klocka: mål +/- spärrat medan matchklockan går (P1-P3, OT) */if(d<0&&s.goals[t]<=0)return;s.goals[t]=Math.max(0,s.goals[t]+d);
   if(d>0){if(!s.mid)s.mid=MK.newMid();MK.evAdd(s,{typ:'Mål',t,sH:s.goals[0],sA:s.goals[1],gid:s.gid||'',home:s.home,away:s.away,mid:s.mid})}else{const g=(s.ev||[]).filter(e=>e.typ==='Mål'&&e.t===t&&!e.del).pop();if(g){g.del=1;g.delTs=Date.now()}}
   MK.save()};
 MK.shot=(t,d)=>{MK.state.shots[t]=Math.max(0,MK.state.shots[t]+d);MK.save()};

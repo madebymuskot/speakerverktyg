@@ -11,7 +11,7 @@ Svensk, löpande historik för hubbens utgåvor och varje modul. Varje versionsh
 ## Hubb
 
 ### 1.4 – 15 december 2026
-Ingen match laddad: rutan är borttagen från de publika skärmarna (jumbotron, TV, NDI-skärmarna och Omklädningsrum). Den finns kvar på Båsskärm, Domarskärm, Serverskärm och operatörsmodulerna. Samma utgåva: Klocka 1.8.20 går automatiskt över i Time of day fem minuter efter avslutad match.
+Ingen match laddad: rutan är borttagen från de publika skärmarna (jumbotron, TV, NDI-skärmarna och Omklädningsrum). Den finns kvar på Båsskärm, Domarskärm, Serverskärm och operatörsmodulerna. Samma utgåva: Klocka 1.8.20 går automatiskt över i Time of day fem minuter efter avslutad match. Samma utgåva: målknapparna +/− är gråa medan klockan går, och Båsskärm 1.3 visar pausskylt under periodpausen.
 
 ### 1.3 – 15 december 2026
 Ingen match laddad: en halvgenomskinlig ruta med klubbloggan ligger över alla moduler och visningsskärmar (utom Klocka, Admin och startsidan) tills Klocka har laddat en match. Installerad på Macen.
@@ -27,8 +27,12 @@ Första utgåvan med synliga versionsnummer på alla moduler, rapport till admin
 
 ## Moduler
 
+### Båsskärm v1.3 – 15 december 2026
+Båsskärmen visar en pausskylt under periodpausen (PAUS) med pausens nedräkning, i samma stil som POWERBREAK-remsan. Skylten fyller skärmen när laget inte har några utvisningar och visas som en remsa när laget har utvisningar. Text och nedräkning är samma som på Domarskärmen, till exempel "PAUS – nästa P2". Skylten försvinner när pausen är slut.
+
+
 ### Klocka v1.8.20 – 15 december 2026
-Klockan går automatiskt över i Time of day fem minuter efter avslutad match (perioden SLUT). Den befintliga Time of day-funktionen används, så jumbotron, TV, NDI-skärmarna och Omklädningsrum visar klockslaget. Sluttiden sparas, så nedräkningen och läget överlever omladdning, och skärmarna växlar även om Klocka är stängd. I Klocka visas en nedräkning med knappen "Avbryt automatisk Time of day", och när läget är påslaget finns knappen "Tillbaka till matchvyn". Time of day-knappen fungerar som tidigare. Ny match, ny period eller nollställning återgår till normalt läge. De äldre jumbotron-sidorna (gammal och förslag) har fått samma Time of day-lager som övriga skärmar.
+Klockan går automatiskt över i Time of day fem minuter efter avslutad match (perioden SLUT). Den befintliga Time of day-funktionen används, så jumbotron, TV, NDI-skärmarna och Omklädningsrum visar klockslaget. Sluttiden sparas, så nedräkningen och läget överlever omladdning, och skärmarna växlar även om Klocka är stängd. I Klocka visas en nedräkning med knappen "Avbryt automatisk Time of day", och när läget är påslaget finns knappen "Tillbaka till matchvyn". Time of day-knappen fungerar som tidigare. Ny match, ny period eller nollställning återgår till normalt läge. De äldre jumbotron-sidorna (gammal och förslag) har fått samma Time of day-lager som övriga skärmar. Dessutom är målknapparna + och − för båda lagen gråa och spärrade medan matchklockan går i P1–P3 eller förlängning, precis som Utvisa, Powerbreak och Timeout. Det gäller även genvägarna (Q, A, P, L och knapplådans F14–F17) och andra sätt att ändra mål. De fungerar igen när klockan stoppas.
 
 ### Jumbotron v1.3 – 15 december 2026
 Time of day: den här jumbotron-sidan har fått samma Time of day-lager som övriga skärmar, så den visar klockslaget när Time of day är på, även när det slås på automatiskt fem minuter efter avslutad match.

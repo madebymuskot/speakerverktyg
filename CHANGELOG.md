@@ -10,6 +10,9 @@ Svensk, löpande historik för hubbens utgåvor och varje modul. Varje versionsh
 
 ## Hubb
 
+### 1.6 – 16 december 2026
+Hubb 1.6: Klocka 1.8.21 med ny inställning SOG för skotten på tavlan (matchens totala eller per period) installerad på Macen. Westerstrand-bryggan kan läsa värdena, men skottens plats i tavlans protokoll mäts upp först.
+
 ### 1.5 – 15 december 2026
 Hubb 1.5: På isen 1.3 installerad på Macen (tröghet vid markering av spelare och line, 3 sekunder).
 
@@ -33,6 +36,9 @@ Första utgåvan med synliga versionsnummer på alla moduler, rapport till admin
 ### Båsskärm v1.3 – 15 december 2026
 Båsskärmen visar en pausskylt under periodpausen (PAUS) med pausens nedräkning, i samma stil som POWERBREAK-remsan. Skylten fyller skärmen när laget inte har några utvisningar och visas som en remsa när laget har utvisningar. Text och nedräkning är samma som på Domarskärmen, till exempel "PAUS – nästa P2". Skylten försvinner när pausen är slut.
 
+
+### Klocka v1.8.21 – 16 december 2026
+Ny rubrik SOG under Inställningar. Där väljer man om skotten på tavlan ska vara matchens (totalt, standard) eller per period. Per period nollas tavlans skott vid periodbyte, men först när pausen är slut, så tavlan visar periodens skott under hela pausen. Väljer man per period får man vid matchens slut frågan om matchens totala skott ska visas på tavlan, och kan växla i efterhand med en knapp under SOG. Skotten registreras som tidigare; valet påverkar bara vad tavlan visar (state-fältet sogBoard, som Westerstrand-bryggan läser). Valet behålls vid Nollställ match.
 
 ### Klocka v1.8.20 – 15 december 2026
 Klockan går automatiskt över i Time of day fem minuter efter avslutad match (perioden SLUT). Den befintliga Time of day-funktionen används, så jumbotron, TV, NDI-skärmarna och Omklädningsrum visar klockslaget. Sluttiden sparas, så nedräkningen och läget överlever omladdning, och skärmarna växlar även om Klocka är stängd. I Klocka visas en nedräkning med knappen "Avbryt automatisk Time of day", och när läget är påslaget finns knappen "Tillbaka till matchvyn". Time of day-knappen fungerar som tidigare. Ny match, ny period eller nollställning återgår till normalt läge. De äldre jumbotron-sidorna (gammal och förslag) har fått samma Time of day-lager som övriga skärmar. Dessutom är målknapparna + och − för båda lagen gråa och spärrade medan matchklockan går i P1–P3 eller förlängning, precis som Utvisa, Powerbreak och Timeout. Det gäller även genvägarna (Q, A, P, L och knapplådans F14–F17) och andra sätt att ändra mål. De fungerar igen när klockan stoppas.

@@ -1,6 +1,11 @@
 {
   "hub": [
     {
+      "v": "1.6",
+      "date": "2026-12-16",
+      "text": "Hubb 1.6: Klocka 1.8.21 med ny inställning SOG för skotten på tavlan (matchens totala eller per period) installerad på Macen. Westerstrand-bryggan kan läsa värdena, men skottens plats i tavlans protokoll mäts upp först."
+    },
+    {
       "v": "1.5",
       "date": "2026-12-15",
       "text": "Hubb 1.5: På isen 1.3 installerad på Macen (tröghet vid markering av spelare och line, 3 sekunder)."
@@ -33,6 +38,7 @@
   ],
   "modules": {
     "klocka": [
+      { "v": "1.8.21", "date": "2026-12-16", "text": "Ny rubrik SOG under Inställningar. Där väljer man om skotten på tavlan ska vara matchens (totalt, standard) eller per period. Per period nollas tavlans skott vid periodbyte, men först när pausen är slut, så tavlan visar periodens skott under hela pausen. Väljer man per period får man vid matchens slut frågan om matchens totala skott ska visas på tavlan, och kan växla i efterhand med en knapp under SOG. Skotten registreras som tidigare; valet påverkar bara vad tavlan visar (state-fältet sogBoard, som Westerstrand-bryggan läser). Valet behålls vid Nollställ match." },
       { "v": "1.8.20", "date": "2026-12-15", "text": "Klockan går automatiskt över i Time of day fem minuter efter avslutad match (perioden SLUT). Den befintliga Time of day-funktionen används, så jumbotron, TV, NDI-skärmarna och Omklädningsrum visar klockslaget. Sluttiden sparas, så nedräkningen och läget överlever omladdning, och skärmarna växlar även om Klocka är stängd. I Klocka visas en nedräkning med knappen \"Avbryt automatisk Time of day\", och när läget är påslaget finns knappen \"Tillbaka till matchvyn\". Time of day-knappen fungerar som tidigare. Ny match, ny period eller nollställning återgår till normalt läge. De äldre jumbotron-sidorna (gammal och förslag) har fått samma Time of day-lager som övriga skärmar. Dessutom är målknapparna + och − för båda lagen gråa och spärrade medan matchklockan går i P1–P3 eller förlängning, precis som Utvisa, Powerbreak och Timeout. Det gäller även genvägarna (Q, A, P, L och knapplådans F14–F17) och andra sätt att ändra mål. De fungerar igen när klockan stoppas." },
       { "v": "1.8.19", "date": "2026-12-15", "text": "Powerbreak är grå och går inte att starta medan matchklockan går i P1–P3 eller förlängning. Timeout är grå och spärrad medan klockan går, under periodpausen (PAUS) och under en pågående powerbreak, i linje med IIHF 87.1 (en timeout per avbrott). Spärren gäller också om något annat än knappen försöker starta dem. Buggfix: Avbryt stängde inte en powerbreak förrän efter många tryck. Orsaken var att Klocka skrev om innehållet i Avbryt-knappen (och i Timeout-knapparna och START/STOPP) flera gånger per sekund; i Safari/WebKit tappas ett tryck när det som trycktes på byts ut mellan nedtryck och uppsläpp. Nu skrivs knapparna bara om när texten ändras, så Avbryt (och Esc) stänger powerbreaken vid första trycket. Powerbreak-remsan på Båsskärm, Domarskärm och jumbotron försvinner när powerbreaken avbryts. Gäller hub-demon och matchklocka." },
       { "v": "1.8.18", "date": "2026-12-14", "text": "Utvisa-knappen (båda lagen) är grå och går inte att trycka på medan matchklockan går i P1–P3 eller förlängning, och Enter/genvägen i tidsrutan stoppas också. Den blir aktiv igen så fort klockan stannar: vid avblåsning, timeout, powerbreak, paus och nedräkning före matchstart. Gäller hub-demon och matchklocka." },

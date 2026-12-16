@@ -17,7 +17,15 @@ MK.init=function(transports){MK.transports=transports||[MK.LocalTransport];let s
 MK.on=f=>MK.listeners.push(f);MK.emit=()=>MK.listeners.forEach(f=>f(MK.state));
 MK.shotSync=s=>{const P=/^(P[1-9]|OT\d*)$/;if(!P.test(s.period))return;const o=s.shotPer||'P1';if(o===s.period)return;s.shotsBy=s.shotsBy||{};s.shotsBy[o]=s.shots.slice();s.shots=(s.shotsBy[s.period]||[0,0]).slice();s.shotPer=s.period};
 MK.shotTot=(s,t)=>{const b=s.shotsBy||{},o=s.shotPer||'P1';let n=s.shots[t];for(const k in b)if(k!==o)n+=b[k][t];return n};
-MK.save=function(){MK.state.v=Math.max(Date.now(),(MK.state.v||0)+1);try{MK.evSync(MK.state)}catch(e){};MK.shotSync(MK.state);MK.transports.forEach(t=>t.publish(MK.state));MK.emit()};
+/* SOG på tavlan (Inställningar → SOG, Klocka 1.8.21). s.sogMode: 'match' (standard, matchens totala skott) eller 'per' (nollas vid periodbyte,
+   först när pausen är slut – s.shots byter period först när nästa period börjar, se MK.shotSync). Vid SLUT i läget 'per' frågar Klocka om matchens
+   totala skott ska visas (s.sogTot, s.sogAsked; nollas när perioden inte längre är SLUT). s.sogBoard={mode,v:[hemma,borta],tot} är det tavlan
+   (Westerstrand-bryggan via /lan/snapshot) ska visa. Hur skott registreras ändras inte. */
+MK.sogBoardOf=s=>{const per=s.sogMode==='per',tot=!per||(s.period==='SLUT'&&!!s.sogTot),sh=s.shots||[0,0];return{mode:per?'per':'match',v:tot?[MK.shotTot(s,0)|0,MK.shotTot(s,1)|0]:[sh[0]|0,sh[1]|0],tot:tot?1:0}};
+MK.sogSync=s=>{if(s.period!=='SLUT'&&(s.sogTot||s.sogAsked)){s.sogTot=0;s.sogAsked=0}s.sogBoard=MK.sogBoardOf(s)};
+MK.setSogMode=m=>{MK.state.sogMode=m==='per'?'per':'match';MK.save()};
+MK.setSogTot=on=>{const s=MK.state;s.sogTot=on?1:0;s.sogAsked=1;MK.save()};
+MK.save=function(){MK.state.v=Math.max(Date.now(),(MK.state.v||0)+1);try{MK.evSync(MK.state)}catch(e){};MK.shotSync(MK.state);try{MK.sogSync(MK.state)}catch(e){};MK.transports.forEach(t=>t.publish(MK.state));MK.emit()};
 // Tidsberäkning (Date.now-baserad, ingen intervalldrift)
 MK.elapsed=s=>s.clock.running?Date.now()-s.clock.startedAt:0;
 MK.remain=s=>Math.max(0,s.clock.remain-MK.elapsed(s));
@@ -188,7 +196,7 @@ MK.setTimeout_=t=>{if(t==null){MK.state.timeout=null;MK.save();return}if(MK.toBl
 MK.clearToUsed=t=>{const s=MK.state;s.toUsed=Array.isArray(s.toUsed)?s.toUsed.slice():[0,0];s.toUsed[t]=0;MK.save()};
 MK.clearPbUsed=()=>{MK.state.pbUsed=null;MK.save()};
 MK.newMid=()=>'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
-MK.reset=()=>{const prev=MK.state,s=MK.defaults();s.mid=MK.newMid();s.home=prev.home;s.away=prev.away;s.len=prev.len;s.preset=prev.preset;s.gid=prev.gid;s.rosters=prev.rosters;s.dir=prev.dir;s.swName=prev.swName;s.short=prev.short;s.homeLogo=prev.homeLogo;s.awayLogo=prev.awayLogo;s.startTime=prev.startTime;s.startDate=prev.startDate;s.swStart=prev.swStart;s.demo=prev.demo;s.src=prev.src;s.homeColor=prev.homeColor;s.awayColor=prev.awayColor;s.clock.remain=s.len.P*60000;MK.state=s;MK.save()};
+MK.reset=()=>{const prev=MK.state,s=MK.defaults();s.mid=MK.newMid();s.home=prev.home;s.away=prev.away;s.len=prev.len;s.preset=prev.preset;s.gid=prev.gid;s.rosters=prev.rosters;s.dir=prev.dir;s.sogMode=prev.sogMode;s.swName=prev.swName;s.short=prev.short;s.homeLogo=prev.homeLogo;s.awayLogo=prev.awayLogo;s.startTime=prev.startTime;s.startDate=prev.startDate;s.swStart=prev.swStart;s.demo=prev.demo;s.src=prev.src;s.homeColor=prev.homeColor;s.awayColor=prev.awayColor;s.clock.remain=s.len.P*60000;MK.state=s;MK.save()};
 // Gemensam vy-hjälp för outputs
 MK.view=function(render){MK.init();MK.on(render);const pull=()=>{try{const raw=localStorage.getItem(MK.KEY);if(!raw)return;const r=JSON.parse(raw);if(r&&r.v!=null&&(!MK.state||r.v>MK.state.v)){MK.state=r;MK.emit()}}catch(e){}};const loop=()=>{pull();render(MK.state);requestAnimationFrame(loop)};loop()};
 MK.penLastName=(s,t,nr)=>{

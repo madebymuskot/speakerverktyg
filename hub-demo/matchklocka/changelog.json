@@ -1,6 +1,11 @@
 {
   "hub": [
     {
+      "v": "1.7.1",
+      "date": "2026-12-16",
+      "text": "Hubb 1.7.1: Hubb 1.7 (en utvisning = en registerpost, spelarnumret kan rättas i efterhand) plus Klocka 1.8.23: kvittningsrutan på en 5-minutersutvisning (5 min och 5+20) är grå och frågar innan utvisningen kvittas."
+    },
+    {
       "v": "1.7",
       "date": "2026-12-16",
       "text": "Hubb 1.7: en utvisning är en registerpost. Spelarnumret kan rättas i efterhand i Klocka (även medan utvisningen går) och följer med till Speaker, OVR, Domarskärm, NDI Utvisning, jumbotron, TV, båsskärm och tavlan; rättningar från Speaker går som tidigare tillbaka till Klocka. Klocka 1.8.22, Speaker 1.9, OVR Rapport 1.5, Domarskärm 1.3 och NDI Utvisning 1.3."
@@ -43,6 +48,7 @@
   ],
   "modules": {
     "klocka": [
+      { "v": "1.8.23", "date": "2026-12-16", "text": "Kvittningsrutan på utvisningskortet visas grå för 5-minutersutvisningar: 5 min och båda delarna av 5+20 (även 20-delen, som är personlig och inte heller försvinner vid mål; 20-delen hade ingen ruta tidigare och har nu en grå ruta). Bockar man i rutan ändå, med klick, tryck på pekskärm/iPad eller mellanslag, frågar Klocka i en egen ruta: \"Vill du verkligen ta bort utvisningen? En 5-minutersutvisning ligger kvar oavsett mål.\" med Avbryt och Ta bort. Avbryt (eller Esc) ändrar inget. Ta bort gör samma sak som en vanlig kvittning: utvisningen markeras kvittad, registerposten uppdateras och tavlan/Westerstrand visar den inte (!p.coin). För 20-delen i 5+20, som inte kan kvittas, tar Ta bort bort den delen, som krysset gör. Att ta bort en bock (ångra kvittning) frågar inte. 2-minutersutvisningar fungerar som tidigare." },
       { "v": "1.8.22", "date": "2026-12-16", "text": "Rätta spelarnumret på en befintlig utvisning: klicka på #numret i utvisningskortet, skriv rätt nummer och tryck Enter (Esc avbryter). Fungerar även medan klockan och utvisningen går. Det är samma utvisning som förut (samma händelse, utvisningstid och kvarvarande tid), och båda delarna i 2+2, 2+10 och 5+20 får numret. Ändringen går ut till Speaker, OVR, Domarskärm och alla skärmar. Sista ändringen vinner, så en äldre rättning från Speaker skriver inte över en senare rättning i Klocka." },
       { "v": "1.8.21", "date": "2026-12-16", "text": "Ny rubrik SOG under Inställningar. Där väljer man om skotten på tavlan ska vara matchens (totalt, standard) eller per period. Per period nollas tavlans skott vid periodbyte, men först när pausen är slut, så tavlan visar periodens skott under hela pausen. Väljer man per period får man vid matchens slut frågan om matchens totala skott ska visas på tavlan, och kan växla i efterhand med en knapp under SOG. Skotten registreras som tidigare; valet påverkar bara vad tavlan visar (state-fältet sogBoard, som Westerstrand-bryggan läser). Valet behålls vid Nollställ match." },
       { "v": "1.8.20", "date": "2026-12-15", "text": "Klockan går automatiskt över i Time of day fem minuter efter avslutad match (perioden SLUT). Den befintliga Time of day-funktionen används, så jumbotron, TV, NDI-skärmarna och Omklädningsrum visar klockslaget. Sluttiden sparas, så nedräkningen och läget överlever omladdning, och skärmarna växlar även om Klocka är stängd. I Klocka visas en nedräkning med knappen \"Avbryt automatisk Time of day\", och när läget är påslaget finns knappen \"Tillbaka till matchvyn\". Time of day-knappen fungerar som tidigare. Ny match, ny period eller nollställning återgår till normalt läge. De äldre jumbotron-sidorna (gammal och förslag) har fått samma Time of day-lager som övriga skärmar. Dessutom är målknapparna + och − för båda lagen gråa och spärrade medan matchklockan går i P1–P3 eller förlängning, precis som Utvisa, Powerbreak och Timeout. Det gäller även genvägarna (Q, A, P, L och knapplådans F14–F17) och andra sätt att ändra mål. De fungerar igen när klockan stoppas." },

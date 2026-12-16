@@ -10,6 +10,9 @@ Svensk, löpande historik för hubbens utgåvor och varje modul. Varje versionsh
 
 ## Hubb
 
+### 1.7.1 – 16 december 2026
+Hubb 1.7.1: Hubb 1.7 (en utvisning = en registerpost, spelarnumret kan rättas i efterhand) plus Klocka 1.8.23: kvittningsrutan på en 5-minutersutvisning (5 min och 5+20) är grå och frågar innan utvisningen kvittas.
+
 ### 1.7 – 16 december 2026
 Hubb 1.7: en utvisning är en registerpost. Spelarnumret kan rättas i efterhand i Klocka (även medan utvisningen går) och följer med till Speaker, OVR, Domarskärm, NDI Utvisning, jumbotron, TV, båsskärm och tavlan; rättningar från Speaker går som tidigare tillbaka till Klocka. Klocka 1.8.22, Speaker 1.9, OVR Rapport 1.5, Domarskärm 1.3 och NDI Utvisning 1.3.
 
@@ -35,6 +38,9 @@ Hubbens riktiga källa är synkad med sajten och installerad på Macen: Klocka 1
 Första utgåvan med synliga versionsnummer på alla moduler, rapport till admin när en enhet ansluter, och en gemensam versionshistorik. Hubben innehåller Klocka, Speaker, På isen, Skott och tekning, Zon och innehav, OVR Rapport, visningsskärmar, admin och serverskärm i det skick de hade den 2 december 2026.
 
 ## Moduler
+
+### Klocka v1.8.23 – 16 december 2026
+Kvittningsrutan på utvisningskortet visas grå för 5-minutersutvisningar: 5 min och båda delarna av 5+20 (även 20-delen, som är personlig och inte heller försvinner vid mål; 20-delen hade ingen ruta tidigare och har nu en grå ruta). Bockar man i rutan ändå, med klick, tryck på pekskärm/iPad eller mellanslag, frågar Klocka i en egen ruta: "Vill du verkligen ta bort utvisningen? En 5-minutersutvisning ligger kvar oavsett mål." med Avbryt och Ta bort. Avbryt (eller Esc) ändrar inget. Ta bort gör samma sak som en vanlig kvittning: utvisningen markeras kvittad, registerposten uppdateras och tavlan/Westerstrand visar den inte (!p.coin). För 20-delen i 5+20, som inte kan kvittas, tar Ta bort bort den delen, som krysset gör. Att ta bort en bock (ångra kvittning) frågar inte. 2-minutersutvisningar fungerar som tidigare.
 
 ### Klocka v1.8.22 – 16 december 2026
 Rätta spelarnumret på en befintlig utvisning: klicka på #numret i utvisningskortet, skriv rätt nummer och tryck Enter (Esc avbryter). Fungerar även medan klockan och utvisningen går. Det är samma utvisning som förut (samma händelse, utvisningstid och kvarvarande tid), och båda delarna i 2+2, 2+10 och 5+20 får numret. Ändringen går ut till Speaker, OVR, Domarskärm och alla skärmar. Sista ändringen vinner, så en äldre rättning från Speaker skriver inte över en senare rättning i Klocka.

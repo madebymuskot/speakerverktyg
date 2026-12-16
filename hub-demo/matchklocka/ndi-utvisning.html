@@ -10,8 +10,8 @@ MK.view(s=>{const ev=(s.ev||[]).filter(e=>e.typ==='Utvisning'&&!e.del);
  const n=ev.find(e=>!seen.has(e.id));if(n){seen.add(n.id);cur=n;until=Date.now()+NDI.dur}
  if(cur&&(s.ev||[]).some(e=>e.id===cur.id&&e.del))until=0;
  $('box').classList.toggle('on',!!(cur&&Date.now()<until));if(!cur)return;
- const t=cur.t,team=t?s.away:s.home,p=NDI.proto(cur.id);
+ /* NDI Utvisning 1.3: läs händelsen live (rättat spelarnummer i Klocka slår igenom direkt) */{const lv=(s.ev||[]).find(e=>e.id===cur.id);if(lv)cur=lv}const t=cur.t,team=t?s.away:s.home,p=NDI.proto(cur.id);
  $('k').style.background=NDI.col(t);$('k').style.color=NDI.fg(t);$('k').textContent='UTVISNING – '+NDI.short(team);
- const pl=p&&p.pl?NDI.pl(p.pl):(cur.nr?'#'+cur.nr:NDI.short(team));
+ const pl=p&&p.pl&&(!cur.nr||String(p.pl.no)===String(cur.nr))?NDI.pl(p.pl):(cur.nr?'#'+cur.nr:NDI.short(team));
  $('b').innerHTML=`${pl}<small>${p&&p.pt?p.pt+' · ':''}${cur.per||''} ${cur.el||''}</small>`;
  $('m').textContent=(cur.lbl||cur.min||'')+' MIN'})</script><script>/* Time of day: dölj matchdata, visa klockslag */MK.idleLayer({bg:/[?&]bg=transparent/.test(location.search)||!/[?&]bg=/.test(location.search)?'transparent':'#0d0d0d'})</script></body></html>

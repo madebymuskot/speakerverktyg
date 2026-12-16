@@ -99,7 +99,9 @@ function goals(){const sp=(spk()||[]).filter(e=>e.typ==='Mål').map(e=>({t:+e.la
   if(b!=null)used.add(b);out.push({t:a.t,per:a.per,s:a.s!=null?a.s:(b!=null?pi[b].s:null),tid:a.tid||(b!=null?pi[b].tid:''),sp:a.e,pi:b!=null?pi[b].e:null})});
  pi.forEach((x,i)=>{if(!used.has(i))out.push({t:x.t,per:x.per,s:x.s,tid:x.tid,sp:null,pi:x.e})});
  out.sort((a,b)=>pk(a.per,a.s)-pk(b.per,b.s));const g=[0,0];const EV=(S&&Array.isArray(S.ev)?S.ev:[]);out.forEach(o=>{g[o.t]++;o.sc=g[0]+'–'+g[1];const id=(o.sp&&o.sp.ev)||(o.pi&&o.pi.ev),c=id&&EV.find(e=>e.id===id);if(c&&c.sH!=null)o.sc=c.sH+'–'+c.sA;else if(o.pi&&o.pi.csc)o.sc=o.pi.csc});return out}
-function pens(){const sp=spk();if(sp)return{src:'Speaker',l:sp.filter(e=>e.typ==='Utvisning').map(e=>({t:+e.lag,per:NP(e.per),tid:e.tid,s:sec(e.tid),no:e.pl&&e.pl.no,name:e.pl&&e.pl.name,min:e.min,pt:e.pt}))};
+/* OVR 1.5: en utvisning = en registerpost. Speaker-rad kopplad till Klocka (ev) visar alltid Klockans aktuella spelarnummer, även om Speaker inte är öppen. */
+const LN=e=>{const pl=e.pl||{};try{if(e.ev&&S&&Array.isArray(S.ev)){const k=S.ev.find(x=>x.id===String(e.ev).replace(/#\d+$/,'')),n=k&&!k.del?String(parseInt(k.nr,10)):'NaN';if(n!=='NaN'&&String(pl.no)!==n){const r=roster(+e.lag).find(p=>String(p.no)===n);return{no:n,name:r?(r.name||[r.first,r.last].filter(Boolean).join(' ')):''}}}}catch(x){}return{no:pl.no,name:pl.name}};
+function pens(){const sp=spk();if(sp)return{src:'Speaker',l:sp.filter(e=>e.typ==='Utvisning').map(e=>({t:+e.lag,per:NP(e.per),tid:e.tid,s:sec(e.tid),no:LN(e).no,name:LN(e).name,min:e.min,pt:e.pt}))};
  const l=[];if(S&&S.pens)[0,1].forEach(t=>(S.pens[t]||[]).filter(p=>!p.coin).forEach(p=>l.push({t,per:p.per||'',tid:'',s:null,no:p.no||p.player||'',name:'',min:p.kind==='min'?Math.round((p.len||p.full||120000)/60000)+' min':(p.kind||''),pt:''})));
  return{src:l.length?'Matchklocka (aktiva)':'',l}}
 const pf=p=>F==='Alla'||p===F;

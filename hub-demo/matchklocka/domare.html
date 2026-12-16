@@ -32,9 +32,9 @@ function stoppage(s){const L=s.lastStop;if(!L)return null;const rs=Math.round(L.
 // Kvittad = kryssrutan "Kvittas" i Klocka (sätts på straffet i s.pens[lag], speglas på händelsen e.coin). Läs båda.
 function isCoin(s,e){if(e.coin)return true;const A=(s.pens||[])[e.t]||[];return !!(e.pids||[]).some(id=>A.some(p=>p.id===id&&p.coin))}
 function spFor(s,e,sp){// matcha speaker-rad: mål via ev-id, annars samma lag+typ+period+tid (±10 s), utvisning även nr
-  const x=sp.find(r=>r.ev&&r.ev===e.id);if(x)return x;const es=SECr(e.el);
+  const x=sp.find(r=>r.ev&&String(r.ev).replace(/#\d+$/,'')===e.id);if(x)return x;const es=SECr(e.el);
   return sp.find(r=>r.typ===e.typ&&+r.lag===e.t&&NPp(r.per)===e.per&&Math.abs((PT(s,r.tid,e.per)??-99)-es)<=10&&(e.typ!=='Utvisning'||!e.nr||!r.pl||String(r.pl.no)===String(e.nr)))}
-let last='';
+/* Domarskärm 1.3: Klockans nummer gäller – Speaker-radens namn används bara när numret stämmer. */const rpl=(r,e)=>r&&r.pl&&(!e.nr||String(r.pl.no)===String(e.nr))?r.pl:null;let last='';
 function render(s){const run=s.clock.running;
   const cur=MK.current(s),bn=cur==='timeout'?['TIMEOUT – '+team(s,s.timeout.team),MK.fmtP(MK.cd(s.timeout))]:cur==='powerbreak'?['POWERBREAK',MK.fmtP(MK.cd(s.pb))]:cur==='paus'?['PAUS'+(MK.openPause(s)?' – väntar på domare':s.next?' – nästa '+s.next:''),MK.fmtShown(s)]:null;
   if(bn){const k=bn.join('|');if($('ban').dataset.k!==k){$('ban').dataset.k=k;$('ban').innerHTML='<span class="bl">'+esc(bn[0])+'</span><span class="bt tnum">'+esc(bn[1])+'</span>'}$('ban').hidden=false}else{$('ban').hidden=true;$('ban').dataset.k=''}
@@ -47,9 +47,9 @@ $('hc').innerHTML=esc(MK.pshort(s.period))+' · <span class="hk '+(run?'run':'st
   list.forEach(e=>{const r=spFor(s,e,sp)||{},tm=esc(e.el);
     if(e.typ==='Mål'){const sc=who(s,e.t,r.sc),a=[who(s,e.t,r.a1),who(s,e.t,r.a2)].filter(Boolean);
       gl.push(`<div class="ev g"><div class="r1"><span class="k"><span class="lb">MÅL</span> – ${esc(team(s,e.t))}</span></div><div class="big">${sc||'Målskytt ej registrerad'}</div><div class="sm">${a.length?a.map((x,i)=>'<span class="lb">A'+(i+1)+':</span> '+x).join('&nbsp;&nbsp;·&nbsp;&nbsp;'):'Ingen assist'}</div></div>`)}
-    else{const line=`${who(s,e.t,r.pl,e.nr)||'#?'} ${esc(team(s,e.t))} ${esc(e.lbl||e.min)} min`;
+    else{const line=`${who(s,e.t,rpl(r,e),e.nr)||'#?'} ${esc(team(s,e.t))} ${esc(e.lbl||e.min)} min`;
       if(e.coin){kv.push(line);return}
-      h.push(`<div class="ev p"><div class="r1"><span class="k">UTVISNING – ${esc(team(s,e.t))}</span></div><div class="big">${who(s,e.t,r.pl,e.nr)||'#?'} · ${esc(e.lbl||e.min)} min</div>${r.pt?`<div class="sm">${esc(r.pt)}</div>`:''}</div>`)}});
+      h.push(`<div class="ev p"><div class="r1"><span class="k">UTVISNING – ${esc(team(s,e.t))}</span></div><div class="big">${who(s,e.t,rpl(r,e),e.nr)||'#?'} · ${esc(e.lbl||e.min)} min</div>${r.pt?`<div class="sm">${esc(r.pt)}</div>`:''}</div>`)}});
   if(kv.length)h.push(`<div class="kv">(Kvittas: ${kv.join(' – ')})</div>`);gl.forEach(x=>h.push(x));
   $('list').innerHTML=h.join('')||'<div class="none">Inga mål eller utvisningar i denna avblåsning</div>'}
 MK.view(render);

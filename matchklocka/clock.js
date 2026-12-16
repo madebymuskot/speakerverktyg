@@ -207,6 +207,11 @@ MK.fmtShown=s=>MK.dir(s)==='up'&&s.period!=='PAUS'?MK.fmtUp(MK.shown(s)):MK.fmt(
 MK.fmtUp=ms=>{const sec=Math.floor(ms/1000);return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')};
 MK.setDir=d=>{MK.state.dir=d;MK.save()};
 MK.setShown=ms=>{const s=MK.state;MK.setTime(MK.dir(s)==='up'&&s.period!=='PAUS'?MK.periodLen(s.period)-ms:ms)};
+/* Klocka 1.8.22: en utvisning = en registerpost. Rätta spelarnumret på en befintlig (även pågående) utvisning: samma händelse-id, tid och kvarvarande tid. Alla delar (2+2, 2+10, 5+20), utsläppta (pgone) och händelsen (ev) får numret. e.nrTs = senaste ändringen (sista skrivning vinner mot Speakers nrfix), e.nrPrev/e.nrBy för spårbarhet. */
+MK.setPenNr=(t,id,nr)=>{nr=String(parseInt(nr,10));if(nr==='NaN'||nr.length>3)return false;const s=MK.state;if(!s||!s.pens||!s.pens[t])return false;const p0=s.pens[t].find(p=>p.id===id),e=(s.ev||[]).find(x=>x.typ==='Utvisning'&&x.t===t&&!x.del&&x.pids&&x.pids.includes(id));if(!p0&&!e)return false;
+ const ids=e?e.pids:[id],old=String(e?(e.nr||''):(p0.nr||''));if(old===nr&&ids.every(pid=>{const p=s.pens[t].find(q=>q.id===pid);return !p||String(p.nr)===nr}))return false;MK.commit();
+ ids.forEach(pid=>{const p=s.pens[t].find(q=>q.id===pid);if(p)p.nr=nr;((s.pgone||[])[t]||[]).forEach(g=>{if(g.p&&g.p.id===pid)g.p.nr=nr})});
+ if(e){e.nrPrev=old;e.nr=nr;e.nrTs=Math.max(Date.now(),(+e.nrTs||0)+1);e.nrBy='klocka'}MK.save();return true};
 MK.editPen=(t,id,ms)=>{MK.commit();MK.state.recall=null;const p=MK.state.pens[t].find(p=>p.id===id);if(p){p.left=Math.max(0,ms);if(p.coin)p.done=p.left<=0}MK.state.pens[t]=MK.state.pens[t].filter(p=>p.left>0||p.kind==='gm'||p.done);MK.save()};
 MK.powerbreak=on=>{if(on){if(MK.pbBlocked())return;MK.stop();const n=Date.now(),l=MK.state.len,s=MK.state;s.pb={start:n,endsAt:n+(l.PB||70)*1000,sigAt:n+(l.PBS??60)*1000,sig:false};s.pbUsed=s.period||'P1'}else MK.state.pb=null;MK.save()};
 MK.cd=x=>x?Math.max(0,x.endsAt-Date.now()):0;

@@ -10,6 +10,9 @@ Svensk, löpande historik för hubbens utgåvor och varje modul. Varje versionsh
 
 ## Hubb
 
+### 1.7 – 16 december 2026
+Hubb 1.7: en utvisning är en registerpost. Spelarnumret kan rättas i efterhand i Klocka (även medan utvisningen går) och följer med till Speaker, OVR, Domarskärm, NDI Utvisning, jumbotron, TV, båsskärm och tavlan; rättningar från Speaker går som tidigare tillbaka till Klocka. Klocka 1.8.22, Speaker 1.9, OVR Rapport 1.5, Domarskärm 1.3 och NDI Utvisning 1.3.
+
 ### 1.6 – 16 december 2026
 Hubb 1.6: Klocka 1.8.21 med ny inställning SOG för skotten på tavlan (matchens totala eller per period) installerad på Macen. Westerstrand-bryggan kan läsa värdena, men skottens plats i tavlans protokoll mäts upp först.
 
@@ -32,6 +35,21 @@ Hubbens riktiga källa är synkad med sajten och installerad på Macen: Klocka 1
 Första utgåvan med synliga versionsnummer på alla moduler, rapport till admin när en enhet ansluter, och en gemensam versionshistorik. Hubben innehåller Klocka, Speaker, På isen, Skott och tekning, Zon och innehav, OVR Rapport, visningsskärmar, admin och serverskärm i det skick de hade den 2 december 2026.
 
 ## Moduler
+
+### Klocka v1.8.22 – 16 december 2026
+Rätta spelarnumret på en befintlig utvisning: klicka på #numret i utvisningskortet, skriv rätt nummer och tryck Enter (Esc avbryter). Fungerar även medan klockan och utvisningen går. Det är samma utvisning som förut (samma händelse, utvisningstid och kvarvarande tid), och båda delarna i 2+2, 2+10 och 5+20 får numret. Ändringen går ut till Speaker, OVR, Domarskärm och alla skärmar. Sista ändringen vinner, så en äldre rättning från Speaker skriver inte över en senare rättning i Klocka.
+
+### Speaker v1.9 – 16 december 2026
+När Klocka rättar spelarnumret på en utvisning som redan ligger i protokollet byts spelaren på samma rad (nummer och namn ur laglistan, även båda raderna för 2+2, 2+10 och 5+20). Tid och utvisningstid ändras inte. Raden får markeringen "Ändrat i Klocka: 22 → 38" och en kort notis visas. Väntande, ännu inte sparade utvisningar med Klockans förslag uppdateras också. Rättningar från Speaker går som tidigare tillbaka till Klocka, utan att studsa tillbaka.
+
+### OVR Rapport v1.5 – 16 december 2026
+Utvisningar som kommer från Klocka visar alltid Klockans aktuella spelarnummer (med namnet ur laglistan), även om Speaker inte är öppen när numret rättas.
+
+### Domarskärm v1.3 – 16 december 2026
+Utvisningar visar Klockans aktuella spelarnummer. Speaker-radens namn och orsak används bara när numret stämmer, och raderna för 2+2, 2+10 och 5+20 kopplas till rätt utvisning.
+
+### NDI Utvisning v1.3 – 16 december 2026
+Utvisningsgrafiken läser utvisningen live, så ett spelarnummer som rättas i Klocka syns direkt även medan grafiken visas.
 
 ### Båsskärm v1.3 – 15 december 2026
 Båsskärmen visar en pausskylt under periodpausen (PAUS) med pausens nedräkning, i samma stil som POWERBREAK-remsan. Skylten fyller skärmen när laget inte har några utvisningar och visas som en remsa när laget har utvisningar. Text och nedräkning är samma som på Domarskärmen, till exempel "PAUS – nästa P2". Skylten försvinner när pausen är slut.

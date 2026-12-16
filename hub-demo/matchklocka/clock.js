@@ -55,14 +55,14 @@ MK.fmt=ms=>{if(ms<60000&&ms>0){const t=Math.floor(ms/100);return Math.floor(t/10
   const sec=Math.ceil(ms/1000);return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')};
 MK.fmtH=ms=>{const sec=Math.ceil(ms/1000);return sec>=3600?Math.floor(sec/3600)+':'+String(Math.floor(sec/60)%60).padStart(2,'0')+':'+String(sec%60).padStart(2,'0'):MK.fmtP(ms)};
 MK.fmtP=ms=>{const sec=Math.ceil(ms/1000);return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')};
-MK.pname=p=>({P1:'1:a perioden',P2:'2:a perioden',P3:'3:e perioden',OT:'Förlängning',PAUS:'Paus',SLUT:'Slut'})[p]||p;
-MK.pshort=p=>({P1:'P1',P2:'P2',P3:'P3',OT:'OT',PAUS:'PAUS',SLUT:'SLUT'})[p]||p;
+MK.pname=p=>{const o=MK.otNum(p);if(o)return'ÖT'+o;return ({P1:'1:a perioden',P2:'2:a perioden',P3:'3:e perioden',P4:'4:e perioden',P5:'5:e perioden',PAUS:'Paus',SLUT:'Slut'})[p]||p};
+MK.pshort=p=>{const o=MK.otNum(p);if(o)return'ÖT'+o;return ({P1:'P1',P2:'P2',P3:'P3',P4:'P4',P5:'P5',PAUS:'PAUS',SLUT:'SLUT'})[p]||p};
 // Mutationer (används av kontroll)
 MK.commit=function(){const s=MK.state,e0=MK.elapsed(s),e=MK.penEl(s);if(!s.clock.running)return;
   for(const t of[0,1]){const r=MK.penSim(s,t,e);s.pens[t].forEach(p=>p.left=r.L.get(p.id));MK.stash(s,t,r,s.clock.remain);s.pens[t].forEach(p=>{if(p.coin&&r.gone.has(p.id)){p.left=0;p.done=true}});s.pens[t]=s.pens[t].filter(p=>p.done||!r.gone.has(p.id))}
   s.clock.remain=Math.max(0,s.clock.remain-e0);s.clock.startedAt=Date.now();};
 MK.matchOn=s=>{s=s||MK.state;return !!s.live};
-MK.start=()=>{const s=MK.state;if(s.clock.running||s.clock.remain<=0)return;s.penUndo=[[],[]];MK.snap();s.clock.running=true;s.clock.startedAt=Date.now();if(/^(P[1-3]|OT)$/.test(s.period))s.live=1;MK.save()};
+MK.start=()=>{const s=MK.state;if(s.clock.running||s.clock.remain<=0)return;s.penUndo=[[],[]];MK.snap();s.clock.running=true;s.clock.startedAt=Date.now();if(/^(P[1-9]|OT\d*)$/.test(s.period))s.live=1;MK.save()};
 MK.stop=()=>{const s=MK.state;if(!s.clock.running)return;MK.commit();s.clock.running=false;s.lastStop={period:s.period,remain:s.clock.remain,len:MK.periodLen(s.period),at:Date.now()};MK.save()};
 MK.toggle=()=>MK.state.clock.running?MK.stop():MK.start();
 // ===== Recall Game Clock (ångra felstart, Daktronics-stil) =====
@@ -105,7 +105,7 @@ MK.shiftPens=(d,old)=>{const s=MK.state;if(!d)return;if(old==null)old=s.clock.re
   else{const run=MK.penSim(s,t,0).run;s.pens[t].forEach(p=>{if(run.includes(p)){p.left=Math.min(MK.fullLen(p),Math.max(0,p.left-d))}
       else if(p.done&&p.coin){const back=p.gP===s.period&&p.gAt!=null?nr-p.gAt:-d;if(back>0){p.left=Math.min(MK.fullLen(p),back);p.done=false;delete p.gAt}}});
     s.pgone=s.pgone||[[],[]];const keep=[];s.pgone[t].forEach(g=>{if(g.per===s.period&&nr>g.at&&!s.pens[t].some(q=>q.id===g.p.id)){const p=g.p;p.left=Math.min(MK.fullLen(p),nr-g.at);s.pens[t].push(p)}else keep.push(g)});s.pgone[t]=keep}}};
-MK.periodLen=p=>{const s=MK.state,l=s.len;return(p==='PAUS'?l.PAUS:p==='OT'?l.OT:l.P)*60000};
+MK.periodLen=p=>{const s=MK.state,l=s.len;return(p==='PAUS'?l.PAUS:MK.otNum(p)?l.OT:l.P)*60000};
 // Förinställningar (min). Källor: SIF TB 2026/27 §1:6 (3x20, periodpaus 18 förbundsserie / 15 distrikt-region), §5:7 D (OT max 5 min, 3+1),
 // SIF SB 2026/27 (U18/U19/U20 SM-slutspel: OT max 10 min, paus före OT max 3), IIHF R77.2 (paus 15), R84.1 (OT 5, paus 3).
 // Paus före OT: domarstyrd (Daniels beslut) – öppen paus som räknar upp, avslutas med Avbryt.
@@ -120,10 +120,10 @@ MK.matchInPlay=s=>{s=s||MK.state;if(!s)return false;if(s.clock&&s.clock.running)
 MK.presetKeyFromSeries=(series,lag)=>{const t=(String(series||'')+' '+String(lag||'')).replace(/\u00a0/g,' ');const find=p=>Object.keys(MK.PRESETS).find(k=>k===p||k.startsWith(p+' ')||k.startsWith(p+' ('))||'';if(/\bU13\s*[-–]\s*U?1[4-6]\b/i.test(t)||/\bU13-16\b/i.test(t))return '';if(/\bU16\b/i.test(t))return find('U16');if(/\bU15\b/i.test(t))return find('U15');if(/\bU14\b/i.test(t))return find('U14');if(/\bU13\b/i.test(t))return find('U13');if(/\bU18\b|\bJ18\b/i.test(t))return find('Förbundsserie');if(/\bU20\b|\bJ20\b/i.test(t))return find('Förbundsserie');if(/\bhockeyettan\b/i.test(t))return find('Förbundsserie');if(String(lag||'').toUpperCase()==='A')return find('Förbundsserie');return ''};
 MK.presetLabel=s=>{s=s||MK.state;if(!s)return '';const k=MK.presetShown(s);if(k==='__custom')return 'Förinställning: Anpassad (ändrade tider)';if(!k)return '';const v=MK.PRESETS[k],times=v?('3×'+v.P):'';const lag=String(s.presetLag||'').trim();let short=/^U\d+$/i.test(lag)?lag.toUpperCase():k.split(' (')[0];return 'Förinställning: '+short+(times?' ('+times+')':'')};
 MK.applyPresetFromMatch=m=>{if(MK.matchInPlay())return '';const key=MK.presetKeyFromSeries(m&&m.series,m&&m.lag);if(!key||!MK.PRESETS[key])return '';const s=MK.state,full=(s.len&&s.len.P?s.len.P:20)*60000;const atStart=(!s.clock||!s.clock.running)&&(s.period==='P1'||!s.period)&&(s.clock.remain==null||s.clock.remain===full);MK.preset(key);s.presetLag=String((m&&m.lag)||'').trim();if(atStart){s.clock=s.clock||{};s.clock.remain=s.len.P*60000}MK.save();return key};
-MK.setPeriod=p=>{MK.commit();const s=MK.state;s.recall=null;s.openSince=null;s.clock.running=false;if(/^(P[1-3]|OT)$/.test(p)&&s.pbUsed&&s.pbUsed!==p)s.pbUsed=null;s.period=p;s.next=null;s.clock.remain=p==='SLUT'?0:MK.periodLen(p);s.penUndo=[[],[]];MK.save()};
+MK.setPeriod=p=>{MK.commit();const s=MK.state;s.recall=null;s.openSince=null;s.clock.running=false;if(/^(P[1-9]|OT\d*)$/.test(p)&&s.pbUsed&&s.pbUsed!==p)s.pbUsed=null;s.period=p;s.next=null;s.clock.remain=p==='SLUT'?0:MK.periodLen(p);s.penUndo=[[],[]];MK.save()};
 // Mål släpper aldrig en utvisning automatiskt (mål kan dömas bort; spelaren ska sitta kvar tills klockskötaren tar bort utvisningen manuellt).
 /* Händelser (källa till sanning för MÅL och UTVISNING): s.ev=[{id,typ:'Mål'|'Utvisning',t,per,el,rem,ts,del?,nr?,lbl?,min?,pids?,end?}] */
-MK.evT=(s,rem)=>{const L=(s.period==='OT'?s.len.OT||5:s.len.P||20)*60000,f=ms=>{const x=Math.round(Math.max(0,ms)/1000);return String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0')};rem=rem==null?MK.remain(s):rem;return{per:s.period,el:f(L-rem),rem:f(rem)}};
+MK.evT=(s,rem)=>{const L=(MK.otNum(s.period)?s.len.OT||5:s.len.P||20)*60000,f=ms=>{const x=Math.round(Math.max(0,ms)/1000);return String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0')};rem=rem==null?MK.remain(s):rem;return{per:s.period,el:f(L-rem),rem:f(rem)}};
 MK.evAdd=(s,o)=>{s.ev=s.ev||[];const e=Object.assign({id:o.typ[0]+Date.now().toString(36)+Math.random().toString(36).slice(2,5),ts:Date.now()},MK.evT(s),o);if(s&&s.demo)e.demo=1;s.ev.push(e);return e};
 MK.evSync=s=>{(s.ev||[]).forEach(e=>{if(e.typ!=='Utvisning'||e.del||e.end||!e.pids)return;const A=s.pens[e.t]||[];
   if(e.pids.some(id=>A.some(p=>p.id===id&&!p.done&&MK.penLeft(s,p,e.t)>0)))return;
@@ -187,16 +187,16 @@ MK.undoDelPen=t=>{MK.commit();const s=MK.state,E=MK.penUndoEntries(t,s);let res=
   if(p0&&!s.clock.running){const ev=(s.ev||[]).find(e=>e.pids&&e.pids.includes(id));const U=MK.penUndoStack(s,t);U.push({id,period:s.period,clockRemain:MK.remain(s),pens:MK.cp(s.pens),ev:ev?{id:ev.id,del:marked,end:!!ev.end}:null});MK.penUndoStack(s,t).splice(0,Math.max(0,MK.penUndoStack(s,t).length-20))}}
   MK.state.pens[t]=MK.state.pens[t].filter(p=>p.id!==id);MK.save()};
 MK.toUsed=(t,s)=>{s=s||MK.state;return !!(s.toUsed&&s.toUsed[t])};
-MK.pbSpent=s=>{s=s||MK.state;if(!s.pbUsed)return false;const p=s.period;if(/^(P[1-3]|OT)$/.test(p))return p===s.pbUsed;return true};
+MK.pbSpent=s=>{s=s||MK.state;if(!s.pbUsed)return false;const p=s.period;if(/^(P[1-9]|OT\d*)$/.test(p))return p===s.pbUsed;return true};
 /* HOC-97: Powerbreak spärras medan klockan går (P1-P3, OT). Timeout spärras medan klockan går, under PAUS och under en aktiv powerbreak (IIHF 87.1). */
-MK.runLive=s=>{s=s||MK.state;return !!(s&&s.clock&&s.clock.running&&/^(P[1-3]|OT)$/.test(s.period))};
+MK.runLive=s=>{s=s||MK.state;return !!(s&&s.clock&&s.clock.running&&/^(P[1-9]|OT\d*)$/.test(s.period))};
 MK.pbBlocked=s=>MK.runLive(s);
 MK.toBlocked=s=>{s=s||MK.state;return MK.runLive(s)||s.period==='PAUS'||MK.cd(s.pb)>0};
 MK.setTimeout_=t=>{if(t==null){MK.state.timeout=null;MK.save();return}if(MK.toBlocked())return;MK.stop();const l=MK.state.len,s=MK.state;s.timeout={team:t,endsAt:Date.now()+(l.TO||30)*1000,sig:false};s.toUsed=Array.isArray(s.toUsed)?s.toUsed.slice():[0,0];s.toUsed[t]=1;MK.save()};
 MK.clearToUsed=t=>{const s=MK.state;s.toUsed=Array.isArray(s.toUsed)?s.toUsed.slice():[0,0];s.toUsed[t]=0;MK.save()};
 MK.clearPbUsed=()=>{MK.state.pbUsed=null;MK.save()};
 MK.newMid=()=>'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
-MK.reset=()=>{const prev=MK.state,s=MK.defaults();s.mid=MK.newMid();s.home=prev.home;s.away=prev.away;s.len=prev.len;s.preset=prev.preset;s.gid=prev.gid;s.rosters=prev.rosters;s.dir=prev.dir;s.sogMode=prev.sogMode;s.swName=prev.swName;s.short=prev.short;s.homeLogo=prev.homeLogo;s.awayLogo=prev.awayLogo;s.startTime=prev.startTime;s.startDate=prev.startDate;s.swStart=prev.swStart;s.demo=prev.demo;s.src=prev.src;s.homeColor=prev.homeColor;s.awayColor=prev.awayColor;s.clock.remain=s.len.P*60000;MK.state=s;MK.save()};
+MK.reset=()=>{const prev=MK.state,s=MK.defaults();s.mid=MK.newMid();s.home=prev.home;s.away=prev.away;s.len=prev.len;s.preset=prev.preset;s.gid=prev.gid;s.rosters=prev.rosters;s.dir=prev.dir;s.sogMode=prev.sogMode;s.nPeriods=prev.nPeriods;s.nOT=prev.nOT;s.swName=prev.swName;s.short=prev.short;s.homeLogo=prev.homeLogo;s.awayLogo=prev.awayLogo;s.startTime=prev.startTime;s.startDate=prev.startDate;s.swStart=prev.swStart;s.demo=prev.demo;s.src=prev.src;s.homeColor=prev.homeColor;s.awayColor=prev.awayColor;s.clock.remain=s.len.P*60000;MK.state=s;MK.save()};
 // Gemensam vy-hjälp för outputs
 MK.view=function(render){MK.init();MK.on(render);const pull=()=>{try{const raw=localStorage.getItem(MK.KEY);if(!raw)return;const r=JSON.parse(raw);if(r&&r.v!=null&&(!MK.state||r.v>MK.state.v)){MK.state=r;MK.emit()}}catch(e){}};const loop=()=>{pull();render(MK.state);requestAnimationFrame(loop)};loop()};
 MK.penLastName=(s,t,nr)=>{
@@ -247,7 +247,18 @@ MK.loadGame=async raw=>{const gid=(typeof GameId!=='undefined'&&GameId.resolveGa
   t.waiting=waiting||!(t[0]&&t[0].players&&t[0].players.length);return t};
 MK.pname2=(s,t,nr)=>{const p=((s.rosters||[])[t]||[]).find(p=>p.no==nr);return p?p.name:''};
 // Automatiskt matchflöde: period slut -> paus (räknar ner) -> nästa period laddad, stoppad
-MK.nextOf=s=>({P1:'P2',P2:'P3',P3:s.goals[0]===s.goals[1]&&(s.len.OT??5)>0?'OT':'SLUT',OT:'SLUT'})[s.period]||null;
+/* HOC-111: antal ordinarie perioder (s.nPeriods 1-5, standard 3) och antal förlängningar (s.nOT: 0 = ingen, 1 standard, 2, 3 ... eller 'inf' = obegränsat tills någon leder). Efter sista ordinarie perioden: som efter P3 tidigare – förlängning vid oavgjort (om OT-längd > 0 och nOT > 0), annars SLUT. Efter en förlängning: SLUT om någon leder, annars nästa förlängning om det finns fler (eller obegränsat), annars SLUT. Förlängningar heter OT, OT2, OT3 ... och visas som ÖT1, ÖT2, ÖT3. */
+MK.nPeriods=s=>{const n=Math.round(+((s||MK.state||{}).nPeriods));return n>=1&&n<=5?n:3};
+MK.perNum=p=>{const m=/^P(\d+)$/.exec(p||'');return m?+m[1]:0};
+MK.otNum=p=>p==='OT'?1:/^OT\d+$/.test(p||'')?+p.slice(2):0;
+MK.nOT=s=>{s=s||MK.state||{};if(((s.len||{}).OT??5)<=0)return 0;const v=s.nOT;if(v==='inf')return Infinity;if(v==null||v==='')return 1;const n=Math.round(+v);return n>=0?n:1};
+MK.nextOT=p=>MK.otNum(p)<=1&&p==='OT'?'OT2':'OT'+(MK.otNum(p)+1);
+MK.nextOf=s=>{const k=MK.perNum(s.period);const tied=s.goals[0]===s.goals[1];
+ if(k)return k<MK.nPeriods(s)?'P'+(k+1):(tied&&MK.nOT(s)>0?'OT':'SLUT');
+ const o=MK.otNum(s.period);if(o){if(!tied)return'SLUT';return o<MK.nOT(s)?MK.nextOT(s.period):'SLUT'}
+ return null};
+MK.setNPeriods=n=>{n=Math.round(+n);if(!(n>=1&&n<=5))return false;MK.state.nPeriods=n;MK.save();return true};
+MK.setNOT=v=>{if(v!=='inf'){v=Math.round(+v);if(!(v>=0&&v<=20))return false}MK.state.nOT=v;MK.save();return true};
 // "Nästa steg i tidslinjen" – används både av automatik (nedräkning når 0) och Avbryt-knappen
 // Uppvärmning (TB §1:6): startar len.WU min före matchstart, pågår len.WUL min. ph 0=före,1=pågår,2=efter
 MK.warm=s=>{const f=MK.cd(s.pre),wu=(s.len.WU??40)*60000,we=wu-(s.len.WUL??20)*60000;return f>wu?{ph:0,txt:'UPPVÄRMNING OM '+MK.fmtH(f-wu)}:f>we?{ph:1,txt:'UPPVÄRMNING PÅGÅR'}:{ph:2,txt:''}};
@@ -261,9 +272,9 @@ MK.autoTick=function(){const s=MK.state;if(s.pre&&MK.cd(s.pre)<=0){s.pre=null;MK
   if(s.period==='PAUS'){MK.advance();return}
   MK.stop();const n=MK.nextOf(s);if(!n)return;
   if(n==='SLUT'){s.period='SLUT';s.next=null;s.clock.remain=0;MK.save();return}
-  if(n==='OT'){s.period='PAUS';s.next='OT';s.clock.remain=0;s.clock.running=false;s.openSince=Date.now();MK.save();return}
+  if(MK.otNum(n)){s.period='PAUS';s.next=n;s.clock.remain=0;s.clock.running=false;s.openSince=Date.now();MK.save();return}
   s.period='PAUS';s.next=n;s.openSince=null;s.clock.remain=MK.periodLen('PAUS');s.clock.running=true;s.clock.startedAt=Date.now();s.penUndo=[[],[]];MK.save()};
-MK.nextLabel=s=>s.period==='PAUS'&&s.next?'Nästa: '+s.next:'';
+MK.nextLabel=s=>s.period==='PAUS'&&s.next?'Nästa: '+MK.pshort(s.next):'';
 MK.ab=n=>n.replace(/\s*HC$/,'').slice(0,3).toUpperCase();MK.short=(s,t)=>((s.short||[])[t]||MK.ab(t?s.away:s.home)).toUpperCase();
 // Numerär: vem har powerplay (10-min räknas inte)
 // Numerär: utespelare = max(3, 5 − aktiva räknande utvisningar). Används av tv, jumbotron och kontroll (mål-regeln).
@@ -273,7 +284,7 @@ MK.strength=s=>{const a=[0,1].map(t=>MK.activePens(s,t).filter(p=>MK.penLeft(s,p
   const pp=k[0]>k[1]?0:1,left=Math.min(...a[1-pp].map(p=>MK.penLeft(s,p,1-pp)));return{pp,k,txt:k[pp]+' mot '+k[1-pp],left}};
 
 // Öppen paus före OT (domarstyrd): räknar upp tills Avbryt
-MK.openPause=s=>s.period==='PAUS'&&s.next==='OT'&&!!s.openSince;
+MK.openPause=s=>s.period==='PAUS'&&MK.otNum(s.next)>0&&!!s.openSince;
 {const f=MK.fmtShown;MK.fmtShown=s=>MK.openPause(s)?MK.fmtUp(Date.now()-s.openSince):f(s)}
 MK.pauseText=s=>MK.openPause(s)?'Paus – väntar på domare':'';
 

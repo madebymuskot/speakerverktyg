@@ -1,3 +1,4 @@
+<!-- HOC-111b -->
 <!doctype html><html lang="sv"><head><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta charset="utf-8"><script src="lansync.js?v=20261202-0836" data-role="klient" data-indicator="1"></script><meta name="viewport" content="width=device-width,initial-scale=1"><title>Piteå HC – OVR Rapport</title><link rel="stylesheet" href="style.css?v=20261202-0836">
 <style>
 header{flex-wrap:nowrap}#hClk{margin-left:auto;text-align:right;line-height:1.05;font-variant-numeric:tabular-nums}#hClk[hidden]{display:none}
@@ -85,12 +86,12 @@ const team=t=>(live()&&(S.short&&S.short[t]||(t?S.away:S.home)))||(A&&A.teams[t]
 const pit=()=>{const i=[0,1].find(x=>/pite/i.test(team(x)));return i==null?0:i};const kc=t=>t===pit()?'kR':'kY';
 const roster=t=>((S&&S.rosters&&S.rosters[t]&&S.rosters[t].length)?S.rosters[t]:(A&&A.teams[t]?A.teams[t].players:[]))||[];
 const nm=(t,n)=>{const p=roster(t).find(p=>String(p.no)==String(n));return n+'.'+(p&&p.name?' '+p.name:'')};
-const NP=p=>{p=String(p||'').toUpperCase();return /^[123]$/.test(p)?'P'+p:p.startsWith('OT')||p==='4'?'OT':p};
+const NP=p=>{p=String(p||'').toUpperCase();return /^[1-5]$/.test(p)?'P'+p:/^OT\d*$/.test(p)||p==='4'?(p==='OT'||p==='4'?'ÖT1':'ÖT'+p.slice(2)):p};
 const sec=t=>{const m=String(t||'').match(/(\d+)[:.](\d+)/);return m?(+m[1])*60+(+m[2]):null};
 function spk(){const g=(A&&A.gid)||(S&&S.gid);let k=g&&localStorage.getItem('speakerapp_protokoll_'+g)!=null?'speakerapp_protokoll_'+g:null;
  if(!k){for(let i=0;i<localStorage.length;i++){const x=localStorage.key(i);if(x.startsWith('speakerapp_protokoll_')&&!x.endsWith('_m'))k=x}}
  const P=k?J(k):null;return Array.isArray(P)?P:null}
-const PO=['P1','P2','P3','OT'];const pk=(p,s)=>(PO.indexOf(p)<0?9:PO.indexOf(p))*1e4+(s==null?9999:s);
+const PO=['P1','P2','P3','P4','P5','OT','OT2','OT3','OT4','OT5','OT6','OT7','OT8','OT9'];const PLB=p=>p==='OT'?'ÖT1':/^OT\d+$/.test(p)?'ÖT'+p.slice(2):p;/* HOC-111c */const pk=(p,s)=>(PO.indexOf(p)<0?9:PO.indexOf(p))*1e4+(s==null?9999:s);
 function goals(){const sp=(spk()||[]).filter(e=>e.typ==='Mål').map(e=>({t:+e.lag,per:NP(e.per),s:sec(e.tid),tid:e.tid,e}));
  const pi=((J('paisen_v1')||{}).log||[]).filter(e=>e.type==='Mål'&&!e.del&&(e.t===0||e.t===1)).map(e=>({t:e.t,per:NP(e.per),s:sec(e.sp),tid:e.sp,e}));
  const used=new Set(),out=[];
@@ -138,14 +139,14 @@ function istid(pa){const per=[0,1].map(t=>istRows(t,pa));
  per.forEach((x,t)=>{const sel=x.sel,sk=x.rows.filter(a=>!a.g),gk=x.rows.filter(a=>a.g),multi=sel.length>1;
   h+=`<h3 class="${kc(t)}"><span class="tl">${esc(team(t))}</span></h3>`;
   if(!sk.length&&!gk.length){h+=`<div class="mut">Ingen istid loggad för ${esc(team(t))}${F!=='Alla'?' i '+F:''}.</div>`;return}
-  const pc=sel.map(p=>`<th>${p}</th>`).join(''),sum=k=>sk.reduce((a,r)=>a+r[k],0);
+  const pc=sel.map(p=>`<th>${PLB(p)}</th>`).join(''),sum=k=>sk.reduce((a,r)=>a+r[k],0);
   h+=`<table class="num ist ${kc(t)}"><tr><th>Spelare</th><th>Istid</th>${multi?pc:''}<th>Byten</th><th>Snitt/byte</th><th>Överstyrka</th><th>Undertal</th></tr>`+
    sk.map(a=>`<tr><td>${esc(x.nmT(a.no))}</td><td class="tt2">${tf(a.tot)}</td>${multi?sel.map(p=>`<td>${tf(a.pr[p]||0)}</td>`).join(''):''}<td>${a.sh}</td><td>${a.sh?tf(a.shl/a.sh):'–'}</td><td>${tf(a.pp)}</td><td>${tf(a.bp)}</td></tr>`).join('')+
    (sk.length?`<tr class="sum"><td>Summa utespelare</td><td>${tf(sum('tot'))}</td>${multi?sel.map(p=>`<td>${tf(sk.reduce((s,r)=>s+(r.pr[p]||0),0))}</td>`).join(''):''}<td>${sum('sh')}</td><td></td><td></td><td></td></tr>`:'')+'</table>';
   if(gk.length)h+=`<table class="num ist ${kc(t)}" style="margin-top:10px"><tr><th>Målvakt</th><th>Istid</th>${multi?pc:''}</tr>`+gk.map(a=>`<tr><td>${esc(x.nmT(a.no))}</td><td class="tt2">${tf(a.tot)}</td>${multi?sel.map(p=>`<td>${tf(a.pr[p]||0)}</td>`).join(''):''}</tr>`).join('')+'</table>'});
  return h+note}
 function render(){$('hM').textContent=team(0)+' – '+team(1);
- $('pf').innerHTML=['Alla',...PO].map(p=>`<button class="${p===F?'on':''}" onclick="F='${p}';render()">${p==='Alla'?'Hela matchen':p}</button>`).join('');
+ $('pf').innerHTML=['Alla',...PO.filter(p=>{const m=/^P(\d)$/.exec(p);if(m)return +m[1]<=Math.max((n=>{n=Math.round(+n);return n>=1&&n<=5?n:3})(S&&S.nPeriods),(S&&/^P(\d)$/.test(S.period)?+S.period.slice(1):0));if(p==='OT')return true;const X=J('skott_v1')||{d:{}};return !!((X.d&&X.d[p])||(S&&S.shotsBy&&S.shotsBy[p])||(S&&(S.shotPer===p||S.period===p))||goals().some(g=>g.per===p))})].map(p=>`<button class="${p===F?'on':''}" onclick="F='${p}';render()">${p==='Alla'?'Hela matchen':PLB(p)}</button>`).join('');
  const G=goals(),sp=spk(),pa=J('paisen_v1'),PE=pens(),SH=shots();let h='';
  const miss=[];if(!sp)miss.push('Speaker-protokoll saknas (målskyttar/assist/utvisningar)');if(!pa||!(pa.log||[]).length)miss.push('På isen saknar loggade händelser');if(!J('skott_v1'))miss.push('Skott & puckinnehav har ingen data');if(!S)miss.push('Matchklockan har ingen data');
  if(miss.length)h+=`<div class="warnbox">${miss.map(esc).join(' · ')}</div>`;
@@ -162,7 +163,7 @@ function render(){$('hM').textContent=team(0)+' – '+team(1);
  h+=`<h2>Skott på mål</h2><table class="num"><tr><th></th>${PP.map(p=>`<th colspan=2>${p}</th>`).join('')}${PP.length>1?'<th colspan=2>Totalt</th>':''}</tr><tr><th></th>${PP.concat(PP.length>1?['T']:[]).map(()=>'<th class="mut">Läktare</th><th class="mut">Klocka</th>').join('')}</tr>`+
   [0,1].map(t=>`<tr><td class="${kc(t)}"><span class="tl">${esc(team(t))}</span></td>${PP.map(p=>`<td>${cell(p,'st',t)}</td><td class="mut">${cell(p,'mk',t)}</td>`).join('')}${PP.length>1?`<td><b>${sum('st',t)}</b></td><td class="mut"><b>${sum('mk',t)}</b></td>`:''}</tr>`).join('')+'</table>';
  const pos=p=>SH[p].pos||[0,0],tot=[0,1].map(t=>PP.reduce((a,p)=>a+pos(p)[t],0));
- h+=`<h2>Puckinnehav</h2><table class="num"><tr><th></th>${PP.map(p=>`<th>${p}</th>`).join('')}${PP.length>1?'<th>Totalt</th>':''}</tr>`+[0,1].map(t=>`<tr><td class="${kc(t)}"><span class="tl">${esc(team(t))}</span></td>${PP.map(p=>`<td>${pct(pos(p),t)} <small class="mut">${pd(pos(p)[t])}</small></td>`).join('')}${PP.length>1?`<td><b>${pct(tot,t)}</b> <small class="mut">${pd(tot[t])}</small></td>`:''}</tr>`).join('')+'</table>'+(()=>{const all=['P1','P2','P3','OT'].filter(p=>SH[p]&&(p!=='OT'||pos(p)[0]+pos(p)[1]>0)),g=[0,1].map(t=>all.reduce((x,p)=>x+pos(p)[t],0));return '<div class="pies">'+all.map(p=>pieS(pos(p),p,F===p)).join('')+pieS(g,'Hela matchen',F==='Alla')+'</div>'})()+(F==='Alla'?'':pie(tot));
+ h+=`<h2>Puckinnehav</h2><table class="num"><tr><th></th>${PP.map(p=>`<th>${PLB(p)}</th>`).join('')}${PP.length>1?'<th>Totalt</th>':''}</tr>`+[0,1].map(t=>`<tr><td class="${kc(t)}"><span class="tl">${esc(team(t))}</span></td>${PP.map(p=>`<td>${pct(pos(p),t)} <small class="mut">${pd(pos(p)[t])}</small></td>`).join('')}${PP.length>1?`<td><b>${pct(tot,t)}</b> <small class="mut">${pd(tot[t])}</small></td>`:''}</tr>`).join('')+'</table>'+(()=>{const all=['P1','P2','P3','OT'].filter(p=>SH[p]&&(p!=='OT'||pos(p)[0]+pos(p)[1]>0)),g=[0,1].map(t=>all.reduce((x,p)=>x+pos(p)[t],0));return '<div class="pies">'+all.map(p=>pieS(pos(p),PLB(p),F===p)).join('')+pieS(g,'Hela matchen',F==='Alla')+'</div>'})()+(F==='Alla'?'':pie(tot));
  const pm={};Gf.forEach(g=>{if(!g.pi)return;[0,1].forEach(t=>((t?g.pi.b:g.pi.h)||[]).forEach(n=>{const k=t+':'+n,o=pm[k]=pm[k]||{t,n,p:0,m:0};g.t===t?o.p++:o.m++}))});
  const L=Object.values(pm).sort((a,b)=>a.t-b.t||(b.p-b.m)-(a.p-a.m)||a.n-b.n);
  h+=`<h2>Plus/minus <small class="mut">(från På isen vid mål, inkl. MV)</small></h2><div class="pmw">${[0,1].map(t=>`<table class="num ${kc(t)}"><tr><th class="${kc(t)}" style="text-align:left"><span class="tl">${esc(team(t))}</span></th><th>+</th><th>−</th><th>±</th></tr>${L.filter(o=>o.t===t).map(o=>`<tr><td style="text-align:left">${esc(nm(t,o.n))}</td><td>${o.p}</td><td>${o.m}</td><td><b>${o.p-o.m>0?'+':''}${o.p-o.m}</b></td></tr>`).join('')||'<tr><td colspan=4 class="mut">–</td></tr>'}</table>`).join('')}</div>`;
@@ -206,14 +207,14 @@ const $=i=>document.getElementById(i),p2=n=>String(n).padStart(2,'0');
 const up=ms=>{const s=Math.floor(Math.max(0,ms)/1000);return Math.floor(s/60)+':'+p2(s%60)};
 const dn=ms=>{if(ms>0&&ms<60000){const t=Math.floor(ms/100);return Math.floor(t/10)+','+(t%10)}const s=Math.ceil(Math.max(0,ms)/1000);return Math.floor(s/60)+':'+p2(s%60)};
 const hh=ms=>{const s=Math.ceil(Math.max(0,ms)/1000);return s>=3600?Math.floor(s/3600)+':'+p2(Math.floor(s/60)%60)+':'+p2(s%60):Math.floor(s/60)+':'+p2(s%60)};
-const PS={P1:'P1',P2:'P2',P3:'P3',OT:'OT',PAUS:'PAUS',SLUT:'SLUT'};
+const PS={P1:'P1',P2:'P2',P3:'P3',P4:'P4',P5:'P5',OT:'ÖT1',PAUS:'PAUS',SLUT:'SLUT'};
 const set=(id,t)=>{const e=$(id);if(e&&e.textContent!==t)e.textContent=t};
 const tick=()=>{const b=$('hClk');if(!b)return;const s=S,n=Date.now();
  if(!s||!s.clock||n-(s.v||0)>6*3600e3){b.hidden=true;return}b.hidden=false;
- const c=s.clock,run=!!c.running,r=Math.max(0,c.remain-(run?n-c.startedAt:0)),l=s.len||{},L=(s.period==='PAUS'?l.PAUS||18:s.period==='OT'?l.OT||5:l.P||20)*60000;
- let k,sub,per=PS[s.period]||s.period||'';
+ const c=s.clock,run=!!c.running,r=Math.max(0,c.remain-(run?n-c.startedAt:0)),l=s.len||{},L=(s.period==='PAUS'?l.PAUS||18:/^OT\d*$/.test(s.period||'')?l.OT||5:l.P||20)*60000;
+ let k,sub,per=PS[s.period]||(/^OT\d+$/.test(s.period||'')?'ÖT'+s.period.slice(2):s.period)||'';
  if(s.pre&&s.pre.endsAt>n){per='MATCHSTART OM';k=hh(s.pre.endsAt-n);sub=''}
- else if(s.period==='PAUS'&&s.next==='OT'&&s.openSince){k=up(n-s.openSince);sub='väntar på domare'}
+ else if(s.period==='PAUS'&&/^OT\d*$/.test(s.next||'')&&s.openSince){k=up(n-s.openSince);sub='väntar på domare'}
  else{const u=(s.dir||'down')==='up'&&s.period!=='PAUS';k=u?up(L-r):dn(r);
   sub=s.period==='SLUT'?'':u?'kvar '+up(r):(s.period==='PAUS'?'gått ':'spelat ')+up(L-r)}
  if(s.timeout&&s.timeout.endsAt>n)sub='TIMEOUT '+dn(s.timeout.endsAt-n);/* powerbreak visas i remsan överst (pbstrip) */
@@ -227,7 +228,7 @@ const up=ms=>{const s=Math.floor(Math.max(0,ms)/1000);return Math.floor(s/60)+':
 /* Prioritet som MK.current: förmatch > timeout > powerbreak > periodpaus. Förmatch/timeout visar ingen remsa. */
 const txt=n=>{if(!S||!S.clock)return null;if(S.pre&&S.pre.endsAt>n)return null;if(S.timeout&&S.timeout.endsAt>n)return null;
  if(S.pb&&S.pb.endsAt>n)return 'POWERBREAK '+f(S.pb.endsAt-n);
- if(S.period==='PAUS'){const nx=S.next;if(nx==='OT'&&S.openSince)return 'PAUS – OT, väntar på domare '+up(n-S.openSince);
+ if(S.period==='PAUS'){const nx=S.next;if(/^OT\d*$/.test(nx||'')&&S.openSince)return 'PAUS – '+(nx==='OT'?'ÖT1':'ÖT'+nx.slice(2))+', väntar på domare '+up(n-S.openSince);
   const c=S.clock,r=Math.max(0,c.remain-(c.running?n-c.startedAt:0));return 'PAUS – '+(nx?nx+' om ':'')+f(r)}
  return null};
 const tick=()=>{const n=Date.now(),t=txt(n),on=t!==null;

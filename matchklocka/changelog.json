@@ -1,6 +1,11 @@
 {
   "hub": [
     {
+      "v": "1.7.2",
+      "date": "2026-12-16",
+      "text": "Hubb 1.7.2: HOC-111. Klockans inställningar (Matchtider) har Antal perioder (1–5, standard 3) och Antal förlängningar (0 = ingen förlängning, 1 standard, 2, 3 … eller Obegränsat – tills mål). Efter sista ordinarie perioden blir det som efter period 3 tidigare: förlängning vid oavgjort, annars slut. Efter en förlängning är matchen slut om någon leder; vid oavgjort kommer nästa förlängning om det finns fler (eller obegränsat), annars är matchen slut. Mellan förlängningar är det samma öppna paus (väntar på domare) som före första förlängningen. Ett mål under förlängning avslutar inte matchen automatiskt, som tidigare; matchen avslutas när förlängningen tar slut. Förlängningar visas som ÖT1, ÖT2, ÖT3 … i Klocka, Speaker, Båsskärm, Jumbotron, NDI Scorebug, TV, Domarskärm, Omklädningsrum, OVR och På isen. Inställningarna sparas med övriga inställningar, delas via hubben och behålls vid Nollställ match. Ingår tillsammans med Hubb 1.7 och 1.7.1."
+    },
+    {
       "v": "1.7.1",
       "date": "2026-12-16",
       "text": "Hubb 1.7.1: Hubb 1.7 (en utvisning = en registerpost, spelarnumret kan rättas i efterhand) plus Klocka 1.8.23: kvittningsrutan på en 5-minutersutvisning (5 min och 5+20) är grå och frågar innan utvisningen kvittas."
@@ -48,6 +53,7 @@
   ],
   "modules": {
     "klocka": [
+      { "v": "1.8.24", "date": "2026-12-16", "text": "Inställningar → Matchtider: Antal perioder (1–5, standard 3) och Antal förlängningar (0 – ingen förlängning, 1–5, Obegränsat – tills mål), bredvid längden för Övertid (OT). Periodflödet, pauserna, slutet av matchen och Tvinga period följer antalet. Förlängningar heter ÖT1, ÖT2 …" },
       { "v": "1.8.23", "date": "2026-12-16", "text": "Kvittningsrutan på utvisningskortet visas grå för 5-minutersutvisningar: 5 min och båda delarna av 5+20 (även 20-delen, som är personlig och inte heller försvinner vid mål; 20-delen hade ingen ruta tidigare och har nu en grå ruta). Bockar man i rutan ändå, med klick, tryck på pekskärm/iPad eller mellanslag, frågar Klocka i en egen ruta: \"Vill du verkligen ta bort utvisningen? En 5-minutersutvisning ligger kvar oavsett mål.\" med Avbryt och Ta bort. Avbryt (eller Esc) ändrar inget. Ta bort gör samma sak som en vanlig kvittning: utvisningen markeras kvittad, registerposten uppdateras och tavlan/Westerstrand visar den inte (!p.coin). För 20-delen i 5+20, som inte kan kvittas, tar Ta bort bort den delen, som krysset gör. Att ta bort en bock (ångra kvittning) frågar inte. 2-minutersutvisningar fungerar som tidigare." },
       { "v": "1.8.22", "date": "2026-12-16", "text": "Rätta spelarnumret på en befintlig utvisning: klicka på #numret i utvisningskortet, skriv rätt nummer och tryck Enter (Esc avbryter). Fungerar även medan klockan och utvisningen går. Det är samma utvisning som förut (samma händelse, utvisningstid och kvarvarande tid), och båda delarna i 2+2, 2+10 och 5+20 får numret. Ändringen går ut till Speaker, OVR, Domarskärm och alla skärmar. Sista ändringen vinner, så en äldre rättning från Speaker skriver inte över en senare rättning i Klocka." },
       { "v": "1.8.21", "date": "2026-12-16", "text": "Ny rubrik SOG under Inställningar. Där väljer man om skotten på tavlan ska vara matchens (totalt, standard) eller per period. Per period nollas tavlans skott vid periodbyte, men först när pausen är slut, så tavlan visar periodens skott under hela pausen. Väljer man per period får man vid matchens slut frågan om matchens totala skott ska visas på tavlan, och kan växla i efterhand med en knapp under SOG. Skotten registreras som tidigare; valet påverkar bara vad tavlan visar (state-fältet sogBoard, som Westerstrand-bryggan läser). Valet behålls vid Nollställ match." },
@@ -84,6 +90,7 @@
       { "v": "1.0", "date": "2026-12-02", "text": "Matchklocka med startruta där man söker dagens matcher på lagnamn, eller anger matchnummer. Synklampa, recall, utvisningar och serieförval." }
     ],
     "speaker": [
+      { "v": "1.9.1", "date": "2026-12-16", "text": "Speaker följer Klockans antal perioder och förlängningar: periodknapparna visar 1 … n och ÖT1, ÖT2 … när de finns, och periodvisningen visar ÖT1, ÖT2 … i stället för OT. Paus före en förlängning visar rätt föregående period även vid annat antal perioder än 3." },
       { "v": "1.9", "date": "2026-12-16", "text": "När Klocka rättar spelarnumret på en utvisning som redan ligger i protokollet byts spelaren på samma rad (nummer och namn ur laglistan, även båda raderna för 2+2, 2+10 och 5+20). Tid och utvisningstid ändras inte. Raden får markeringen \"Ändrat i Klocka: 22 → 38\" och en kort notis visas. Väntande, ännu inte sparade utvisningar med Klockans förslag uppdateras också. Rättningar från Speaker går som tidigare tillbaka till Klocka, utan att studsa tillbaka." },
       { "v": "1.8", "date": "2026-12-15", "text": "Ny ruta \"Ingen match laddad\": en halvgenomskinlig ruta med Piteå HC:s klubblogga ligger över modulen eller skärmen så länge Klocka inte har laddat någon match, i samma stil som rutan vid periodpaus. Den försvinner direkt när en match laddas i Klocka (även demomatchen) och kommer tillbaka om matchen nollställs. Rutan fångar inga klick. Klocka, Admin och startsidan täcks inte." },
       { "v": "1.7", "date": "2026-12-13", "text": "Utvisning: Charging är tillagd i listan över utvisningstyper. Huvudtackling visas nu som Checking to the head i stället för Head-butting, och sparade utvisningar med Head-butting visas också som Checking to the head. Övriga engelska IIHF-termer, till exempel Kneeing och Too many players on the ice, är oförändrade." },
@@ -112,22 +119,26 @@
       { "v": "1.0", "date": "2026-12-02", "text": "Kommentatorsvy med matchhändelser för sändning eller bås." }
     ],
     "paisen": [
+      { "v": "1.4", "date": "2026-12-16", "text": "Förlängningar visas som ÖT1, ÖT2 … och period 4 och 5 fungerar när Klockan är inställd på fler perioder (HOC-111)." },
       { "v": "1.3", "date": "2026-12-15", "text": "Tröghet vid markering: när en spelare eller en hel line markeras på eller av isen syns det direkt, men bytet skrivs i istidsloggen först när markeringen stått oförändrad i 3 sekunder. Feltryck som ångras eller rättas inom tiden kommer aldrig med i istiden, och bytet får tiden för trycket, så istiden blir exakt. Fungerar även när klockan står, över periodslut och efter omladdning." },
       { "v": "1.2", "date": "2026-12-15", "text": "Ny ruta \"Ingen match laddad\": en halvgenomskinlig ruta med Piteå HC:s klubblogga ligger över modulen eller skärmen så länge Klocka inte har laddat någon match, i samma stil som rutan vid periodpaus. Den försvinner direkt när en match laddas i Klocka (även demomatchen) och kommer tillbaka om matchen nollställs. Rutan fångar inga klick. Klocka, Admin och startsidan täcks inte." },
       { "v": "1.1", "date": "2026-12-14", "text": "Periodslut-låset (rutan \"Slut period N\") upphör nu direkt när periodpausen är slut, både när pausen räknat ned till 0 och när den avbryts med Avbryt i Klockan. Tidigare låg låset kvar tills nästa period startades (första tekningen). Gäller hub-demon." },
       { "v": "1.0", "date": "2026-12-02", "text": "På isen: vilka spelare som är ute, per lag, synkad med Klockan." }
     ],
     "skott": [
+      { "v": "1.3", "date": "2026-12-16", "text": "Förlängningar visas som ÖT1, ÖT2 … och period 4 och 5 fungerar när Klockan är inställd på fler perioder (HOC-111)." },
       { "v": "1.2", "date": "2026-12-15", "text": "Ny ruta \"Ingen match laddad\": en halvgenomskinlig ruta med Piteå HC:s klubblogga ligger över modulen eller skärmen så länge Klocka inte har laddat någon match, i samma stil som rutan vid periodpaus. Den försvinner direkt när en match laddas i Klocka (även demomatchen) och kommer tillbaka om matchen nollställs. Rutan fångar inga klick. Klocka, Admin och startsidan täcks inte." },
       { "v": "1.1", "date": "2026-12-14", "text": "Periodslut-låset (rutan \"Slut period N\") upphör nu direkt när periodpausen är slut, både när pausen räknat ned till 0 och när den avbryts med Avbryt i Klockan. Tidigare låg låset kvar tills nästa period startades (första tekningen). Gäller hub-demon." },
       { "v": "1.0", "date": "2026-12-02", "text": "Skott och tekning: registrering av skott och tekningar med spelare och tekningspunkt." }
     ],
     "zon": [
+      { "v": "1.3", "date": "2026-12-16", "text": "Förlängningar visas som ÖT1, ÖT2 … och period 4 och 5 fungerar när Klockan är inställd på fler perioder (HOC-111)." },
       { "v": "1.2", "date": "2026-12-15", "text": "Ny ruta \"Ingen match laddad\": en halvgenomskinlig ruta med Piteå HC:s klubblogga ligger över modulen eller skärmen så länge Klocka inte har laddat någon match, i samma stil som rutan vid periodpaus. Den försvinner direkt när en match laddas i Klocka (även demomatchen) och kommer tillbaka om matchen nollställs. Rutan fångar inga klick. Klocka, Admin och startsidan täcks inte." },
       { "v": "1.1", "date": "2026-12-14", "text": "Periodslut-låset (rutan \"Slut period N\") upphör nu direkt när periodpausen är slut, både när pausen räknat ned till 0 och när den avbryts med Avbryt i Klockan. Tidigare låg låset kvar tills nästa period startades (första tekningen). Gäller hub-demon." },
       { "v": "1.0", "date": "2026-12-02", "text": "Zon och innehav: zonmarkering på rinken och puckinnehav." }
     ],
     "ovr": [
+      { "v": "1.6", "date": "2026-12-16", "text": "Förlängningar visas som ÖT1, ÖT2 … och period 4 och 5 fungerar när Klockan är inställd på fler perioder (HOC-111)." },
       { "v": "1.5", "date": "2026-12-16", "text": "Utvisningar som kommer från Klocka visar alltid Klockans aktuella spelarnummer (med namnet ur laglistan), även om Speaker inte är öppen när numret rättas." },
       { "v": "1.4", "date": "2026-12-15", "text": "Ny ruta \"Ingen match laddad\": en halvgenomskinlig ruta med Piteå HC:s klubblogga ligger över modulen eller skärmen så länge Klocka inte har laddat någon match, i samma stil som rutan vid periodpaus. Den försvinner direkt när en match laddas i Klocka (även demomatchen) och kommer tillbaka om matchen nollställs. Rutan fångar inga klick. Klocka, Admin och startsidan täcks inte." },
       { "v": "1.3", "date": "2026-12-14", "text": "Visa som tabell under rinken (tekningar per punkt) går nu att fälla ut. Tidigare fälldes tabellen ihop igen direkt av sidans omritning efter klicket (och var 2:a sekund). Utfällda tabeller behålls nu över omritningen. Gäller hub-demon." },
@@ -145,23 +156,27 @@
       { "v": "1.0", "date": "2026-12-03", "text": "Första versionen av styrning av Resolume via OSC, som en del av hubben (matchklocka/resolume.html, kort på startsidan). Startsidan har Match (fäller ut Matchklocka och Specialmatch) och Träning, och en ljudikon nere i hörnet på alla sidor som leder till Ljud. Matchklocka har knapparna Matchklocka, Sponsorfilm, Pausloop och Mål; Träning har Träning/Friåkning, Skridskodisco, Nattläge och Content 1–3 (klippnamn läses från Resolume). Aktiv knapp är grön. Specialmatch har Match 1–5, var och en med egen sida: Matchredo (laddar matchfilmen pausad vid start), Starta match, Stoppa match och ett reglage för position med klockvisning. Ljud har fyra reglage med varsin mute mot Behringer X-Air, med namn som kan ändras. Hubben skickar OSC, och anslutningsstatus till Resolume visas. Knappmål, Resolume-adress och portar ställs in under Admin." }
     ],
     "bas": [
+      { "v": "1.4", "date": "2026-12-16", "text": "Förlängningar visas som ÖT1, ÖT2 … och period 4 och 5 fungerar när Klockan är inställd på fler perioder (HOC-111)." },
       { "v": "1.3", "date": "2026-12-15", "text": "Båsskärmen visar en pausskylt under periodpausen (PAUS) med pausens nedräkning, i samma stil som POWERBREAK-remsan. Skylten fyller skärmen när laget inte har några utvisningar och visas som en remsa när laget har utvisningar. Text och nedräkning är samma som på Domarskärmen, till exempel \"PAUS – nästa P2\". Skylten försvinner när pausen är slut." },
       { "v": "1.2", "date": "2026-12-15", "text": "Ny ruta \"Ingen match laddad\": en halvgenomskinlig ruta med Piteå HC:s klubblogga ligger över modulen eller skärmen så länge Klocka inte har laddat någon match, i samma stil som rutan vid periodpaus. Den försvinner direkt när en match laddas i Klocka (även demomatchen) och kommer tillbaka om matchen nollställs. Rutan fångar inga klick. Klocka, Admin och startsidan täcks inte." },
       { "v": "1.1", "date": "2026-12-14", "text": "Powerbreak visas nu på båsskärmarna (hemma och borta): en tydlig amber remsa \"POWERBREAK\" med nedräkningen överst, och hela ytan när laget inte har några utvisningar. Remsan försvinner när powerbreaken tar slut eller avbryts i Klockan. Tidigare visade båsskärmen ingenting om powerbreak. Gäller hub-demon och matchklocka." },
       { "v": "1.0", "date": "2026-12-02", "text": "Båsskärm för utvisningsbåset, hemma eller borta." }
     ],
     "jumbotron": [
+      { "v": "1.4", "date": "2026-12-16", "text": "Förlängningar visas som ÖT1, ÖT2 … och period 4 och 5 fungerar när Klockan är inställd på fler perioder (HOC-111)." },
       { "v": "1.3", "date": "2026-12-15", "text": "Time of day: den här jumbotron-sidan har fått samma Time of day-lager som övriga skärmar, så den visar klockslaget när Time of day är på, även när det slås på automatiskt fem minuter efter avslutad match." },
       { "v": "1.2", "date": "2026-12-15", "text": "Rutan \"Ingen match laddad\" är borttagen från den här publika skärmen. Jumbotron, TV, NDI-skärmarna och Omklädningsrum visar ingen ruta, logga eller text när ingen match är laddad, inte heller via /screens/." },
       { "v": "1.1", "date": "2026-12-15", "text": "Ny ruta \"Ingen match laddad\": en halvgenomskinlig ruta med Piteå HC:s klubblogga ligger över modulen eller skärmen så länge Klocka inte har laddat någon match, i samma stil som rutan vid periodpaus. Den försvinner direkt när en match laddas i Klocka (även demomatchen) och kommer tillbaka om matchen nollställs. Rutan fångar inga klick. Klocka, Admin och startsidan täcks inte." },
       { "v": "1.0", "date": "2026-12-02", "text": "Jumbotron: visningsskärm för tid, ställning och utvisningar." }
     ],
     "tv": [
+      { "v": "1.3", "date": "2026-12-16", "text": "Förlängningar visas som ÖT1, ÖT2 … och period 4 och 5 fungerar när Klockan är inställd på fler perioder (HOC-111)." },
       { "v": "1.2", "date": "2026-12-15", "text": "Rutan \"Ingen match laddad\" är borttagen från den här publika skärmen. Jumbotron, TV, NDI-skärmarna och Omklädningsrum visar ingen ruta, logga eller text när ingen match är laddad, inte heller via /screens/." },
       { "v": "1.1", "date": "2026-12-15", "text": "Ny ruta \"Ingen match laddad\": en halvgenomskinlig ruta med Piteå HC:s klubblogga ligger över modulen eller skärmen så länge Klocka inte har laddat någon match, i samma stil som rutan vid periodpaus. Den försvinner direkt när en match laddas i Klocka (även demomatchen) och kommer tillbaka om matchen nollställs. Rutan fångar inga klick. Klocka, Admin och startsidan täcks inte." },
       { "v": "1.0", "date": "2026-12-02", "text": "TV-skärm för sändningsutgång." }
     ],
     "ndi-scorebug": [
+      { "v": "1.3", "date": "2026-12-16", "text": "Förlängningar visas som ÖT1, ÖT2 … och period 4 och 5 fungerar när Klockan är inställd på fler perioder (HOC-111)." },
       { "v": "1.2", "date": "2026-12-15", "text": "Rutan \"Ingen match laddad\" är borttagen från den här publika skärmen. Jumbotron, TV, NDI-skärmarna och Omklädningsrum visar ingen ruta, logga eller text när ingen match är laddad, inte heller via /screens/." },
       { "v": "1.1", "date": "2026-12-15", "text": "Ny ruta \"Ingen match laddad\": en halvgenomskinlig ruta med Piteå HC:s klubblogga ligger över modulen eller skärmen så länge Klocka inte har laddat någon match, i samma stil som rutan vid periodpaus. Den försvinner direkt när en match laddas i Klocka (även demomatchen) och kommer tillbaka om matchen nollställs. Rutan fångar inga klick. Klocka, Admin och startsidan täcks inte." },
       { "v": "1.0", "date": "2026-12-02", "text": "NDI-scorebug för sändning." }
@@ -178,12 +193,14 @@
       { "v": "1.0", "date": "2026-12-02", "text": "NDI-utvisningsskärm för sändning." }
     ],
     "domare": [
+      { "v": "1.4", "date": "2026-12-16", "text": "Förlängningar visas som ÖT1, ÖT2 … och period 4 och 5 fungerar när Klockan är inställd på fler perioder (HOC-111)." },
       { "v": "1.3", "date": "2026-12-16", "text": "Utvisningar visar Klockans aktuella spelarnummer. Speaker-radens namn och orsak används bara när numret stämmer, och raderna för 2+2, 2+10 och 5+20 kopplas till rätt utvisning." },
       { "v": "1.2", "date": "2026-12-15", "text": "Ny ruta \"Ingen match laddad\": en halvgenomskinlig ruta med Piteå HC:s klubblogga ligger över modulen eller skärmen så länge Klocka inte har laddat någon match, i samma stil som rutan vid periodpaus. Den försvinner direkt när en match laddas i Klocka (även demomatchen) och kommer tillbaka om matchen nollställs. Rutan fångar inga klick. Klocka, Admin och startsidan täcks inte." },
       { "v": "1.1", "date": "2026-12-14", "text": "Domarskärmen har tydligt mellanrum mellan korten, ordningen är nu Utvisningar överst, raden \"(Kvittas: …)\" direkt under utvisningarna och Mål längst ned, och rubriken AKTUELL AVBLÅSNING är ca 30 % mindre. Gäller hub-demon och matchklocka." },
       { "v": "1.0", "date": "2026-12-02", "text": "Domarskärm med matchklocka och ställning." }
     ],
     "omkladningsrum": [
+      { "v": "1.3", "date": "2026-12-16", "text": "Förlängningar visas som ÖT1, ÖT2 … och period 4 och 5 fungerar när Klockan är inställd på fler perioder (HOC-111)." },
       { "v": "1.2", "date": "2026-12-15", "text": "Rutan \"Ingen match laddad\" är borttagen från den här publika skärmen. Jumbotron, TV, NDI-skärmarna och Omklädningsrum visar ingen ruta, logga eller text när ingen match är laddad, inte heller via /screens/." },
       { "v": "1.1", "date": "2026-12-15", "text": "Ny ruta \"Ingen match laddad\": en halvgenomskinlig ruta med Piteå HC:s klubblogga ligger över modulen eller skärmen så länge Klocka inte har laddat någon match, i samma stil som rutan vid periodpaus. Den försvinner direkt när en match laddas i Klocka (även demomatchen) och kommer tillbaka om matchen nollställs. Rutan fångar inga klick. Klocka, Admin och startsidan täcks inte." },
       { "v": "1.0", "date": "2026-12-02", "text": "Omklädningsrumsskärm." }

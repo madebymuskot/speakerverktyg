@@ -1,3 +1,4 @@
+<!-- HOC-111b -->
 <!doctype html><html lang="sv"><head><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><script src="demo-stub.js?v=20261202-0836"></script><link rel="icon" href="favicon.svg" type="image/svg+xml"><meta charset="utf-8"><script src="lansync.js?v=20261202-0836" data-role="klient" data-indicator="1"></script><script src="reset.js?v=20261202-0836"></script><script>MKRESET.register({name:'paisen',keys:['paisen_v1']})</script><meta name="viewport" content="width=device-width,initial-scale=1"><title>På isen</title><link rel="stylesheet" href="style.css?v=20261202-0836">
 <style>
 header{flex-wrap:nowrap}#hClk{margin-left:auto;text-align:right;line-height:1.05;font-variant-numeric:tabular-nums}#hClk[hidden]{display:none}
@@ -167,16 +168,16 @@ const team=t=>OV&&!ovClock()?OV.teams[t].name:(live()&&(S.short&&S.short[t]||(t?
 function roster(t){const r=((OV?OV.teams.map(x=>x.players):useMK()?S.rosters:A?A.teams.map(x=>x.players):[])[t]||[]).map(p=>({no:String(p.no),name:p.name||'',pos:p.pos||'',ln:+p.ln||0}));
  P.extra[t].forEach(n=>{if(!r.some(p=>p.no==n))r.push({no:n,name:'',pos:''})});return r}
 const isG=(t,n)=>roster(t).some(p=>p.no==n&&p.pos==='M');
-function clockNow(){const s=S,n=Date.now();if(!s||!s.clock)return{per:'',tid:'',sp:''};const c=s.clock,r=Math.max(0,c.remain-(c.running?n-c.startedAt:0)),l=s.len||{},L=(s.period==='OT'?l.OT||5:l.P||20)*60000;
+function clockNow(){const s=S,n=Date.now();if(!s||!s.clock)return{per:'',tid:'',sp:''};const c=s.clock,r=Math.max(0,c.remain-(c.running?n-c.startedAt:0)),l=s.len||{},L=(/^OT\d*$/.test(s.period||'')?l.OT||5:l.P||20)*60000;
  const f=ms=>{const x=Math.floor(ms/1000);return Math.floor(x/60)+':'+String(x%60).padStart(2,'0')};return{per:s.period||'',tid:f(Math.ceil(r/1000)*1000),sp:f(L-r)}}
 function log(type,t){const c=clockNow(),e={id:Date.now()+Math.random(),type,team:t==null?(LK?team(LAG):''):team(t),t,per:c.per,tid:c.tid,sp:c.sp,ts:new Date().toLocaleTimeString('sv-SE'),h:LK&&LAG!==0?[]:[...P.on[0]],b:LK&&LAG!==1?[]:[...P.on[1]]};if(LK){e.lag=LAG;e.cu=[0,0];e.cu[LAG]=Date.now()}P.log.push(e);stamp(LK?LAG:t);sv();render();if(own(t==null?LAG:t))flash(type+(t==null?'':' '+team(t))+' loggat '+c.per+' '+c.sp)}
 function flash(m){const d=document.createElement('div');d.textContent=m;d.style.cssText='position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#222;border:1px solid #FFB000;padding:10px 16px;border-radius:8px;z-index:9';document.body.append(d);setTimeout(()=>d.remove(),2200)}
 const pend=t=>P.log.filter(e=>e.type==='Mål'&&e.ok&&!e.ok[t]&&!e.del);
 /* Varning: spelare som Speaker registrerat (målskytt/assist/utvisad) men som saknas bland spelarna på isen. Speaker-händelser kopplas till På isen-rader via klockans händelse-id (ev), annars lag + period + tid (±45 s). Speaker-tid kan vara periodtid eller total matchtid – normaliseras till periodtid. */
 const SPK=()=>{const g=(OV&&OV.gid)||(S&&S.gid)||(A&&A.gid);if(!g)return[];try{return JSON.parse(localStorage.getItem('speakerapp_protokoll_'+g))||[]}catch(e){return[]}};
-const NPp=p=>{p=String(p==null?'':p).toUpperCase().replace(/^P/,'');return p==='OT'||p==='4'?'OT':p?'P'+p:''};
-const PLEN=p=>((S&&S.len)||{})[p==='OT'?'OT':'P']||(p==='OT'?5:20);
-const SEC=(x,p)=>{const m=/(\d+):(\d{1,2})/.exec(String(x||''));if(!m)return null;let v=+m[1]*60+ +m[2];const L=PLEN(p)*60,n=p==='OT'?3:(+String(p).slice(1)||1)-1;if(v>L&&n>0)v-=n*(p==='OT'?PLEN('P')*60:L);return v};
+const NPp=p=>{p=String(p==null?'':p).toUpperCase().replace(/^P/,'');return /^OT\d*$/.test(p)||p==='4'?(p==='OT'||p==='4'?'ÖT1':'ÖT'+p.slice(2)):p?'P'+p:''};
+const PLEN=p=>((S&&S.len)||{})[/^OT\d*$/.test(p||'')?'OT':'P']||(/^OT\d*$/.test(p||'')?5:20);
+const SEC=(x,p)=>{const m=/(\d+):(\d{1,2})/.exec(String(x||''));if(!m)return null;let v=+m[1]*60+ +m[2];const L=PLEN(p)*60,n=/^OT\d*$/.test(p||'')?(n=>{n=Math.round(+n);return n>=1&&n<=5?n:3})((S||{}).nPeriods):(+String(p).slice(1)||1)-1;if(v>L&&n>0)v-=n*(/^OT\d*$/.test(p||'')?PLEN('P')*60:L);return v};
 function spWarn(){const out=[],W=new Map();SPK().forEach(x=>{if(x.typ!=='Mål'&&x.typ!=='Utvisning')return;const t=+x.lag,per=NPp(x.per),sx=SEC(x.tid,per);
   const who=x.typ==='Mål'?[[x.sc,'målskytt'],[x.a1,'assist'],[x.a2,'assist']]:[[x.pl,'utvisad'+(x.min?' '+String(x.min).replace(/\s*min$/,'')+' min':'')]];
   const pl=who.filter(w=>w[0]&&w[0].no).map(w=>({no:String(w[0].no),name:w[0].name||'',why:w[1]}));if(!pl.length)return;
@@ -275,7 +276,7 @@ function render(){document.body.classList.toggle('prot',cur()===2);[0,1].forEach
  if(t<2){const r=roster(t),on=P.on[t],g=on.filter(n=>isG(t,n)).length,ou=on.length-g,mst=mvSt(t),warn=ou>(mst==='ut'?6:5)||g>1;
   const grp=[['Målvakter',r.filter(p=>p.pos==='M')],['Backar',r.filter(p=>p.pos==='B')],['Forwards',r.filter(p=>p.pos==='F')],['Övriga',r.filter(p=>!['M','B','F'].includes(p.pos))]].filter(x=>x[1].length);
   const pq=pend(t),pe=pq[pq.length-1],SC0=score();
-  m.innerHTML=`<div class="bar"><div class="dual">${pe?`<button class="btn big pend blink" onclick="conf(${pe.id},${t})">Bekräfta på isen – mål ${esc(SC0[pe.id]||'')}<small style="display:block;font-size:13px;font-weight:700">${esc(pe.team)} · ${esc(pe.kp||pe.per)} ${esc(pe.kt||pe.sp)}${pq.length>1?' · +'+(pq.length-1)+' äldre':''}</small></button>`:`<button class="btn big" onclick="log('Mål',${t})">Registrera mål</button>`}<button class="btn big hb" onclick="log('Händelse',null)">Registrera händelse</button></div></div>${wbox(liveWarns(t))}
+  m.innerHTML=`<div class="bar"><div class="dual">${pe?`<button class="btn big pend blink" onclick="conf(${pe.id},${t})">Bekräfta på isen – mål ${esc(SC0[pe.id]||'')}<small style="display:block;font-size:13px;font-weight:700">${esc(pe.team)} · ${esc((q=>q==='OT'?'ÖT1':/^OT\d+$/.test(q||'')?'ÖT'+q.slice(2):q)(pe.kp||pe.per))} ${esc(pe.kt||pe.sp)}${pq.length>1?' · +'+(pq.length-1)+' äldre':''}</small></button>`:`<button class="btn big" onclick="log('Mål',${t})">Registrera mål</button>`}<button class="btn big hb" onclick="log('Händelse',null)">Registrera händelse</button></div></div>${wbox(liveWarns(t))}
   <div class="bar stbar"><button type="button" class="mvb ${mst}" onclick="mvToggle(${t})"><span class="mvt">MÅLVAKT: ${({in:'IN',ut:'UT'})[mst]||'ej vald'}</span></button><span id="cnt" class="${warn?'warn':''}"${warn?` style="animation-delay:-${((Date.now()%1000)/1000).toFixed(3)}s"`:''}>Utespelare: <span class="${warn?'':'oi'}">${ou}</span></span><span style="color:#888;font-size:14px">Istid loggas: ${TOIL(t).filter(x=>x.k==='c').length} byten</span></div>
   ${grp.map(([h,l])=>`<h2>${h}</h2><div class="grid">${l.map(p=>circ(t,p)).join('')}</div>${h==='Forwards'?linesBox(t):''}`).join('')||'<p style="color:#999">Ingen laglista från matchklockan – lägg till nummer nedan.</p>'}${grp.some(x=>x[0]==='Forwards')?'':linesBox(t)}
   <h2>Lägg till nummer</h2><div class="bar"><input id="add${t}" class="piNr" inputmode="numeric" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Nr" onkeydown="if(event.key==='Enter')addNo(${t})"><button class="sm" onclick="addNo(${t})">Lägg till</button>${P.extra[t].map(n=>`<button class="sm" onclick="rmNo(${t},'${n}')">${esc(n)} ✕</button>`).join('')}${linesEdit(t)}<button type="button" class="sm lns" onclick="tab(2)">Protokoll</button></div>
@@ -297,14 +298,14 @@ const $=i=>document.getElementById(i),p2=n=>String(n).padStart(2,'0');
 const up=ms=>{const s=Math.floor(Math.max(0,ms)/1000);return Math.floor(s/60)+':'+p2(s%60)};
 const dn=ms=>{if(ms>0&&ms<60000){const t=Math.floor(ms/100);return Math.floor(t/10)+','+(t%10)}const s=Math.ceil(Math.max(0,ms)/1000);return Math.floor(s/60)+':'+p2(s%60)};
 const hh=ms=>{const s=Math.ceil(Math.max(0,ms)/1000);return s>=3600?Math.floor(s/3600)+':'+p2(Math.floor(s/60)%60)+':'+p2(s%60):Math.floor(s/60)+':'+p2(s%60)};
-const PS={P1:'P1',P2:'P2',P3:'P3',OT:'OT',PAUS:'PAUS',SLUT:'SLUT'};
+const PS={P1:'P1',P2:'P2',P3:'P3',P4:'P4',P5:'P5',OT:'ÖT1',PAUS:'PAUS',SLUT:'SLUT'};
 const set=(id,t)=>{const e=$(id);if(e&&e.textContent!==t)e.textContent=t};
 const tick=()=>{const b=$('hClk');if(!b)return;const s=S,n=Date.now();
  if(!s||!s.clock||n-(s.v||0)>6*3600e3){b.hidden=true;return}b.hidden=false;
- const c=s.clock,run=!!c.running,r=Math.max(0,c.remain-(run?n-c.startedAt:0)),l=s.len||{},L=(s.period==='PAUS'?l.PAUS||18:s.period==='OT'?l.OT||5:l.P||20)*60000;
- let k,sub,per=PS[s.period]||s.period||'';
+ const c=s.clock,run=!!c.running,r=Math.max(0,c.remain-(run?n-c.startedAt:0)),l=s.len||{},L=(s.period==='PAUS'?l.PAUS||18:/^OT\d*$/.test(s.period||'')?l.OT||5:l.P||20)*60000;
+ let k,sub,per=PS[s.period]||(/^OT\d+$/.test(s.period||'')?'ÖT'+s.period.slice(2):s.period)||'';
  if(s.pre&&s.pre.endsAt>n){per='MATCHSTART OM';k=hh(s.pre.endsAt-n);sub=''}
- else if(s.period==='PAUS'&&s.next==='OT'&&s.openSince){k=up(n-s.openSince);sub='väntar på domare'}
+ else if(s.period==='PAUS'&&/^OT\d*$/.test(s.next||'')&&s.openSince){k=up(n-s.openSince);sub='väntar på domare'}
  else{const u=(s.dir||'down')==='up'&&s.period!=='PAUS';k=u?up(L-r):dn(r);
   sub=s.period==='SLUT'?'':u?'kvar '+up(r):(s.period==='PAUS'?'gått ':'spelat ')+up(L-r)}
  if(s.timeout&&s.timeout.endsAt>n)sub='TIMEOUT '+dn(s.timeout.endsAt-n);/* powerbreak visas i remsan överst (pbstrip) */

@@ -13,8 +13,8 @@ function load(){let X;try{X=JSON.parse((typeof localStorage!=='undefined'&&local
  if(!X.possUndo)X.possUndo=[];return X}
 function save(X){try{if(typeof localStorage!=='undefined')localStorage.setItem(XK,JSON.stringify(X))}catch(e){}}
 const live=S=>!!(S&&S.clock&&now()-(S.v||0)<6*3600e3);
-const mkPer=S=>live(S)&&/^(P[1-3]|OT)$/.test(S.period)?S.period:null;
-const ticking=(S,X)=>live(S)?!!S.clock.running&&/^(P[1-3]|OT)$/.test(S.period)&&!(S.pre&&S.pre.endsAt>now()):!X.paused;
+const mkPer=S=>live(S)&&/^(P[1-9]|OT\d*)$/.test(S.period)?S.period:null;
+const ticking=(S,X)=>live(S)?!!S.clock.running&&/^(P[1-9]|OT\d*)$/.test(S.period)&&!(S.pre&&S.pre.endsAt>now()):!X.paused;
 function bank(X,S){const n=now();if(X.cur!=null&&X.on&&X.d[X.per])X.d[X.per].pos[X.cur]+=n-X.since;X.since=n;X.on=ticking(S,X)}
 function checkRecall(X,S){if(!live(S))return false;if(X.rid==null){X.rid=(S.recallEv&&S.recallEv.id)||'';save(X)}if(!(S.recallEv&&S.recallEv.id)||S.recallEv.id===X.rid)return false;
  X.rid=S.recallEv.id;if(X.seg){const p=X.seg.per;if(X.d[p]){if(X.seg.fo)X.d[p].fo=X.seg.fo.slice();if(X.seg.pos)X.d[p].pos=X.seg.pos.slice();if(X.seg.foPl)X.d[p].foPl=X.seg.foPl.map(x=>({t:x.t,no:x.no,name:x.name||''}))}}

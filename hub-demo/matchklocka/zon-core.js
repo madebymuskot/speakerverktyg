@@ -1,3 +1,4 @@
+/* HOC-111b */
 /* Zon-modul – ren logik (ingen DOM). Delas av zon.html, ovr.html (läsning) och tester (node).
    Nyckel: zon_v1 (synkas via LAN-hubben). Läser matchklocka_demo_state_v1 (S) och skott_v1 (X, innehav + tekningar). Skriver ALDRIG i skott_v1.
    Zoner är lagrelativa och byter inte vid sidbyte: hd = hemmalagets försvarszon, nz = neutral zon, bd = bortalagets försvarszon. u = ej markerad.
@@ -6,13 +7,13 @@
    Suffix 1 = spelarbåssidan, 2 = bortre sidan (fysisk långsida som inte byts vid periodbyte).
    Vinnaren sätts i Skott och tekning. Zonmodulen kopplar en vald punkt till tekningen som hör till samma klockstart (nyckel period:startedAt). */
 (function(G){
-const PER=/^(P[1-3]|OT)$/,ZN=['hd','nz','bd','u'],DOTS=['h1','h2','nh1','nh2','c','nb1','nb2','b1','b2'];
+const PER=/^(P[1-9]|OT\d*)$/,ZN=['hd','nz','bd','u'],DOTS=['h1','h2','nh1','nh2','c','nb1','nb2','b1','b2'];
 const dotZone=d=>d==='c'?'nz':d[0]==='h'?'hd':d[0]==='b'?'bd':'nz';
 const emptyPer=()=>{const o={};ZN.forEach(z=>o[z]=[0,0,0]);return o};
 const init=o=>{const d={v:1,z:null,zp:null,acc:{},last:null,fo:[],pend:null,foSeen:{},seg:null,rid:null,lastK:null,owner:null,hb:0};if(!o||typeof o!=='object')return d;for(const k in d)if(!(k in o))o[k]=d[k];return o};
 const cp=x=>JSON.parse(JSON.stringify(x));
 const live=(S,now)=>!!(S&&S.clock&&now-(S.v||0)<6*3600e3);
-const plen=(S,p)=>((p==='OT'?(S.len&&S.len.OT!=null?S.len.OT:5):(S.len&&S.len.P||20))*60000);
+const plen=(S,p)=>((/^OT\d*$/.test(p||'')?(S.len&&S.len.OT!=null?S.len.OT:5):(S.len&&S.len.P||20))*60000);
 const remain=(S,now)=>Math.max(0,S.clock.remain-(S.clock.running?now-S.clock.startedAt:0));
 const running=(S,now)=>live(S,now)&&!!S.clock.running&&PER.test(S.period)&&!(S.pre&&S.pre.endsAt>now);
 const foCnt=(X,p)=>{const d=X&&X.d&&X.d[p];return d&&d.fo?[d.fo[0]|0,d.fo[1]|0]:[0,0]};

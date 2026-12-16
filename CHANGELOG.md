@@ -10,6 +10,9 @@ Svensk, löpande historik för hubbens utgåvor och varje modul. Varje versionsh
 
 ## Hubb
 
+### 1.7.2 – 16 december 2026
+Hubb 1.7.2: HOC-111. Klockans inställningar (Matchtider) har Antal perioder (1–5, standard 3) och Antal förlängningar (0 = ingen förlängning, 1 standard, 2, 3 … eller Obegränsat – tills mål). Efter sista ordinarie perioden blir det som efter period 3 tidigare: förlängning vid oavgjort, annars slut. Efter en förlängning är matchen slut om någon leder; vid oavgjort kommer nästa förlängning om det finns fler (eller obegränsat), annars är matchen slut. Mellan förlängningar är det samma öppna paus (väntar på domare) som före första förlängningen. Ett mål under förlängning avslutar inte matchen automatiskt, som tidigare; matchen avslutas när förlängningen tar slut. Förlängningar visas som ÖT1, ÖT2, ÖT3 … i Klocka, Speaker, Båsskärm, Jumbotron, NDI Scorebug, TV, Domarskärm, Omklädningsrum, OVR och På isen. Inställningarna sparas med övriga inställningar, delas via hubben och behålls vid Nollställ match. Ingår tillsammans med Hubb 1.7 och 1.7.1.
+
 ### 1.7.1 – 16 december 2026
 Hubb 1.7.1: Hubb 1.7 (en utvisning = en registerpost, spelarnumret kan rättas i efterhand) plus Klocka 1.8.23: kvittningsrutan på en 5-minutersutvisning (5 min och 5+20) är grå och frågar innan utvisningen kvittas.
 
@@ -38,6 +41,42 @@ Hubbens riktiga källa är synkad med sajten och installerad på Macen: Klocka 1
 Första utgåvan med synliga versionsnummer på alla moduler, rapport till admin när en enhet ansluter, och en gemensam versionshistorik. Hubben innehåller Klocka, Speaker, På isen, Skott och tekning, Zon och innehav, OVR Rapport, visningsskärmar, admin och serverskärm i det skick de hade den 2 december 2026.
 
 ## Moduler
+
+### Klocka v1.8.24 – 16 december 2026
+Inställningar → Matchtider: Antal perioder (1–5, standard 3) och Antal förlängningar (0 – ingen förlängning, 1–5, Obegränsat – tills mål), bredvid längden för Övertid (OT). Periodflödet, pauserna, slutet av matchen och Tvinga period följer antalet. Förlängningar heter ÖT1, ÖT2 …
+
+### Speaker v1.9.1 – 16 december 2026
+Speaker följer Klockans antal perioder och förlängningar: periodknapparna visar 1 … n och ÖT1, ÖT2 … när de finns, och periodvisningen visar ÖT1, ÖT2 … i stället för OT. Paus före en förlängning visar rätt föregående period även vid annat antal perioder än 3.
+
+### Domarskärm v1.4 – 16 december 2026
+Förlängningar visas som ÖT1, ÖT2 … och period 4 och 5 fungerar när Klockan är inställd på fler perioder (HOC-111).
+
+### OVR Rapport v1.6 – 16 december 2026
+Förlängningar visas som ÖT1, ÖT2 … och period 4 och 5 fungerar när Klockan är inställd på fler perioder (HOC-111).
+
+### På isen v1.4 – 16 december 2026
+Förlängningar visas som ÖT1, ÖT2 … och period 4 och 5 fungerar när Klockan är inställd på fler perioder (HOC-111).
+
+### Skott och tekning v1.3 – 16 december 2026
+Förlängningar visas som ÖT1, ÖT2 … och period 4 och 5 fungerar när Klockan är inställd på fler perioder (HOC-111).
+
+### Zon och innehav v1.3 – 16 december 2026
+Förlängningar visas som ÖT1, ÖT2 … och period 4 och 5 fungerar när Klockan är inställd på fler perioder (HOC-111).
+
+### Båsskärm v1.4 – 16 december 2026
+Förlängningar visas som ÖT1, ÖT2 … och period 4 och 5 fungerar när Klockan är inställd på fler perioder (HOC-111).
+
+### Jumbotron v1.4 – 16 december 2026
+Förlängningar visas som ÖT1, ÖT2 … och period 4 och 5 fungerar när Klockan är inställd på fler perioder (HOC-111).
+
+### TV-skärm v1.3 – 16 december 2026
+Förlängningar visas som ÖT1, ÖT2 … och period 4 och 5 fungerar när Klockan är inställd på fler perioder (HOC-111).
+
+### NDI Scorebug v1.3 – 16 december 2026
+Förlängningar visas som ÖT1, ÖT2 … och period 4 och 5 fungerar när Klockan är inställd på fler perioder (HOC-111).
+
+### Omklädningsrum v1.3 – 16 december 2026
+Förlängningar visas som ÖT1, ÖT2 … och period 4 och 5 fungerar när Klockan är inställd på fler perioder (HOC-111).
 
 ### Klocka v1.8.23 – 16 december 2026
 Kvittningsrutan på utvisningskortet visas grå för 5-minutersutvisningar: 5 min och båda delarna av 5+20 (även 20-delen, som är personlig och inte heller försvinner vid mål; 20-delen hade ingen ruta tidigare och har nu en grå ruta). Bockar man i rutan ändå, med klick, tryck på pekskärm/iPad eller mellanslag, frågar Klocka i en egen ruta: "Vill du verkligen ta bort utvisningen? En 5-minutersutvisning ligger kvar oavsett mål." med Avbryt och Ta bort. Avbryt (eller Esc) ändrar inget. Ta bort gör samma sak som en vanlig kvittning: utvisningen markeras kvittad, registerposten uppdateras och tavlan/Westerstrand visar den inte (!p.coin). För 20-delen i 5+20, som inte kan kvittas, tar Ta bort bort den delen, som krysset gör. Att ta bort en bock (ångra kvittning) frågar inte. 2-minutersutvisningar fungerar som tidigare.

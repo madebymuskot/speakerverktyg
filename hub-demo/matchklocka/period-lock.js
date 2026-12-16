@@ -3,10 +3,10 @@
    Paus/powerbreak-remsan (gul nedräkning) ingår så Zon och Skott får samma pausklocka som övriga. */
 (()=>{
 if(window.MKPERIOD)return;
-const KEYS=['matchklocka_state_v1','matchklocka_demo_state_v1'];
+const KEYS=['matchklocka_demo_state_v1','matchklocka_demo_state_v1'];
 const BCS=['matchklocka','matchklocka_demo'];
 const UNKEY='mkplock_unlock_v1';
-const PLAY=/^(P[1-3]|OT)$/;
+const PLAY=/^(P[1-9]|OT\d*)$/;
 let S=null,strip=null,box=null,unlockedFor='';
 
 function load(){
@@ -19,23 +19,25 @@ function load(){
 function remain(s){if(!s||!s.clock)return 0;const el=s.clock.running?Math.max(0,Date.now()-(s.clock.startedAt||0)):0;return Math.max(0,(s.clock.remain||0)-el)}
 function pLen(s,p){const l=(s&&s.len)||{};const m=p==='PAUS'?l.PAUS:p==='OT'?l.OT:l.P;return(m||(p==='PAUS'?18:20))*60000}
 function atPeriodStart(s){if(!s||!s.clock||s.clock.running||!PLAY.test(s.period))return false;return Math.abs(remain(s)-pLen(s,s.period))<800}
-function prevOf(p){return({P2:'P1',P3:'P2',OT:'P3'})[p]||null}
-function endedFromSlut(s){if((s.ev||[]).some(e=>e&&/^OT/.test(e.per||'')))return'OT';if(s.shotPer==='OT'||(s.shotsBy&&s.shotsBy.OT))return'OT';return'P3'}
+function nP(s){const n=Math.round(+((s||{}).nPeriods));return n>=1&&n<=5?n:3}
+function otN(p){return p==='OT'?1:/^OT\d+$/.test(p||'')?+p.slice(2):0}
+function prevOf(p,s){const m=/^P(\d+)$/.exec(p||'');if(m&&+m[1]>=2)return 'P'+(+m[1]-1);const o=otN(p);if(o===1)return 'P'+nP(s);if(o>1)return o===2?'OT':'OT'+(o-1);return null}
+function endedFromSlut(s){if((s.ev||[]).some(e=>e&&/^OT/.test(e.per||'')))return'OT';if(s.shotPer==='OT'||(s.shotsBy&&s.shotsBy.OT))return'OT';return'P'+nP(s)}
 function endedPeriod(s){
   if(!s||!s.clock)return null;
   if(s.pre&&s.pre.endsAt>Date.now())return null;
   if(s.period==='PAUS'){
     if(s.next==='P2')return'P1';
-    if(s.next==='P3')return'P2';
-    if(s.next==='OT')return'P3';
-    return prevOf(s.next)||null;
+    if(/^P[3-9]$/.test(s.next||''))return'P'+(+s.next.slice(1)-1);
+    if(otN(s.next)===1)return'P'+nP(s);if(otN(s.next)>1)return prevOf(s.next,s);
+    return prevOf(s.next,s)||null;
   }
   if(s.period==='SLUT')return endedFromSlut(s);
   if(PLAY.test(s.period)&&!s.clock.running&&remain(s)<=0)return s.period;
   // HOC-92: när periodpausen är slut (nedräknad eller avbruten med Avbryt) laddas nästa period stoppad. Låset ska då upphöra direkt, inte vänta på första tek/periodstart.
   return null;
 }
-function label(p){return p==='OT'?'Slut förlängning':p?'Slut period '+p.replace(/^P/,''):'Slut period'}
+function label(p){return otN(p)?'Slut förlängning '+otN(p):p?'Slut period '+p.replace(/^P/,''):'Slut period'}
 function episode(s,p){return[s&&s.mid||'',p||'',s&&s.period||'',s&&s.next||''].join(':')}
 function readUnlock(){try{return sessionStorage.getItem(UNKEY)||''}catch(e){return ''}}
 function writeUnlock(v){try{if(v)sessionStorage.setItem(UNKEY,v);else sessionStorage.removeItem(UNKEY)}catch(e){}}

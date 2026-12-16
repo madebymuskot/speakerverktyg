@@ -672,18 +672,20 @@ ORD.forEach((id,n)=>{if(id.startsWith('pt'))return;const el=$(id),tm=+(id[0]=='p
   if(id[0]=='p'&&(K==='+'||K==='*')){e.preventDefault();const q=S[tm],c=q.t[0];q.t[0]=TIMES[(TIMES.indexOf(c)+1)%TIMES.length];render()}}});
 
 /* ---- period, tid, protokoll ---- */
-const PL=['1','2','3','OT'];let PER='1';const TG=D.teams.map(()=>''),TP=D.teams.map(()=>'');
+const PL=['1','2','3','OT'];/* HOC-111b: periodknapparna följer Klockans antal perioder/förlängningar och registrerade perioder */
+const plSync=()=>{const s=readClk();const n=nPerOf(s);const want=[];for(let i=1;i<=n;i++)want.push(String(i));const ots=new Set(['OT']);const add=p=>{const q=p==='FÖ'?'OT':String(p==null?'':p);if(/^OT\d+$/.test(q))ots.add(q)};if(s){[s.period,s.next].forEach(add);(s.ev||[]).forEach(e=>e&&add(e.per))}try{rows().forEach(r=>r.e&&add(r.e.per))}catch(e){}if(typeof PER!=='undefined')add(PER);[...ots].sort((a,b)=>(a==='OT'?1:+a.slice(2))-(b==='OT'?1:+b.slice(2))).forEach(o=>want.push(o));if(want.join()!==PL.join()){PL.splice(0,PL.length,...want);document.querySelectorAll('.per').forEach(d=>{d.innerHTML='';PL.forEach(p=>{const b=document.createElement('button');b.textContent=p==='OT'?'ÖT1':/^OT\d+$/.test(p)?'ÖT'+p.slice(2):p;b.dataset.p=p;b.tabIndex=-1;b.onclick=()=>{PER=p;trender()};d.appendChild(b)})})}if(!PL.includes(PER))PER=PL[PL.length-1]};let PER='1';const TG=D.teams.map(()=>''),TP=D.teams.map(()=>'');
 const FROMCLK=!!document.querySelector('script[src*="lansync"]');window.FROMCLK=FROMCLK;
 const CLKKEYS=['matchklocka'+'_state_v1','matchklocka'+'_demo_state_v1'];
-const CLKMAP={P1:'1',P2:'2',P3:'3',OT:'OT'},CLKPREV={P2:'P1',P3:'P2',OT:'P3'};
+const CLKMAP={P1:'1',P2:'2',P3:'3',P4:'4',P5:'5',OT:'OT',OT2:'OT2',OT3:'OT3',OT4:'OT4',OT5:'OT5'},CLKPREV={P2:'P1',P3:'P2',P4:'P3',P5:'P4',OT:'P3'};
+const nPerOf=s=>{const n=Math.round(+((s||{}).nPeriods));return n>=1&&n<=5?n:3};
 const readClk=()=>{for(const k of CLKKEYS){try{const s=JSON.parse(localStorage.getItem(k));if(s&&s.period)return s}catch(e){}}return null};
-const clkPer=s=>{if(!s)return null;let p=s.period;if(p==='PAUS'||p==='SLUT'||p==='PB'){const ls=s.lastStop&&s.lastStop.period;if(CLKMAP[ls])p=ls;else if(p==='PAUS'&&CLKPREV[s.next])p=CLKPREV[s.next];else if(p==='SLUT')p=ls||'P3'}return CLKMAP[p]||null};
-const perLabel=n=>!n?'–':(n==='OT'?'OT':'P'+n);
-function paintPer(){const n=FROMCLK?clkPer(readClk()):PER;if(FROMCLK&&n)PER=n;document.querySelectorAll('#hPer .perNow,.perLive .perNow').forEach(el=>{const lab=perLabel(n);if(el.textContent!==lab)el.textContent=lab})}
+const clkPer=s=>{if(!s)return null;let p=s.period;if(p==='PAUS'||p==='SLUT'||p==='PB'){const ls=s.lastStop&&s.lastStop.period;if(CLKMAP[ls])p=ls;else if(p==='PAUS'&&s.next){if(s.next==='OT')p='P'+nPerOf(s);else if(/^OT\d+$/.test(s.next)){const o=+s.next.slice(2);p=o===2?'OT':'OT'+(o-1)}else if(CLKPREV[s.next])p=CLKPREV[s.next]}else if(p==='SLUT')p=ls||('P'+nPerOf(s))}return CLKMAP[p]||null};
+const perLabel=n=>!n?'–':(n==='OT'?'ÖT1':/^OT\d+$/.test(n)?'ÖT'+n.slice(2):'P'+n);
+function paintPer(){plSync();const n=FROMCLK?clkPer(readClk()):PER;if(FROMCLK&&n)PER=n;document.querySelectorAll('#hPer .perNow,.perLive .perNow').forEach(el=>{const lab=perLabel(n);if(el.textContent!==lab)el.textContent=lab})}
 const fmtT=v=>{if(/^\d{0,2}:\d{0,2}$/.test(v))return v;v=v.replace(/\D/g,'').slice(0,4);return v.length>2?v.slice(0,v.length-2)+':'+v.slice(-2):v};
 const tsec=t=>{t=String(t||'').replace(/[^0-9:]/g,'');if(!t)return 9999;let m=/^(\d+):(\d{1,2})$/.exec(t);if(m)return +m[1]*60+ +m[2];t=t.replace(/:/g,'');if(t.length<=2)return +t*60;return +t.slice(0,-2)*60+ +t.slice(-2)};
 if(FROMCLK){document.body.classList.add('fromClk');const hp=document.getElementById('hPer');if(hp)hp.hidden=false;document.querySelectorAll('.bar span').forEach(el=>{el.innerHTML=el.innerHTML.replace(/↑\/↓ eller P i tidsfält = byt period · /,'')})}
-else document.querySelectorAll('.per').forEach(d=>PL.forEach(p=>{const b=document.createElement('button');b.textContent=p;b.dataset.p=p;b.tabIndex=-1;b.onclick=()=>{PER=p;trender()};d.appendChild(b)}));
+else document.querySelectorAll('.per').forEach(d=>PL.forEach(p=>{const b=document.createElement('button');b.textContent=p==='OT'?'ÖT1':p;b.dataset.p=p;b.tabIndex=-1;b.onclick=()=>{PER=p;trender()};d.appendChild(b)}));
 function trender(){D.teams.forEach((t,i)=>{const e=$('mt'+i);if(e){e.value=TG[i];$('rmt'+i).textContent=TG[i]?`Period ${PER} · ${TG[i]}`:''}});document.querySelectorAll('.per button').forEach(b=>b.classList.toggle('on',b.dataset.p==PER));$('gt').value=TG[T];D.teams.forEach((t,i)=>{if($('pt'+i))$('pt'+i).value=TP[i]});$('rgt').textContent=TG[T]?`Period ${PER} · ${TG[T]}`:'';paintPer()}
 const _r=render;render=function(){_r();trender()};
 function cycP(d){if(FROMCLK)return;PER=PL[(PL.indexOf(PER)+d+PL.length)%PL.length];trender()}
@@ -729,7 +731,7 @@ function rows(){const sc=D.teams.map(()=>0);return sorted().map(e=>{let st='';if
  const det=e.typ=='Mål'?pnm(e.sc)+(e.a1||e.a2?' (ass. '+[e.a1,e.a2].filter(Boolean).map(pnm).join(', ')+')':''):pnm(e.pl)+(mkCoin(e)?' (kvittas)':'')+(e.min?' · '+e.min:'')+(e.pt?' · '+PTEN(e.pt):'');
  return{e,st,det}})}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function mskt(){const el=$('mskt');if(!el)return;const PN=p=>p==='FÖ'?'OT':p,PT={'1':'1:a perioden','2':'2:a perioden','3':'3:e perioden','OT':'Övertid'};
+function mskt(){const el=$('mskt');if(!el)return;const PN=p=>p==='FÖ'?'OT':p,PT={'1':'1:a perioden','2':'2:a perioden','3':'3:e perioden','4':'4:e perioden','5':'5:e perioden','OT':'Övertid 1'};
  const G=sorted().filter(e=>e.typ=='Mål'&&e.sc&&!mkDel(e));let h='<h2>Målskyttar per period</h2>';
  if(!G.length){el.innerHTML=h+'<div class="mn">Inga mål registrerade än.</div>';return}
  const lastI=Math.max(...P.map(e=>PO(e.per)).filter(i=>i<99));
@@ -996,9 +998,9 @@ function skFetch(){if(!D.gid){skRender();return}if(D.demo&&window.DEMO_MATCH&&DE
 function skTick(){if(V=='R'&&!document.hidden)skFetch()}
 try{skRender();skFetch();setInterval(skTick,60000)}catch(e){}
 try{const _tt='Speaker';document.title=_tt;const _m=document.createElement('meta');_m.name='apple-mobile-web-app-title';_m.content=_tt;document.head.appendChild(_m)}catch(e){}</script><div style="text-align:center;font-size:11px;color:#777;padding:14px 0 10px;opacity:.8">© 2026 Daniel Elfström</div><script>/* Matchklocka-koppling: föreslår speltid (förfluten tid i perioden) vid senaste klockstopp. No-op utan klocka. */
-(()=>{const MKP={P1:'1',P2:'2',P3:'3',OT:'OT'};
+(()=>{const MKP={P1:'1',P2:'2',P3:'3',P4:'4',P5:'5',OT:'OT',OT2:'OT2',OT3:'OT3',OT4:'OT4',OT5:'OT5'};
 const get=()=>{try{const s=JSON.parse(localStorage.getItem('matchklocka_state_v1'));if(!s||!s.clock||Date.now()-(s.v||0)>6*3600e3)return null;
- let ls=s.lastStop;if(!s.clock.running&&MKP[s.period]){const l=s.len||{},len=(s.period==='OT'?l.OT||5:l.P||20)*60000;ls={period:s.period,remain:s.clock.remain,len}}
+ let ls=s.lastStop;if(!s.clock.running&&MKP[s.period]){const l=s.len||{},len=(/^OT\d*$/.test(s.period||'')?l.OT||5:l.P||20)*60000;ls={period:s.period,remain:s.clock.remain,len}}
  if(!ls||!MKP[ls.period])return null;const e=Math.max(0,Math.min(ls.len,ls.len-ls.remain)),sec=Math.floor(e/1000);
  return{per:MKP[ls.period],t:String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0')}}catch(x){return null}};
 const fill=el=>{if(!el||el.value)return;const g=get();if(!g)return;if(!window.FROMCLK&&typeof PER!=='undefined'&&PL.includes(g.per))PER=g.per;
@@ -1071,7 +1073,7 @@ let cur=null;const hide=()=>{cur=null;box.hidden=true};$t('tleftOk').onclick=()=
 const PN={P1:1,P2:2,P3:3};
 const tick=()=>{const s=S;if(!s||!s.clock||Date.now()-(s.v||0)>6*3600e3||!PN[s.period]){if(cur)hide();if(okGet())okSet(null);return}
  const rem=Math.max(0,s.clock.remain-(s.clock.running?Date.now()-s.clock.startedAt:0));
- const T=s.period==='P3'?120000:60000,W=T+20000,txt=s.period==='P3'?'2 minuter':'1 minut',p=s.period;
+ const T=s.period==='P'+nPerOf(s)?120000:60000,W=T+20000,txt=s.period==='P'+nPerOf(s)?'2 minuter':'1 minut',p=s.period;
  const ok=okGet();if(ok&&(ok!==p||rem>W))okSet(null);
  if(cur&&cur.p!==p)hide();
  if(rem<=0||rem>W){if(cur)hide();return}
@@ -1092,7 +1094,7 @@ setInterval(tick,250);})();</script>
  document.querySelectorAll(SEL).forEach(el=>{if(el.maxLength>0&&el.maxLength<6)el.maxLength=6});})();</script>
 <script>/* Klockhändelser (matchklocka_state_v1.ev): Klocka skapar MÅL/UTVISNING med lag, period och tid. Speaker fyller bara i spelare. */
 (()=>{const KEY='matchklocka_state_v1';let K=null;const rd=()=>{try{K=JSON.parse(localStorage.getItem(KEY))}catch(e){K=null}};rd();
-const MKP={P1:'1',P2:'2',P3:'3',OT:'OT'};
+const MKP={P1:'1',P2:'2',P3:'3',P4:'4',P5:'5',OT:'OT',OT2:'OT2',OT3:'OT3',OT4:'OT4',OT5:'OT5'};
 const tix=t=>{try{const n=(t?K.away:K.home)||'',w=n.trim().split(/\s+/)[0].toLowerCase(),i=D.teams.findIndex(x=>x.name.trim().split(/\s+/)[0].toLowerCase()===w);if(i>=0)return i}catch(e){}return t};
 const fw=n=>String(n||'').trim().split(/\s+/)[0].toLowerCase(),DEF=['motståndare','hemma','borta',''];
 /* Samma match om: ingen gid i klockan, samma gid, eller lagnamnen stämmer (eller är standardnamn). Annars tydlig notis. */
@@ -1233,14 +1235,14 @@ const $=i=>document.getElementById(i),p2=n=>String(n).padStart(2,'0');
 const up=ms=>{const s=Math.floor(Math.max(0,ms)/1000);return Math.floor(s/60)+':'+p2(s%60)};
 const dn=ms=>{if(ms>0&&ms<60000){const t=Math.floor(ms/100);return Math.floor(t/10)+','+(t%10)}const s=Math.ceil(Math.max(0,ms)/1000);return Math.floor(s/60)+':'+p2(s%60)};
 const hh=ms=>{const s=Math.ceil(Math.max(0,ms)/1000);return s>=3600?Math.floor(s/3600)+':'+p2(Math.floor(s/60)%60)+':'+p2(s%60):Math.floor(s/60)+':'+p2(s%60)};
-const PS={P1:'P1',P2:'P2',P3:'P3',OT:'OT',PAUS:'PAUS',SLUT:'SLUT'};
+const PS={P1:'P1',P2:'P2',P3:'P3',P4:'P4',P5:'P5',OT:'ÖT1',PAUS:'PAUS',SLUT:'SLUT'};
 const set=(id,t)=>{const e=$(id);if(e&&e.textContent!==t)e.textContent=t};
 const tick=()=>{const b=$('hClk');if(!b)return;const s=S,n=Date.now();
  if(!s||!s.clock||n-(s.v||0)>6*3600e3){b.hidden=true;return}b.hidden=false;
- const c=s.clock,run=!!c.running,r=Math.max(0,c.remain-(run?n-c.startedAt:0)),l=s.len||{},L=(s.period==='PAUS'?l.PAUS||18:s.period==='OT'?l.OT||5:l.P||20)*60000;
- let k,sub,per=PS[s.period]||s.period||'';
+ const c=s.clock,run=!!c.running,r=Math.max(0,c.remain-(run?n-c.startedAt:0)),l=s.len||{},L=(s.period==='PAUS'?l.PAUS||18:/^OT\d*$/.test(s.period||'')?l.OT||5:l.P||20)*60000;
+ let k,sub,per=PS[s.period]||(/^OT\d+$/.test(s.period||'')?'ÖT'+s.period.slice(2):s.period)||'';
  if(s.pre&&s.pre.endsAt>n){per='MATCHSTART OM';k=hh(s.pre.endsAt-n);sub=''}
- else if(s.period==='PAUS'&&s.next==='OT'&&s.openSince){k=up(n-s.openSince);sub='väntar på domare'}
+ else if(s.period==='PAUS'&&/^OT\d*$/.test(s.next||'')&&s.openSince){k=up(n-s.openSince);sub='väntar på domare'}
  else{const u=(s.dir||'down')==='up'&&s.period!=='PAUS';k=u?up(L-r):dn(r);
   sub=s.period==='SLUT'?'':u?'kvar '+up(r):(s.period==='PAUS'?'gått ':'spelat ')+up(L-r)}
  if(s.timeout&&s.timeout.endsAt>n)sub='TIMEOUT '+dn(s.timeout.endsAt-n);/* powerbreak visas bara i gula remsan; headern behåller 'spelat' */
@@ -1329,7 +1331,7 @@ const up=ms=>{const s=Math.floor(Math.max(0,ms)/1000);return Math.floor(s/60)+':
 /* Prioritet som MK.current: förmatch > timeout > powerbreak > periodpaus. Förmatch/timeout visar ingen remsa. */
 const txt=n=>{if(!S||!S.clock)return null;if(S.pre&&S.pre.endsAt>n)return null;if(S.timeout&&S.timeout.endsAt>n)return null;
  if(S.pb&&S.pb.endsAt>n)return 'POWERBREAK '+f(S.pb.endsAt-n);
- if(S.period==='PAUS'){const nx=S.next;if(nx==='OT'&&S.openSince)return 'PAUS – OT, väntar på domare '+up(n-S.openSince);
+ if(S.period==='PAUS'){const nx=S.next;if(/^OT\d*$/.test(nx||'')&&S.openSince)return 'PAUS – '+(nx==='OT'?'ÖT1':'ÖT'+nx.slice(2))+', väntar på domare '+up(n-S.openSince);
   const c=S.clock,r=Math.max(0,c.remain-(c.running?n-c.startedAt:0));return 'PAUS – '+(nx?nx+' om ':'')+f(r)}
  return null};
 const tick=()=>{const n=Date.now(),t=txt(n),on=t!==null;

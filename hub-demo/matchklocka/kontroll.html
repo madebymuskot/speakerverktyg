@@ -755,5 +755,5 @@ function up(){const s=typeof MK!=='undefined'&&MK.state;if(!s||!MK.sogBoardOf)re
  const b=s.sogBoard||MK.sogBoardOf(s);setT($$('sogNow'),'Tavlan visar nu: '+b.v[0]+' – '+b.v[1]+(b.tot?' (matchens totalt)':' ('+(s.shotPer||'P1')+')'));
  const tb=$$('sogTotB'),show=per&&s.period==='SLUT';if(tb){if(tb.hidden===show)tb.hidden=!show;setT(tb,s.sogTot?'Visa sista perioden på tavlan':'Visa matchens totala skott på tavlan')}
  if(show&&!s.sogAsked)ask(s);else close()}
-MK.on(up);setInterval(up,300);up()})();<\/script>
+MK.on(up);setInterval(up,300);up()})();</script>
 </body></html>

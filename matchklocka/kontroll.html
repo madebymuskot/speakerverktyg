@@ -645,4 +645,89 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 window.KLOCK={lock,locked,openDlg};
 })();
 </script>
+
+<script>/* HOC-124: Lagloggor i Klocka. Saknar ett lag logga (och hubben har ingen sparad) visas "Saknar logga för …" i #topban med "Sök logga" och ×.
+   "Sök logga" frågar hubben (/api/logo-suggest), visar förslagen på mörk jumbotron-yta + rutmönster (syns om loggan är transparent) och "Använd logga"
+   sparar loggan i hubben (/api/logo-save) och lägger in den i matchläget (homeLogo/awayLogo), så att alla skärmar får den via LAN-synken.
+   Sparade loggor hämtas automatiskt från hubben (/api/logo) när ett lag saknar logga – fungerar offline. Utan hubb (demo/fristående) visas ingen banner. */
+(()=>{
+const $=id=>document.getElementById(id),K=['homeLogo','awayLogo'],GENERIC=/^(motståndare|hemma|borta|hemmalag|bortalag|gäster|gästerna)?$/i;
+const DK='klocka_logo_dismiss_v1',FK='klocka_logo_for_v1';
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let hub=null;const missing=[null,null];
+const dis=new Set();try{(JSON.parse(sessionStorage.getItem(DK)||'[]')||[]).forEach(x=>dis.add(x))}catch(e){}
+const saveDis=()=>{try{sessionStorage.setItem(DK,JSON.stringify([...dis]))}catch(e){}};
+const sig=d=>d?d.length+':'+d.slice(-48):'';
+const getFor=()=>{try{return JSON.parse(localStorage.getItem(FK)||'[null,null]')||[null,null]}catch(e){return[null,null]}};
+const setFor=(t,v)=>{const f=getFor();f[t]=v;try{localStorage.setItem(FK,JSON.stringify(f))}catch(e){}};
+const st=document.createElement('style');st.textContent=[
+'.lgBan{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;box-sizing:border-box;padding:8px 10px 8px 16px;background:#2a2410;color:#ffe9a8;border:3px solid #FFB000;border-radius:10px;font-size:20px;font-weight:900}',
+'.lgBan[hidden]{display:none!important}.lgBan .lgTx{flex:1 1 auto}.lgBan button{flex:0 0 auto;margin:0;font-weight:900;border-radius:8px;cursor:pointer}',
+'.lgBan .lgGo{font-size:18px;padding:8px 16px;min-height:44px;border:2px solid #fff;background:#FFB000;color:#000}',
+'.lgBan .lgX{font-size:28px;line-height:1;width:44px;height:44px;padding:0;border:2px solid #777;background:#222;color:#fff}',
+'#lgDlg{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.78)}#lgDlg[hidden]{display:none!important}',
+'#lgDlg .lgd{background:#121212;border:2px solid #444;border-top:8px solid #AF2E32;border-radius:16px;width:100%;max-width:980px;max-height:calc(100vh - 32px);overflow:auto;padding:20px 22px;color:#fff;box-sizing:border-box}',
+'#lgDlg h2{margin:0 0 12px;font-size:26px;font-weight:900}#lgDlg .lgRow{display:flex;gap:10px;margin-bottom:12px}#lgDlg .lgRow input{flex:1 1 auto;font-size:20px;padding:8px 12px;border-radius:8px;border:2px solid #555;background:#0b0b0b;color:#fff}',
+'#lgDlg button{font-size:18px;font-weight:900;padding:10px 16px;border-radius:8px;border:2px solid #555;background:#222;color:#fff;cursor:pointer;margin:0}#lgDlg button.ok{background:#FFB000;border-color:#fff;color:#000}',
+'#lgSt{min-height:28px;font-size:18px;color:#bbb;margin:4px 0 10px;display:flex;align-items:center;gap:10px}#lgSt.err{color:#FF8A8E}#lgSt.okk{color:#7fe39a}',
+'.lgSpin{width:22px;height:22px;border:3px solid #444;border-top-color:#FFB000;border-radius:50%;animation:lgsp .8s linear infinite}@keyframes lgsp{to{transform:rotate(360deg)}}',
+'#lgGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}',
+'.lgTile{background:#1b1b1b;border:2px solid #333;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px}',
+'.lgPrev{position:relative;height:150px;border-radius:8px;background:radial-gradient(circle at 50% 40%,#1c1c1c,#000 75%);display:flex;align-items:center;justify-content:center;overflow:hidden}',
+'.lgPrev img{max-width:82%;max-height:120px;object-fit:contain;filter:drop-shadow(0 3px 10px rgba(0,0,0,.6))}',
+'.lgChk{position:absolute;right:6px;bottom:6px;width:46px;height:46px;border-radius:6px;border:1px solid #555;background-color:#fff;background-image:linear-gradient(45deg,#bbb 25%,transparent 25%,transparent 75%,#bbb 75%),linear-gradient(45deg,#bbb 25%,transparent 25%,transparent 75%,#bbb 75%);background-size:12px 12px;background-position:0 0,6px 6px;display:flex;align-items:center;justify-content:center}',
+'.lgChk img{max-width:40px;max-height:40px;filter:none}',
+'.lgMeta{font-size:13px;color:#aaa;line-height:1.3;word-break:break-word}.lgMeta b{color:#fff;font-size:14px}',
+'.lgTile button.ok{width:100%}','#lgFoot{display:flex;justify-content:flex-end;margin-top:14px}'].join('');
+document.head.appendChild(st);
+const bans=[0,1].map(t=>{const b=document.createElement('div');b.className='lgBan';b.id='lgBan'+t;b.hidden=true;b.setAttribute('role','status');
+ b.innerHTML='<span class="lgTx"></span><button type="button" class="lgGo">Sök logga</button><button type="button" class="lgX" aria-label="Dölj" title="Dölj">\u00d7</button>';
+ b.querySelector('.lgGo').onclick=()=>openDlg(t);b.querySelector('.lgX').onclick=()=>{if(missing[t])dis.add(missing[t]);saveDis();render()};
+ const tb=$('topban');if(tb)tb.appendChild(b);else{const m=document.querySelector('main')||document.body;m.insertBefore(b,m.firstChild)}return b});
+const dlg=document.createElement('div');dlg.id='lgDlg';dlg.hidden=true;
+dlg.innerHTML='<div class="lgd" role="dialog" aria-modal="true" aria-labelledby="lgT"><h2 id="lgT">Sök logga</h2><div class="lgRow"><input id="lgQ" type="text" autocomplete="off" aria-label="Lagnamn"><button type="button" id="lgSearch">Sök</button></div><div id="lgSt" aria-live="polite"></div><div id="lgGrid"></div><div id="lgFoot"><button type="button" id="lgClose">Stäng</button></div></div>';
+document.body.appendChild(dlg);
+let cur=null;
+const nameOf=t=>{const s=MK.state;return String((t?s.away:s.home)||'').trim()};
+async function api(p,opt){const r=await fetch(p,Object.assign({cache:'no-store'},opt||{}));if(!/json/.test(r.headers.get('content-type')||''))throw new Error('ingen hubb');return r.json()}
+function toDataUrl(url){return new Promise((ok,no)=>{const im=new Image();im.onload=()=>{try{const H=300,nh=im.naturalHeight||H,nw=im.naturalWidth||H,sc=Math.min(1,H/nh),w=Math.max(1,Math.round(nw*sc)),h=Math.max(1,Math.round(nh*sc));const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);ok(c.toDataURL('image/png'))}catch(e){no(e)}};im.onerror=()=>no(new Error('bild'));im.src=url})}
+async function apply(t,name,url){const d=await toDataUrl(url);if(nameOf(t)!==name)return false;MK.state[K[t]]=d;MK.save();setFor(t,{name,sig:sig(d)});missing[t]=null;return true}
+let busy=false,last='';
+async function check(force){if(busy)return;busy=true;try{
+ for(const t of [0,1]){const name=nameOf(t);if(!name||GENERIC.test(name)){missing[t]=null;continue}
+  const s=MK.state,own=s[K[t]],f=getFor()[t];
+  if(own&&f&&f.sig===sig(own)&&f.name!==name){delete s[K[t]];MK.save();setFor(t,null)}/* automatiskt satt logga för ett annat lag */
+  const has=!!s[K[t]]||(t===0&&/pite/i.test(name));if(has){missing[t]=null;continue}
+  let j=null;try{j=await api('/api/logo?team='+encodeURIComponent(name));hub=true}catch(e){hub=false}
+  if(j&&j.found){try{if(await apply(t,name,j.url))continue}catch(e){}}
+  missing[t]=hub?name:null}
+}finally{busy=false;render()}}
+function render(){[0,1].forEach(t=>{const b=bans[t],n=missing[t],show=!!n&&!dis.has(n);if(show){const tx='Saknar logga för '+n;const e=b.querySelector('.lgTx');if(e.textContent!==tx)e.textContent=tx}if(b.hidden===show)b.hidden=!show})}
+function setSt(html,cls){const e=$('lgSt');e.className=cls||'';e.innerHTML=html}
+async function search(){const q=$('lgQ').value.trim();if(!q)return;const g=$('lgGrid');g.innerHTML='';setSt('<span class="lgSpin"></span> Söker loggor för '+esc(q)+' online…');
+ let j;try{j=await api('/api/logo-suggest?team='+encodeURIComponent(q))}catch(e){setSt('Loggsökningen kräver hubben (finns inte i demoläget eller fristående).','err');return}
+ if(!j||!j.ok){setSt(esc((j&&j.error)||'Sökningen misslyckades'),'err');return}
+ if(j.disabled){setSt('Onlinesökning är avstängd i hubben.','err');return}
+ if(!j.candidates.length){setSt(j.offline?'Hubben når inte internet just nu – försök igen senare eller ladda upp loggan under Match.':'Hittade ingen logga för '+esc(q)+'. Prova ett annat namn eller ladda upp loggan under Match.','err');return}
+ setSt(j.candidates.length+' förslag för '+esc(q)+'. Välj den logga som ska användas.');
+ j.candidates.forEach(c=>{const d=document.createElement('div');d.className='lgTile';
+  d.innerHTML='<div class="lgPrev"><img alt="" src="'+esc(c.previewUrl)+'"><div class="lgChk" title="Rutmönster: syns rutorna igenom är loggan transparent"><img alt="" src="'+esc(c.previewUrl)+'"></div></div><div class="lgMeta"><b>'+esc(c.title||'')+'</b><br>'+esc(c.source)+(c.width?' · '+c.width+'×'+c.height:'')+' · '+esc(String(c.mime||'').replace('image/','').toUpperCase())+'</div><button type="button" class="ok">Använd logga</button>';
+  d.querySelector('button').onclick=()=>use(c,d.querySelector('button'));g.appendChild(d)})}
+async function use(c,btn){if(cur==null)return;const t=cur.t,team=cur.team;btn.disabled=true;btn.textContent='Sparar…';
+ try{const j=await api('/api/logo-save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({team,id:c.id})});
+  if(!j.ok)throw new Error(j.error||'Kunde inte spara');
+  await apply(t,team,j.url);dis.delete(team);saveDis();missing[t]=null;render();
+  setSt('Sparad i hubben – loggan för '+esc(team)+' används nu på alla skärmar.','okk');setTimeout(closeDlg,900)}
+ catch(e){btn.disabled=false;btn.textContent='Använd logga';setSt(esc(e.message||e),'err')}}
+function openDlg(t){const team=missing[t]||nameOf(t);cur={t,team};$('lgT').textContent='Sök logga – '+team;$('lgQ').value=team;$('lgGrid').innerHTML='';dlg.hidden=false;search()}
+function closeDlg(){dlg.hidden=true;cur=null}
+$('lgClose').onclick=closeDlg;$('lgSearch').onclick=search;dlg.addEventListener('mousedown',e=>{if(e.target===dlg)closeDlg()});
+$('lgQ').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();search()}});
+['keydown','keyup'].forEach(ty=>addEventListener(ty,e=>{if(dlg.hidden)return;if(e.key==='Escape'){if(ty==='keydown')closeDlg();e.preventDefault();e.stopImmediatePropagation();return}if(e.target&&e.target.id==='lgQ')return;if(e.key==='Tab'||e.key==='Enter')return;e.preventDefault();e.stopImmediatePropagation()},true));
+MK.on(()=>{const k=nameOf(0)+'|'+nameOf(1)+'|'+!!MK.state.homeLogo+'|'+!!MK.state.awayLogo;if(k!==last){last=k;check()}});
+setInterval(()=>{if(missing[0]||missing[1])check()},20000);
+check();
+window.KLOGO={check,openDlg,state:()=>({hub,missing:missing.slice()})};
+})();
+</script>
 </body></html>

@@ -10,6 +10,9 @@ Svensk, löpande historik för hubbens utgåvor och varje modul. Varje versionsh
 
 ## Hubb
 
+### 1.7.15 – 17 december 2026
+Hubb 1.7.15: HOC-124. Lagloggor: hubben kan söka klubbloggor online (hockeyettan.se, Wikipedia, Wikimedia Commons) när ett lag saknar logga, visa förslagen på mörk bakgrund och spara den godkända loggan lokalt i hubben (mappen custom-logos/ bredvid lan-state.json). Sparade loggor fungerar sedan helt offline och följer med uppdateringar av hubben. Klocka 1.8.34 – bannern 'Saknar logga för …' högst upp med 'Sök logga' och ×; ett klick på 'Använd logga' sparar loggan och den visas direkt på alla skärmar. Admin 1.4 – nytt kort 'Lagloggor': sök logga online, godkänn med ett klick, se och ta bort sparade loggor.
+
 ### 1.7.14 – 17 december 2026
 Hubb 1.7.14: HOC-123. Klocka 1.8.33 – nytt läge 'Lås klocka': knappen '🔒 Lås klocka' i startrutan (KLOCKA, efter Nollställ match) täcker Klockan med en mörk skärm med Piteå HC-loggan och texten 'Tryck för att låsa upp'. Kortkommandon (mellanslag, summer m.m.) fungerar inte när Klockan är låst, och låset finns kvar efter omladdning. Ett tryck på låsskärmen öppnar en PIN-ruta; rätt PIN-kod låser upp. Admin 1.3 – nytt kort 'Klocka PIN-kod' på adminsidan: PIN-koden (4–8 siffror, standard 1234) visas och kan ändras, sparas i hubben (klocka-pin.json) och gäller direkt för Klocka på alla enheter i nätverket, även efter omstart av hubben. I demoläget sparas PIN-koden i webbläsaren.
 
@@ -77,6 +80,12 @@ Hubbens riktiga källa är synkad med sajten och installerad på Macen: Klocka 1
 Första utgåvan med synliga versionsnummer på alla moduler, rapport till admin när en enhet ansluter, och en gemensam versionshistorik. Hubben innehåller Klocka, Speaker, På isen, Skott och tekning, Zon och innehav, OVR Rapport, visningsskärmar, admin och serverskärm i det skick de hade den 2 december 2026.
 
 ## Moduler
+
+### Klocka v1.8.34 – 17 december 2026
+Lagloggor: när en match är laddad och ett lag saknar logga visas bannern 'Saknar logga för [lag]' högst upp med knappen 'Sök logga' och × (döljer bannern). 'Sök logga' öppnar en mörk ruta där hubben söker loggor online; varje förslag visas på mörk jumbotronbakgrund med ett litet rutmönster (syns rutorna igenom är loggan transparent), källa och storlek. 'Använd logga' sparar loggan i hubben och lägger in den i matchen, så att jumbotron, båsskärm och övriga skärmar visar den direkt. Har hubben redan en sparad logga för laget hämtas den automatiskt, även utan internet. En logga som hämtats automatiskt för ett annat lag byts ut när motståndet ändras.
+
+### Admin v1.4 – 17 december 2026
+Nytt kort 'Lagloggor' efter kortet Klocka PIN-kod: skriv ett lagnamn eller välj ett lag i aktuell match, tryck 'Sök logga online', förhandsgranska förslagen på mörk bakgrund med rutmönster och godkänn med 'Använd logga'. Under 'Sparade loggor i hubben' visas alla sparade loggor med knappen 'Ta bort'. I demoläget visas ett meddelande om att sökningen kräver den riktiga hubben.
 
 ### Klocka v1.8.33 – 17 december 2026
 Lås klocka: i startrutan (KLOCKA) finns nu knappen '🔒 Lås klocka'. Den täcker Klockan med en mörk skärm med Piteå HC-loggan och texten 'Tryck för att låsa upp'. När Klockan är låst fungerar inga kortkommandon (mellanslag start/stopp, summer m.m.), och låset finns kvar efter omladdning av sidan. Ett tryck var som helst på låsskärmen öppnar en PIN-ruta (Lås upp / Avbryt, Enter fungerar). Fel PIN-kod ger 'Fel PIN-kod'. Rätt PIN-kod låser upp och visar startrutan igen om ingen match är laddad, annars vanlig Klocka. PIN-koden ställs in på adminsidan under 'Klocka PIN-kod' (standard 1234).

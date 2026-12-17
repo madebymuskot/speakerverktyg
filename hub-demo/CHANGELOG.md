@@ -10,6 +10,9 @@ Svensk, löpande historik för hubbens utgåvor och varje modul. Varje versionsh
 
 ## Hubb
 
+### 1.7.8 – 17 december 2026
+Hubb 1.7.8: HOC-118. Klocka 1.8.28 – om man redigerar tiden under pausen stoppas inte pausklockan, och efter Spara löper den vidare från den nya tiden utan att man behöver trycka START. Under perioder och förlängning fungerar Redigera tid som tidigare (klockan stoppas och står still efteråt).
+
 ### 1.7.7 – 17 december 2026
 Hubb 1.7.7: HOC-117. Speaker 1.9.3 – Utvisning → Typ har en egen mörk väljare med knappar, i samma stil som Line-up, i stället för webbläsarens vita lista. Alla 24 engelska IIHF-typer visas som knappar; man kan skriva för att filtrera, även med svenska namn (t.ex. 'hög' ger High-sticking). Gäller Hemma, Borta och extrarader, och även Speaker fristående.
 
@@ -56,6 +59,9 @@ Hubbens riktiga källa är synkad med sajten och installerad på Macen: Klocka 1
 Första utgåvan med synliga versionsnummer på alla moduler, rapport till admin när en enhet ansluter, och en gemensam versionshistorik. Hubben innehåller Klocka, Speaker, På isen, Skott och tekning, Zon och innehav, OVR Rapport, visningsskärmar, admin och serverskärm i det skick de hade den 2 december 2026.
 
 ## Moduler
+
+### Klocka v1.8.28 – 17 december 2026
+Redigera tid under pausen: tidigare stoppade knappen Redigera tid pausklockan, och efter Spara stod den still tills man tryckte START. Nu stoppas pausklockan inte när man öppnar Redigera tid under pausen, och när den nya paustiden sparas (Spara eller Enter) löper pausklockan vidare direkt från den nya tiden. Det gäller även om pausklockan stod still innan. Avbryt ändrar inget. Under perioder (P1, P2, P3 …) och förlängning stoppas klockan som tidigare när man redigerar tiden och står still efter Spara.
 
 ### Speaker v1.9.3 – 17 december 2026
 Utvisning → Typ: när man klickar eller ställer sig i TYP-fältet öppnas en mörk panel direkt under fältet med de 24 engelska IIHF-utvisningstyperna som knappar, i samma stil som Line-up (mörka knappar, vald typ markerad med gul vänsterkant och gul text). Panelen ligger över formuläret och flyttar inte layouten. Skriver man i fältet filtreras knapparna, både på engelska namn och på svenska namn (t.ex. 'hold', 'hög', 'fasth'). Klick på en knapp fyller i typen och stänger panelen; klick utanför eller Escape stänger den. Egen text kan fortfarande skrivas. Webbläsarens vita lista (datalist) visas inte längre. Gäller Hemma, Borta och extraraderna för väntande utvisningar från klockan, samt Speaker fristående.

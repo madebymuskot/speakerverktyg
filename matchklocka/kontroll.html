@@ -210,7 +210,7 @@ let sig='';function render(){const s=MK.state,k=JSON.stringify([s.short,s.swName
 setInterval(()=>{if(!document.activeElement.matches('#pl0 input:not(.coin),#pl1 input:not(.coin)'))render();else{$('clk').textContent=MK.fmtShown(MK.state)}},50);MK.on(()=>{sig='';render()});
 $('go').onclick=MK.toggle;const ptime=v=>{const m=String(v).trim().replace('.',',').match(/^(?:(\d+):)?(?:(\d+):)?(\d+)(?:,(\d))?$/);if(m&&m[2]==null&&m[1]!=null){m[2]=m[1];m[1]=undefined}return m?((+(m[1]||0))*3600+(+(m[2]||0))*60+ +m[3])*1000+(+(m[4]||0))*100:null};
 const edClose=()=>{$('edbox').hidden=true;$('edt').hidden=false};
-$('edt').onclick=()=>{MK.stop();$('edt').hidden=true;$('edbox').hidden=false;const i=$('tset');const cv=edCur();i.value=cv!=null?MK.fmtH(cv):MK.fmtShown(MK.state);edErr('');i.focus();i.select()};
+$('edt').onclick=()=>{/* HOC-118: under pausen stoppas inte pausklockan när man redigerar tiden */if(MK.state.period!=='PAUS')MK.stop();$('edt').hidden=true;$('edbox').hidden=false;const i=$('tset');const cv=edCur();i.value=cv!=null?MK.fmtH(cv):MK.fmtShown(MK.state);edErr('');i.focus();i.select()};
 // Redigera tid: bara 0:00–segmentets fulla längd (period/OT/paus/timeout/powerbreak/nedräkning). Ingen tyst klampning.
 const edSeg=()=>{const s=MK.state,c=MK.current(s),l=s.len;
  if(c==='forematch')return{max:24*3600000-1000,n:'nedräkningen',set:v=>{s.pre.endsAt=Date.now()+v;s.pre.mode='langd';MK.save()}};
@@ -221,7 +221,7 @@ const edSeg=()=>{const s=MK.state,c=MK.current(s),l=s.len;
 const edCur=()=>{const s=MK.state,c=MK.current(s);return c==='forematch'?MK.cd(s.pre):c==='timeout'?MK.cd(s.timeout):c==='powerbreak'?MK.cd(s.pb):null};
 const edErr=m=>{$('terr').textContent=m||'';$('tset').style.borderColor=m?'#f00':''};
 const edSave=()=>{const v=ptime($('tset').value),g=edSeg();if(v==null)return edErr('Ogiltig tid – skriv mm:ss, mm:ss,t eller sekunder');
- if(v<0||v>g.max)return edErr('Utanför tillåtet intervall: 0:00–'+MK.fmtH(g.max)+' för '+g.n+'. Ingen ändring gjord.');edErr('');g.set(v);edClose()};
+ if(v<0||v>g.max)return edErr('Utanför tillåtet intervall: 0:00–'+MK.fmtH(g.max)+' för '+g.n+'. Ingen ändring gjord.');edErr('');g.set(v);edClose();/* HOC-118: efter sparad paustid löper pausklockan vidare utan att man trycker START */if(MK.state.period==='PAUS'&&!MK.state.clock.running&&MK.state.clock.remain>0)MK.start()};
 $('tsave').onclick=edSave;$('tcancel').onclick=edClose;$('tset').onkeydown=e=>{if(e.key==='Enter')edSave();else if(e.key==='Escape')edClose();e.stopPropagation()};
 document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{MK.setPeriod(b.dataset.p);$('perbox').hidden=true});$('perT').onclick=()=>{$('perbox').hidden=!$('perbox').hidden};$('perX').onclick=()=>{$('perbox').hidden=true};
 $('dn').onclick=()=>MK.setDir('down');$('up').onclick=()=>MK.setDir('up');$('pb').onclick=()=>askPb();

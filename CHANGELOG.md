@@ -10,6 +10,9 @@ Svensk, löpande historik för hubbens utgåvor och varje modul. Varje versionsh
 
 ## Hubb
 
+### 1.7.10 – 17 december 2026
+Hubb 1.7.10: HOC-121. Klocka 1.8.30 – på bannern som visas när matchen är slut ('Matchen är slut. Time of day slås på automatiskt om …') är knappen 'Avbryt automatisk Time of day' ersatt med ett kryss × till höger på bannern. Krysset avbryter den automatiska Time of day precis som knappen gjorde.
+
 ### 1.7.9 – 17 december 2026
 Hubb 1.7.9: HOC-120. Klocka 1.8.29 – knappen 'Laguppställning släppt – uppdatera' ligger nu högst upp på Klockans sida, direkt under sidhuvudet och ovanför klockan, så att den syns direkt utan att man behöver scrolla. Den följer med högst upp om man scrollar. Samma funktion som tidigare: visas när laguppställningen är släppt och laddar den vid klick.
 
@@ -62,6 +65,9 @@ Hubbens riktiga källa är synkad med sajten och installerad på Macen: Klocka 1
 Första utgåvan med synliga versionsnummer på alla moduler, rapport till admin när en enhet ansluter, och en gemensam versionshistorik. Hubben innehåller Klocka, Speaker, På isen, Skott och tekning, Zon och innehav, OVR Rapport, visningsskärmar, admin och serverskärm i det skick de hade den 2 december 2026.
 
 ## Moduler
+
+### Klocka v1.8.30 – 17 december 2026
+Bannern efter matchslut (automatisk Time of day): knappen 'Avbryt automatisk Time of day' under bannern är ersatt med ett kryss × till höger på själva bannern. Krysset har texten 'Avbryt Time of day' som beskrivning och avbryter nedräkningen och döljs sedan, precis som den gamla knappen. 'Tillbaka till matchvyn' är oförändrad.
 
 ### Klocka v1.8.29 – 17 december 2026
 Knappen 'Laguppställning släppt – uppdatera' låg långt ner i rutan Match (swehockey). Den ligger nu högst upp på sidan, direkt under sidhuvudet och ovanför klockan, och följer med högst upp om man scrollar. Visning, döljning och klick fungerar som tidigare.

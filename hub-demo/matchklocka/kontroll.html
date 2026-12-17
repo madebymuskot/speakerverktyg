@@ -282,11 +282,12 @@ if($('pbRst'))$('pbRst').onclick=()=>MK.clearPbUsed();
 $('todb').onclick=()=>{const s=MK.state;if(MK.todOn(s)){if(s.period==='SLUT')MK.todCancelAuto();else MK.setTod(false)}else{s.todCancel=0;MK.setTod(true)}};
 /* Automatisk Time of day 5 min efter avslutad match: status, nedräkning och knappar. Elementen skapas en gång; text skrivs bara när den ändras. */
 (()=>{const box=document.createElement('div');box.id='todauto';box.hidden=true;box.style.cssText='margin-top:6px;font-weight:800;font-size:18px';
- const txt=document.createElement('div');txt.id='todautoTxt';txt.style.cssText='padding:6px 10px;border-radius:8px;background:#1d2a3a;color:#cfe3ff';
+ const txt=document.createElement('div');const msg=document.createElement('span');msg.id='todautoTxt';txt.appendChild(msg);txt.style.cssText='padding:6px 10px;border-radius:8px;background:#1d2a3a;color:#cfe3ff;position:relative';
  const row=document.createElement('div');row.style.marginTop='4px';
- const bc=document.createElement('button');bc.type='button';bc.id='todautoCancel';bc.textContent='Avbryt automatisk Time of day';
+ /* HOC-121: avbryt-knappen är ett kryss uppe till höger på bannern */txt.style.cssText+=';padding-right:52px;min-height:48px;box-sizing:border-box;display:flex;align-items:center';
+ const bc=document.createElement('button');bc.type='button';bc.id='todautoCancel';bc.textContent='\u00d7';bc.setAttribute('aria-label','Avbryt Time of day');bc.title='Avbryt Time of day';bc.style.cssText='position:absolute;top:50%;right:6px;transform:translateY(-50%);width:40px;height:40px;min-width:40px;padding:0;margin:0;border-radius:8px;font-size:30px;line-height:1;font-weight:700;display:flex;align-items:center;justify-content:center;cursor:pointer';
  const bb=document.createElement('button');bb.type='button';bb.id='todautoBack';bb.textContent='Tillbaka till matchvyn';
- row.appendChild(bc);row.appendChild(bb);box.appendChild(txt);box.appendChild(row);
+ txt.appendChild(bc);row.appendChild(bb);box.appendChild(txt);box.appendChild(row);
  const ib=$('idlebox');ib.parentNode.insertBefore(box,ib.nextSibling);
  bc.onclick=()=>MK.todCancelAuto();bb.onclick=()=>MK.todCancelAuto();
  const fmt=ms=>{const s=Math.ceil(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
@@ -299,7 +300,7 @@ $('todb').onclick=()=>{const s=MK.state;if(MK.todOn(s)){if(s.period==='SLUT')MK.
    else{const l=MK.todAutoLeft(s);if(l!=null){show=true;t='Matchen är slut. Time of day slås på automatiskt om '+fmt(l);cancel=true}}
   }
   if(box.hidden===show)box.hidden=!show;
-  if(show)setT(txt,t);
+  if(show)setT(msg,t);
   if(bc.hidden===cancel)bc.hidden=!cancel;
   if(bb.hidden===back)bb.hidden=!back;
  },250);

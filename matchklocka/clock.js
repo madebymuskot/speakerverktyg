@@ -86,7 +86,7 @@ MK.recall=()=>{const s=MK.state;if(!MK.recallOk(s))return false;const r=s.recall
   (s.ev||[]).forEach(e=>{if(e.typ==='Utvisning'&&e.end&&!(r.ends||[]).includes(e.id)&&e.pids&&e.pids.some(id=>s.pens[e.t].some(p=>p.id===id)))delete e.end});
   s.recallEv={id:'r'+Date.now().toString(36),ts:Date.now(),per:s.period,from,to};s.recall=null;MK.save();return true};
 MK.adjust=ms=>{MK.commit();const s=MK.state,max=MK.periodLen(s.period);MK.setTime(Math.min(max,Math.max(0,s.clock.remain+ms)))};
-MK.setTime=ms=>{MK.commit();const s=MK.state,old=s.clock.remain;s.recall=null;s.clock.remain=Math.max(0,ms);
+MK.setTime=ms=>{MK.commit();const s=MK.state,old=s.clock.remain;s.recall=null;s.clock.remain=Math.max(0,ms);if(s.clock.remain>0)s.so=0;/* HOC-122 */
   if(/^(P\d|OT)$/.test(s.period)&&!MK.current(s))MK.shiftPens(old-s.clock.remain,old);MK.save()};
 // Utvisningar lagras som återstående SPELTID (left, ms) och räknas ned med spelklockans förlupna tid (MK.commit/penSim),
 // aldrig väggklocka. Vid redigerad matchtid flyttas de med samma delta d (förlupen speltid, + = framåt):
@@ -115,7 +115,7 @@ MK.PRESETS={'Förbundsserie (Hockeyettan, U20, U18)':{P:20,PAUS:18,OT:5},
 MK.preset=k=>{const l=MK.state.len,v=MK.PRESETS[k];if(!v)return;Object.assign(l,v);MK.state.preset=k;MK.save()};
 // Vilket förval som visas: valt förval om tiderna fortfarande stämmer, annars annat matchande förval, annars 'Anpassad'. Inget valt -> ''.
 MK.presetShown=s=>{s=s||MK.state;if(!s.preset)return '';const ok=k=>{const v=MK.PRESETS[k];return v&&Object.keys(v).every(x=>s.len[x]===v[x])};if(ok(s.preset))return s.preset;return Object.keys(MK.PRESETS).find(ok)||'__custom';};
-MK.setPeriod=p=>{MK.commit();const s=MK.state;s.recall=null;s.openSince=null;s.clock.running=false;if(/^(P[1-9]|OT\d*)$/.test(p)&&s.pbUsed&&s.pbUsed!==p)s.pbUsed=null;s.period=p;s.next=null;s.clock.remain=p==='SLUT'?0:MK.periodLen(p);s.penUndo=[[],[]];MK.save()};
+MK.setPeriod=p=>{MK.commit();const s=MK.state;s.recall=null;s.openSince=null;s.clock.running=false;if(/^(P[1-9]|OT\d*)$/.test(p)&&s.pbUsed&&s.pbUsed!==p)s.pbUsed=null;s.so=0;/* HOC-122: periodbyte avslutar straffläget */s.period=p;s.next=null;s.clock.remain=p==='SLUT'?0:MK.periodLen(p);s.penUndo=[[],[]];MK.save()};
 // Mål (R16.2/R17.2): om det insläppande laget är i numerärt underläge (R16.2 "short-handed") avslutas det räknande
 // mindre straffet med minst tid kvar. 5 min (R20.2), 10 min (R22) och samtidiga (R19) avslutas aldrig av mål.
 // Dubbel 2+2: bara pågående del avslutas (andra delen startar då direkt). 2+10: 10:an startar direkt (R22.3).
@@ -252,12 +252,14 @@ MK.current=s=>MK.cd(s.pre)>0?'forematch':MK.cd(s.timeout)>0?'timeout':MK.cd(s.pb
 MK.advance=function(){const s=MK.state,c=MK.current(s);
   if(c==='forematch'){s.pre=null;MK.setPeriod('P1')}else if(c==='timeout'){s.timeout=null;MK.save()}else if(c==='powerbreak'){s.pb=null;MK.save()}
   else if(c==='paus'){MK.setPeriod(s.next||'P2')}};
+/* HOC-122: straffläge = en förlängning slut oavgjort, klockan står på 0:00 */
+MK.soOn=s=>{s=s||MK.state;return !!(s&&s.so&&MK.otNum(s.period)===1&&!s.clock.running&&MK.remain(s)<=0)};
 MK.autoTick=function(){const s=MK.state;if(s.pre&&MK.cd(s.pre)<=0){s.pre=null;MK.setPeriod('P1');return}
   if((s.timeout&&MK.cd(s.timeout)<=0)){s.timeout=null;MK.save()}if(s.pb&&MK.cd(s.pb)<=0){s.pb=null;MK.save()}
   if(!s.clock.running||MK.remain(s)>0)return;
   if(s.period==='PAUS'){MK.advance();return}
   MK.stop();const n=MK.nextOf(s);if(!n)return;
-  if(n==='SLUT'){s.period='SLUT';s.next=null;s.clock.remain=0;MK.save();return}
+  if(n==='SLUT'){/* HOC-122: en enda förlängning (nOT===1) som tar slut oavgjort -> straffar: klockan står på 0:00 i förlängningen, inte SLUT */if(MK.otNum(s.period)===1&&MK.nOT(s)===1&&s.goals[0]===s.goals[1]){s.so=1;s.next=null;s.clock.remain=0;MK.save();return}s.so=0;s.period='SLUT';s.next=null;s.clock.remain=0;MK.save();return}
   if(MK.otNum(n)){s.period='PAUS';s.next=n;s.clock.remain=0;s.clock.running=false;s.openSince=Date.now();MK.save();return}
   s.period='PAUS';s.next=n;s.openSince=null;s.clock.remain=MK.periodLen('PAUS');s.clock.running=true;s.clock.startedAt=Date.now();s.penUndo=[[],[]];MK.save()};
 MK.nextLabel=s=>s.period==='PAUS'&&s.next?'Nästa: '+MK.pshort(s.next):'';

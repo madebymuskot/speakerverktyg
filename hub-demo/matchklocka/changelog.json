@@ -1,6 +1,11 @@
 {
   "hub": [
     {
+      "v": "1.7.13",
+      "date": "2026-12-17",
+      "text": "Hubb 1.7.13: HOC-122. Klocka 1.8.32 – när den enda förlängningen (Antal förlängningar = 1) tar slut oavgjort går Klockan inte längre till SLUT. Klockan står kvar på 0:00 i förlängningen, stoppad, och en banner 'Straffar – förlängningen slutade oavgjort' visas högst upp med knappen 'Avsluta match'. Avsluta match sätter SLUT, och då startar automatisk Time of day som vanligt. Vid fler förlängningar, eller om någon leder, fungerar allt som tidigare."
+    },
+    {
       "v": "1.7.12",
       "date": "2026-12-17",
       "text": "Hubb 1.7.12: HOC-121. Klocka 1.8.31 – bannern för automatisk Time of day efter matchslut ('Matchen är slut. Time of day slås på automatiskt om …', med krysset ×) ligger nu högst upp på Klockans sida, direkt under sidhuvudet, på samma plats som 'Laguppställning släppt – uppdatera'. Banderollerna ligger i en gemensam bannerplats som följer med överst vid scroll och staplas utan överlapp om flera visas samtidigt."
@@ -103,6 +108,7 @@
   ],
   "modules": {
     "klocka": [
+      { "v": "1.8.32", "date": "2026-12-17", "text": "Straffar efter en förlängning: tidigare gick matchen till SLUT (och automatisk Time of day) när den enda förlängningen tog slut oavgjort. Nu står klockan kvar på 0:00 i förlängningen, stoppad, och bannern 'Straffar – förlängningen slutade oavgjort' visas högst upp på samma plats som övriga banderoller. Mål kan läggas till som vanligt under straffarna. När straffarna är avgjorda trycker man 'Avsluta match' på bannern: matchen går till SLUT, bannern döljs och automatisk Time of day startar som vanligt. Bannern döljs också vid periodbyte, när tiden ändras till mer än 0:00 och vid Nollställ match, och den finns kvar efter omladdning. Om någon leder när förlängningen tar slut, eller om Antal förlängningar är fler än 1, fungerar allt som tidigare." },
       { "v": "1.8.31", "date": "2026-12-17", "text": "Bannern för automatisk Time of day efter matchslut låg under BUZZER/Mute. Den ligger nu högst upp, direkt under sidhuvudet och ovanför klockan, på samma plats som 'Laguppställning släppt – uppdatera'. Om båda visas staplas de. Krysset × och hur nedräkningen och avbryt fungerar är oförändrat." },
       { "v": "1.8.30", "date": "2026-12-17", "text": "Bannern efter matchslut (automatisk Time of day): knappen 'Avbryt automatisk Time of day' under bannern är ersatt med ett kryss × till höger på själva bannern. Krysset har texten 'Avbryt Time of day' som beskrivning och avbryter nedräkningen och döljs sedan, precis som den gamla knappen. 'Tillbaka till matchvyn' är oförändrad." },
       { "v": "1.8.29", "date": "2026-12-17", "text": "Knappen 'Laguppställning släppt – uppdatera' låg långt ner i rutan Match (swehockey). Den ligger nu högst upp på sidan, direkt under sidhuvudet och ovanför klockan, och följer med högst upp om man scrollar. Visning, döljning och klick fungerar som tidigare." },

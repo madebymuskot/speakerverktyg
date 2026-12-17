@@ -10,6 +10,9 @@ Svensk, löpande historik för hubbens utgåvor och varje modul. Varje versionsh
 
 ## Hubb
 
+### 1.7.13 – 17 december 2026
+Hubb 1.7.13: HOC-122. Klocka 1.8.32 – när den enda förlängningen (Antal förlängningar = 1) tar slut oavgjort går Klockan inte längre till SLUT. Klockan står kvar på 0:00 i förlängningen, stoppad, och en banner 'Straffar – förlängningen slutade oavgjort' visas högst upp med knappen 'Avsluta match'. Avsluta match sätter SLUT, och då startar automatisk Time of day som vanligt. Vid fler förlängningar, eller om någon leder, fungerar allt som tidigare.
+
 ### 1.7.12 – 17 december 2026
 Hubb 1.7.12: HOC-121. Klocka 1.8.31 – bannern för automatisk Time of day efter matchslut ('Matchen är slut. Time of day slås på automatiskt om …', med krysset ×) ligger nu högst upp på Klockans sida, direkt under sidhuvudet, på samma plats som 'Laguppställning släppt – uppdatera'. Banderollerna ligger i en gemensam bannerplats som följer med överst vid scroll och staplas utan överlapp om flera visas samtidigt.
 
@@ -71,6 +74,9 @@ Hubbens riktiga källa är synkad med sajten och installerad på Macen: Klocka 1
 Första utgåvan med synliga versionsnummer på alla moduler, rapport till admin när en enhet ansluter, och en gemensam versionshistorik. Hubben innehåller Klocka, Speaker, På isen, Skott och tekning, Zon och innehav, OVR Rapport, visningsskärmar, admin och serverskärm i det skick de hade den 2 december 2026.
 
 ## Moduler
+
+### Klocka v1.8.32 – 17 december 2026
+Straffar efter en förlängning: tidigare gick matchen till SLUT (och automatisk Time of day) när den enda förlängningen tog slut oavgjort. Nu står klockan kvar på 0:00 i förlängningen, stoppad, och bannern 'Straffar – förlängningen slutade oavgjort' visas högst upp på samma plats som övriga banderoller. Mål kan läggas till som vanligt under straffarna. När straffarna är avgjorda trycker man 'Avsluta match' på bannern: matchen går till SLUT, bannern döljs och automatisk Time of day startar som vanligt. Bannern döljs också vid periodbyte, när tiden ändras till mer än 0:00 och vid Nollställ match, och den finns kvar efter omladdning. Om någon leder när förlängningen tar slut, eller om Antal förlängningar är fler än 1, fungerar allt som tidigare.
 
 ### Klocka v1.8.31 – 17 december 2026
 Bannern för automatisk Time of day efter matchslut låg under BUZZER/Mute. Den ligger nu högst upp, direkt under sidhuvudet och ovanför klockan, på samma plats som 'Laguppställning släppt – uppdatera'. Om båda visas staplas de. Krysset × och hur nedräkningen och avbryt fungerar är oförändrat.

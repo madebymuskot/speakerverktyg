@@ -10,6 +10,9 @@ Svensk, löpande historik för hubbens utgåvor och varje modul. Varje versionsh
 
 ## Hubb
 
+### 1.7.6 – 17 december 2026
+Hubb 1.7.6: HOC-115. Speaker 1.9.2 – Snart-rutan ('Snart: 1 minut kvar av period X', i sista perioden 2 minuter) visar klockans aktuella tid, t.ex. 1:15, som räknas ner live, i stället för 'säg vid 1:00 · X s kvar'. Stoppuret ⏱ först i den gula remsan 'händelse från klockan väntar' är borttaget.
+
 ### 1.7.5 – 17 december 2026
 Hubb 1.7.5: HOC-113. Klocka 1.8.27 – kortare knapptexter i Inställningar: Antal förlängningar heter nu 0, 1 och 1+ (tidigare Ingen, 1 och Tills mål), och SOG → Skott på tavlan heter Match och Period (tidigare Matchens (totalt) och Per period). Värdena och funktionen är desamma.
 
@@ -50,6 +53,9 @@ Hubbens riktiga källa är synkad med sajten och installerad på Macen: Klocka 1
 Första utgåvan med synliga versionsnummer på alla moduler, rapport till admin när en enhet ansluter, och en gemensam versionshistorik. Hubben innehåller Klocka, Speaker, På isen, Skott och tekning, Zon och innehav, OVR Rapport, visningsskärmar, admin och serverskärm i det skick de hade den 2 december 2026.
 
 ## Moduler
+
+### Speaker v1.9.2 – 17 december 2026
+Snart-rutan för tid kvar (1 minut i period 1 och 2, 2 minuter i sista perioden) visar under rubriken klockans aktuella tid i samma format som klockvisningen, t.ex. 1:15, 1:14 …, och den uppdateras live medan klockan går. Tidigare stod det 'säg vid 1:00 · X s kvar'. Den gröna rutan 'säg nu' är oförändrad. I den gula remsan överst ('1 händelse från klockan väntar …', även 'händelser' i plural) är stoppuret ⏱ borttaget, så texten börjar direkt med antalet.
 
 ### Klocka v1.8.27 – 17 december 2026
 Inställningar: kortare knapptexter. Antal förlängningar har knapparna 0, 1 och 1+ i stället för Ingen, 1 och Tills mål (0 = ingen förlängning, 1+ = obegränsat tills mål). SOG → Skott på tavlan har Match och Period i stället för Matchens (totalt) och Per period. Värdena (0, 1, 'inf' respektive match/per) och funktionen är oförändrade.

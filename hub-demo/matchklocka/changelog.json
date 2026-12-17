@@ -1,6 +1,11 @@
 {
   "hub": [
     {
+      "v": "1.7.6",
+      "date": "2026-12-17",
+      "text": "Hubb 1.7.6: HOC-115. Speaker 1.9.2 – Snart-rutan ('Snart: 1 minut kvar av period X', i sista perioden 2 minuter) visar klockans aktuella tid, t.ex. 1:15, som räknas ner live, i stället för 'säg vid 1:00 · X s kvar'. Stoppuret ⏱ först i den gula remsan 'händelse från klockan väntar' är borttaget."
+    },
+    {
       "v": "1.7.5",
       "date": "2026-12-17",
       "text": "Hubb 1.7.5: HOC-113. Klocka 1.8.27 – kortare knapptexter i Inställningar: Antal förlängningar heter nu 0, 1 och 1+ (tidigare Ingen, 1 och Tills mål), och SOG → Skott på tavlan heter Match och Period (tidigare Matchens (totalt) och Per period). Värdena och funktionen är desamma."
@@ -108,6 +113,7 @@
       { "v": "1.0", "date": "2026-12-02", "text": "Matchklocka med startruta där man söker dagens matcher på lagnamn, eller anger matchnummer. Synklampa, recall, utvisningar och serieförval." }
     ],
     "speaker": [
+      { "v": "1.9.2", "date": "2026-12-17", "text": "Snart-rutan för tid kvar (1 minut i period 1 och 2, 2 minuter i sista perioden) visar under rubriken klockans aktuella tid i samma format som klockvisningen, t.ex. 1:15, 1:14 …, och den uppdateras live medan klockan går. Tidigare stod det 'säg vid 1:00 · X s kvar'. Den gröna rutan 'säg nu' är oförändrad. I den gula remsan överst ('1 händelse från klockan väntar …', även 'händelser' i plural) är stoppuret ⏱ borttaget, så texten börjar direkt med antalet." },
       { "v": "1.9.1", "date": "2026-12-16", "text": "Speaker följer Klockans antal perioder och förlängningar: periodknapparna visar 1 … n och ÖT1, ÖT2 … när de finns, och periodvisningen visar ÖT1, ÖT2 … i stället för OT. Paus före en förlängning visar rätt föregående period även vid annat antal perioder än 3." },
       { "v": "1.9", "date": "2026-12-16", "text": "När Klocka rättar spelarnumret på en utvisning som redan ligger i protokollet byts spelaren på samma rad (nummer och namn ur laglistan, även båda raderna för 2+2, 2+10 och 5+20). Tid och utvisningstid ändras inte. Raden får markeringen \"Ändrat i Klocka: 22 → 38\" och en kort notis visas. Väntande, ännu inte sparade utvisningar med Klockans förslag uppdateras också. Rättningar från Speaker går som tidigare tillbaka till Klocka, utan att studsa tillbaka." },
       { "v": "1.8", "date": "2026-12-15", "text": "Ny ruta \"Ingen match laddad\": en halvgenomskinlig ruta med Piteå HC:s klubblogga ligger över modulen eller skärmen så länge Klocka inte har laddat någon match, i samma stil som rutan vid periodpaus. Den försvinner direkt när en match laddas i Klocka (även demomatchen) och kommer tillbaka om matchen nollställs. Rutan fångar inga klick. Klocka, Admin och startsidan täcks inte." },

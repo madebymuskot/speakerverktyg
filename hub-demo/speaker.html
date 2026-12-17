@@ -1083,7 +1083,10 @@ const tick=()=>{const s=S;if(!s||!s.clock||Date.now()-(s.v||0)>6*3600e3||!PN[s.p
   if(now){$t('tleftT').textContent=txt+' kvar – säg nu';$t('tleftS').textContent='Period '+PN[p];box.style.background='#2ecc40'}
   else{$t('tleftT').textContent='Snart: '+txt+' kvar av period '+PN[p];box.style.background='#FFB000'}
   box.hidden=false}
- if(!cur.now)$t('tleftS').textContent='säg vid '+(T/60000)+':00 · '+Math.ceil((rem-T)/1000)+' s kvar'};
+ if(!cur.now){/* HOC-115: visa klockans faktiska tid (som klockvisningen) i stället för 'säg vid 1:00 · X s kvar' */
+  const l=s.len||{},L=(/^OT\d*$/.test(p)?l.OT||5:l.P||20)*60000,u=(s.dir||'down')==='up',p2=x=>String(x).padStart(2,'0');
+  let ct;if(u){const q=Math.floor(Math.max(0,L-rem)/1000);ct=Math.floor(q/60)+':'+p2(q%60)}else{const q=Math.ceil(rem/1000);ct=Math.floor(q/60)+':'+p2(q%60)}
+  $t('tleftS').textContent=ct}}
 setInterval(tick,250);})();</script>
 <script>/* Tidsfält fylls från höger: 1→0:01, 123→1:23, 1234→12:34. Manuellt ':' fungerar fortfarande. */
 (()=>{const SEL='input.tt';document.addEventListener('input',e=>{const el=e.target;if(!el.matches||!el.matches(SEL))return;
@@ -1195,7 +1198,7 @@ function note(){let n=$('mknote');const L=pend(),bad=K&&Array.isArray(K.ev)&&K.e
  if(!L.length&&!bad){if(n)n.remove();return}
  if(!n){n=document.createElement('div');n.id='mknote';n.style.cssText='position:sticky;top:0;z-index:60;cursor:pointer;font-weight:900;font-size:20px;padding:10px 16px;border-radius:0 0 10px 10px';document.body.insertBefore(n,document.querySelector('main'));n.onclick=()=>{if(!n.dataset.bad)go(IR)}}
  if(bad){n.dataset.bad=1;n.style.background='#B00020';n.style.color='#fff';n.textContent=`Klockan har en annan match laddad (${K.home||'?'} – ${K.away||'?'}, matchnr ${K.gid}) – klockhändelser visas inte här. Ladda matchnr ${D.id} i Klocka.`}
- else{delete n.dataset.bad;n.style.background='#FFB000';n.style.color='#000';n.textContent=`⏱ ${L.length} händelse${L.length>1?'r':''} från klockan väntar – ${desc(L[L.length-1])} · klicka för Protokoll`;n.style.display=(CUR||CU.length)?'none':''}}
+ else{delete n.dataset.bad;n.style.background='#FFB000';n.style.color='#000';n.textContent=`${L.length} händelse${L.length>1?'r':''} från klockan väntar – ${desc(L[L.length-1])} · klicka för Protokoll`;n.style.display=(CUR||CU.length)?'none':''}}
 function badge(){note();const n=pend().length,b=$('tabs').querySelector('[data-k="'+IR+'"]');if(!b)return;let s=b.querySelector('.mkb');if(!n){if(s)s.remove();return}
  if(!s){s=document.createElement('span');s.className='mkb';s.style.cssText='background:#FFB000;color:#000;border-radius:10px;padding:0 7px;margin-left:6px;font-size:14px;font-weight:900';b.appendChild(s)}s.textContent=n}
 $('vP').addEventListener('keydown',e=>{const t=e.target;if(!t||t.tagName!=='INPUT'||!CU.length)return;

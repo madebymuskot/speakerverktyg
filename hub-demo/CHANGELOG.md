@@ -10,6 +10,9 @@ Svensk, löpande historik för hubbens utgåvor och varje modul. Varje versionsh
 
 ## Hubb
 
+### 1.7.14 – 17 december 2026
+Hubb 1.7.14: HOC-123. Klocka 1.8.33 – nytt läge 'Lås klocka': knappen '🔒 Lås klocka' i startrutan (KLOCKA, efter Nollställ match) täcker Klockan med en mörk skärm med Piteå HC-loggan och texten 'Tryck för att låsa upp'. Kortkommandon (mellanslag, summer m.m.) fungerar inte när Klockan är låst, och låset finns kvar efter omladdning. Ett tryck på låsskärmen öppnar en PIN-ruta; rätt PIN-kod låser upp. Admin 1.3 – nytt kort 'Klocka PIN-kod' på adminsidan: PIN-koden (4–8 siffror, standard 1234) visas och kan ändras, sparas i hubben (klocka-pin.json) och gäller direkt för Klocka på alla enheter i nätverket, även efter omstart av hubben. I demoläget sparas PIN-koden i webbläsaren.
+
 ### 1.7.13 – 17 december 2026
 Hubb 1.7.13: HOC-122. Klocka 1.8.32 – när den enda förlängningen (Antal förlängningar = 1) tar slut oavgjort går Klockan inte längre till SLUT. Klockan står kvar på 0:00 i förlängningen, stoppad, och en banner 'Straffar – förlängningen slutade oavgjort' visas högst upp med knappen 'Avsluta match'. Avsluta match sätter SLUT, och då startar automatisk Time of day som vanligt. Vid fler förlängningar, eller om någon leder, fungerar allt som tidigare.
 
@@ -74,6 +77,12 @@ Hubbens riktiga källa är synkad med sajten och installerad på Macen: Klocka 1
 Första utgåvan med synliga versionsnummer på alla moduler, rapport till admin när en enhet ansluter, och en gemensam versionshistorik. Hubben innehåller Klocka, Speaker, På isen, Skott och tekning, Zon och innehav, OVR Rapport, visningsskärmar, admin och serverskärm i det skick de hade den 2 december 2026.
 
 ## Moduler
+
+### Klocka v1.8.33 – 17 december 2026
+Lås klocka: i startrutan (KLOCKA) finns nu knappen '🔒 Lås klocka'. Den täcker Klockan med en mörk skärm med Piteå HC-loggan och texten 'Tryck för att låsa upp'. När Klockan är låst fungerar inga kortkommandon (mellanslag start/stopp, summer m.m.), och låset finns kvar efter omladdning av sidan. Ett tryck var som helst på låsskärmen öppnar en PIN-ruta (Lås upp / Avbryt, Enter fungerar). Fel PIN-kod ger 'Fel PIN-kod'. Rätt PIN-kod låser upp och visar startrutan igen om ingen match är laddad, annars vanlig Klocka. PIN-koden ställs in på adminsidan under 'Klocka PIN-kod' (standard 1234).
+
+### Admin v1.3 – 17 december 2026
+Nytt kort 'Klocka PIN-kod' efter kortet Klocka: visar och ändrar PIN-koden som låser upp Klocka när den är låst med 'Lås klocka'. PIN-koden ska vara 4–8 siffror och är 1234 om ingen kod är sparad. Koden kan visas eller döljas. Den sparas i hubben och gäller direkt för Klocka på alla enheter i nätverket, även efter omstart av hubben. I demoläget sparas PIN-koden i den här webbläsaren.
 
 ### Klocka v1.8.32 – 17 december 2026
 Straffar efter en förlängning: tidigare gick matchen till SLUT (och automatisk Time of day) när den enda förlängningen tog slut oavgjort. Nu står klockan kvar på 0:00 i förlängningen, stoppad, och bannern 'Straffar – förlängningen slutade oavgjort' visas högst upp på samma plats som övriga banderoller. Mål kan läggas till som vanligt under straffarna. När straffarna är avgjorda trycker man 'Avsluta match' på bannern: matchen går till SLUT, bannern döljs och automatisk Time of day startar som vanligt. Bannern döljs också vid periodbyte, när tiden ändras till mer än 0:00 och vid Nollställ match, och den finns kvar efter omladdning. Om någon leder när förlängningen tar slut, eller om Antal förlängningar är fler än 1, fungerar allt som tidigare.

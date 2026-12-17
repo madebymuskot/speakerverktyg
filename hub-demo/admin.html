@@ -28,6 +28,12 @@ a{color:#6db3ff}
 <div class="card" id="sparcard" style="display:none"><h2>PIN-spärrar <span class="sub">(för många felaktiga PIN-försök, spärr 1 min)</span></h2><table><thead><tr><th>IP-adress</th><th>Återstår</th><th></th></tr></thead><tbody id="spar"></tbody></table></div>
 
 <div class="card"><h2>Klocka</h2><div class="row" id="klocka">…</div></div>
+
+<!-- HOC-123: Klocka PIN-kod -->
+<div class="card" id="klockPinCard"><h2>Klocka PIN-kod <span class="sub">(används för att låsa upp Klocka när den är låst med ”Lås klocka”)</span></h2>
+<div class="row" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><label for="klockPinIn">PIN-kod (4–8 siffror)</label> <input id="klockPinIn" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off" style="font-size:20px;letter-spacing:4px;width:150px;padding:6px 10px"> <button type="button" id="klockPinShow">Visa</button> <button type="button" id="klockPinSave">Spara PIN-kod</button> <span id="klockPinMsg" class="sub" aria-live="polite"></span></div>
+<div class="sub" style="margin-top:6px">I demoläget sparas PIN-koden i den här webbläsaren. Om ingen PIN-kod är sparad gäller standard 1234.</div></div>
+
 <div class="sub noprint" style="margin:-4px 2px 8px">Systemdiagnostiken (Kör diagnostik) finns på <a href="server.html">serverskärmen</a>. Resultaten loggas här med typ diagnostik.</div>
 
 
@@ -191,4 +197,20 @@ $('prn').onclick=function(){window.print()};$('csvm').onclick=function(ev){ev.pr
 $('banner').onclick=function(){$('f').value='avv';$('dag').value=S.today;S.view='live';drawLog();$('logcard').scrollIntoView()};
 poll();setInterval(poll,1000);
 </script><p id="demofoot">© 2026 Daniel Elfström · Demo</p><script src="modver.js?v=20261202-0836"></script><script src="matchklocka/spelarbilder.js?v=20261202-0836"></script>
+
+<script>/* HOC-123: Klocka PIN-kod */
+(function(){var inp=document.getElementById('klockPinIn'),msg=document.getElementById('klockPinMsg'),show=document.getElementById('klockPinShow'),save=document.getElementById('klockPinSave');if(!inp)return;
+var DEMO=true,KEY='klocka_pin_v1',DEF='1234',visible=false;
+function setVis(){inp.type=visible?'text':'password';show.textContent=visible?'Dölj':'Visa'}setVis();
+show.onclick=function(){visible=!visible;setVis()};
+inp.addEventListener('input',function(){inp.value=inp.value.replace(/\D/g,'').slice(0,8);msg.textContent=''});
+function localGet(){try{var p=localStorage.getItem(KEY);return p&&/^\d{4,8}$/.test(p)?p:DEF}catch(e){return DEF}}
+function load(){if(DEMO){inp.value=localGet();msg.textContent='(demo: sparas i den här webbläsaren)';return}
+ fetch('/admin/klocka-pin',{cache:'no-store'}).then(function(r){if(r.status===401){location.reload();return null}return r.json()}).then(function(j){if(j&&j.pin)inp.value=j.pin}).catch(function(){inp.value=localGet()})}
+load();
+save.onclick=function(){var p=inp.value.trim();if(!/^\d{4,8}$/.test(p)){msg.textContent='PIN-koden ska vara 4–8 siffror.';return}
+ if(DEMO){try{localStorage.setItem(KEY,p)}catch(e){}msg.textContent='Sparad (demo).';return}
+ fetch('/admin/klocka-pin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin:p})}).then(function(r){if(r.status===401){location.reload();return null}return r.json()}).then(function(j){if(!j)return;if(j.ok){inp.value=j.pin;msg.textContent='Sparad. Gäller direkt för Klocka på alla enheter.'}else msg.textContent=j.error||'Kunde inte spara.'}).catch(function(){msg.textContent='Kunde inte nå hubben.'})};
+})();
+</script>
 </body></html>

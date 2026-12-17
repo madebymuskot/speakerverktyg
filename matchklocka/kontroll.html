@@ -637,7 +637,7 @@ async function tryUnlock(){if(busy)return;busy=true;const pin=inp.value.trim();
 /* Tangentbord: allt stoppas medan låst, utom i PIN-rutan */
 ['keydown','keyup','keypress'].forEach(t=>addEventListener(t,e=>{if(!locked())return;if(dlg&&!dlg.hidden&&e.target===inp)return;e.preventDefault();e.stopImmediatePropagation()},true));
 addEventListener('storage',e=>{if(e.key===LK){if(locked())show();else hide()}});
-function addBtn(){const sk=document.getElementById('skStart');if(!sk||document.getElementById('skLock'))return;const skip=document.getElementById('skSkip');const b=document.createElement('button');b.type='button';b.className='skSkip';b.id='skLock';b.style.cssText='margin-top:14px;border-color:#666;background:#151515';b.textContent='🔒 Lås klocka';
+function addBtn(){const sk=document.getElementById('skStart');if(!sk||document.getElementById('skLock'))return;const skip=document.getElementById('skSkip');const b=document.createElement('button');b.type='button';b.className='skSkip';b.id='skLock';b.style.cssText='margin-top:14px;border-color:#666;background:#151515';b.textContent='Lås klocka';
  if(skip&&skip.parentNode)skip.parentNode.insertBefore(b,skip.nextSibling);else (sk.querySelector('.skb')||sk).appendChild(b);
  b.onclick=()=>{try{if(window.SKSTART)SKSTART.close()}catch(e){}lock()};}
 function init(){build();addBtn();if(locked())show()}

@@ -192,7 +192,7 @@ function penGate(){const run=penRun();[0,1].forEach(t=>{const b=document.querySe
 function toWhy(){const s=MK.state;if(!s)return'';if(MK.runLive(s))return'Timeout kan inte tas medan matchklockan går. Stoppa klockan först.';if(s.period==='PAUS')return'Timeout kan inte tas under periodpausen.';if(MK.cd(s.pb)>0)return'Timeout kan inte tas under en pågående powerbreak. Avbryt powerbreaken först.';return''}
 /* Klocka: mål + och − (båda lagen) är grå och spärrade medan matchklockan går (P1-P3, OT), som Utvisa, Powerbreak och Timeout. Genvägarna klickar på knapparna och stoppas därför också; MK.goal är spärrad i clock.js. */
 function goalGate(){const run=penRun();document.querySelectorAll('.gpm').forEach(b=>{if(b.disabled!==run)b.disabled=run;if(run){if(!b.dataset.t0)b.dataset.t0=b.title||' ';b.title='Mål kan inte ändras medan matchklockan går. Stoppa klockan först.'}else if(b.dataset.t0){if(b.dataset.t0===' ')b.removeAttribute('title');else b.title=b.dataset.t0;delete b.dataset.t0}})}
-function pbToGate(){const s=MK.state;if(!s)return;const on=MK.matchOn(),pr=!MK.pbEnabled(s)||MK.runLive(s),tw=toWhy(),pw='Powerbreak kan inte startas medan matchklockan går. Stoppa klockan först.';
+function pbToGate(){const s=MK.state;if(!s)return;const on=MK.matchOn()||!!String(s.gid||'').trim()||!!s.startDismissed,pr=!MK.pbEnabled(s)||MK.runLive(s),tw=toWhy(),pw='Powerbreak kan inte startas medan matchklockan går. Stoppa klockan först.';
  const p=$('pb'),pd=!on||pr;if(p.disabled!==pd)p.disabled=pd;if(on&&pr){if(p.title!==pw)p.title=pw}else if(p.title)p.removeAttribute('title');
  [$('to0'),$('to1')].forEach(b=>{if(!b)return;const d=!on||!!tw;if(b.disabled!==d)b.disabled=d;if(on&&tw){if(b.title!==tw)b.title=tw}else if(b.title)b.removeAttribute('title')})}
 const PENTSEL={0:'2',1:'2'};function penSel(t){if(penRun()){penGate();return}const el=$('pt'+t),m=String(el&&el.value||'').trim()||'2';
@@ -280,7 +280,7 @@ function usedKd(e){if(e.key==='Escape'){e.preventDefault();e.stopPropagation();u
 function askUsed(msg,ok){const d=$('usedlg');if(!d){if(window.confirm(msg))ok();return}$('usedq').textContent=msg;d.hidden=false;const close=()=>usedClose();$('usedno').onclick=close;$('usedyes').onclick=()=>{close();ok()};d.onmousedown=e=>{if(e.target===d)close()};document.addEventListener('keydown',usedKd,true)}
 function toName(t){const n=(((t?MK.state.away:MK.state.home)||'')+'').trim();return n||(t?'Bortalaget':'Hemmalaget')}
 function askTo(t){if(!MK.matchOn()||MK.toBlocked())return;if(MK.toUsed(t))askUsed(toName(t)+' har redan tagit timeout. Starta ändå?',()=>MK.setTimeout_(t));else MK.setTimeout_(t)}
-function askPb(){if(!MK.matchOn()||MK.pbBlocked())return;if(MK.pbSpent())askUsed('Powerbreak är redan använd den här perioden. Starta ändå?',()=>MK.powerbreak(true));else MK.powerbreak(true)}
+function askPb(){const s0=MK.state;if(!(MK.matchOn()||!!String(s0.gid||'').trim()||!!s0.startDismissed)||MK.pbBlocked())return;if(MK.pbSpent())askUsed('Powerbreak är redan använd den här perioden. Starta ändå?',()=>MK.powerbreak(true));else MK.powerbreak(true)}
 if($('toRst0'))$('toRst0').onclick=()=>MK.clearToUsed(0);
 if($('toRst1'))$('toRst1').onclick=()=>MK.clearToUsed(1);
 if($('pbRst'))$('pbRst').onclick=()=>MK.clearPbUsed();
@@ -977,7 +977,7 @@ window.KLOGO={check,openDlg,state:()=>({hub,missing:missing.slice()})};
   function syncPbEn(){
     const on=MK.pbEnabled(MK.state);
     if(pbEn){pbEn.querySelectorAll('button').forEach(b=>{const a=(b.dataset.v==='1')===on;b.classList.toggle('on',a);b.setAttribute('aria-checked',a?'true':'false')})}
-    const pb=$('pb');if(pb){const dis=!on||MK.pbBlocked(MK.state);pb.disabled=dis;pb.classList.toggle('lk',dis)}
+    const pb=$('pb');if(pb){const s0=MK.state,ld=MK.matchOn(s0)||!!String(s0.gid||'').trim()||!!s0.startDismissed;const dis=!ld||!on||MK.pbBlocked(s0);pb.disabled=dis;pb.classList.toggle('lk',dis)}
   }
   if(pbEn)pbEn.querySelectorAll('button').forEach(b=>b.onclick=()=>{MK.setPbEnabled(b.dataset.v==='1');syncPbEn()});
   MK.on(syncPbEn);setInterval(syncPbEn,300);syncPbEn();

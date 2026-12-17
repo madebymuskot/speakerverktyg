@@ -1,5 +1,6 @@
 {
   "hub": [
+    {"v": "1.7.18", "date": "2026-12-18", "text": "Hubb 1.7.18: HOC-127 uppföljning. Speaker 1.9.6 – mindre nedräkningssiffra (110 → 72 px) i fulltaligt-rutan och 1-minutsrutan samt något mindre rubrik (28 px) i fulltaligt-rutan, så att OK-knappen ryms helt inne i den fasta rutan (480×268 px) med marginal, även när den gröna rubriken går över två rader; rutans storlek är oförändrad i gult och grönt läge. Klocka 1.8.37 – Powerbreak-knappen blinkade (växlade mellan grå och tänd) direkt efter att en match laddats, innan nedsläpp. Två kontroller satte knappens läge olika innan matchen startats första gången. Nu lyser Powerbreak stadigt redan när matchen är laddad, och ett tryck före nedsläpp startar Powerbreak som vanligt. Medan klockan går är knappen grå och spärrad som tidigare."},
     {
       "v": "1.7.15",
       "date": "2026-12-17",
@@ -118,6 +119,7 @@
   ],
   "modules": {
     "klocka": [
+      {"v": "1.8.37", "date": "2026-12-18", "text": "Powerbreak-knappen blinkade direkt efter att en match laddats, innan nedsläpp. Nu lyser den stadigt redan när matchen är laddad, och ett tryck före nedsläpp startar Powerbreak. Medan klockan går är knappen grå och spärrad som tidigare."},
       {
         "v": "1.8.34",
         "date": "2026-12-17",
@@ -345,6 +347,7 @@
       }
     ],
     "speaker": [
+      {"v": "1.9.6", "date": "2026-12-18", "text": "Mindre nedräkningssiffra (110 → 72 px) i fulltaligt-rutan och 1-minutsrutan och något mindre rubrik i fulltaligt-rutan, så att OK-knappen ryms helt inne i den fasta rutan (480×268 px) med marginal i både gult och grönt läge."},
       {
         "v": "1.9.3",
         "date": "2026-12-17",

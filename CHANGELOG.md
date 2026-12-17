@@ -2,6 +2,10 @@
 
 Svensk, löpande historik för hubbens utgåvor och varje modul. Varje versionshöjning ska ha en rad här och i den maskinläsbara filen `changelog.json` (samma innehåll, visad på adminsidan under Versionshistorik och när man klickar på en versionsbricka).
 
+## 1.7.18 (2026-12-18)
+- Speaker (1.9.6): Mindre nedräkningssiffra (110 → 72 px) i fulltaligt-rutan och 1-minutsrutan, och något mindre rubrik (28 px) i fulltaligt-rutan, så att OK-knappen ryms helt inne i den fasta rutan (480×268 px) med marginal, även när den gröna rubriken går över två rader. Rutans storlek är oförändrad i gult och grönt läge.
+- Klocka (1.8.37): Powerbreak-knappen blinkade direkt efter att en match laddats, innan nedsläpp. Nu lyser den stadigt redan när matchen är laddad, och ett tryck före nedsläpp startar Powerbreak. Medan klockan går är knappen grå och spärrad som tidigare.
+
 ## 1.7.17 (2026-12-18)
 - Klocka (1.8.36): Flyttade knappen 'Skicka match till moduler' (med bekräftelse) in i Kommunikationstest-rutan och tog bort extra 'Ladda match'-knapp längst ner.
 - Lås klocka: Halvtransparent svart bakgrund med lätt oskärpa på Klocka och låsta moduler så bakgrunden skymtar igenom.

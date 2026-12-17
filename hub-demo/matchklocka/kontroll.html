@@ -153,8 +153,8 @@ h2.th{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 <div id="relbox" hidden></div><div class="box" id="t0"></div><div class="box" id="t1"></div>
 </div>
 <div class="box full"><h2>Match (swehockey)</h2><div id="srcm" style="color:#FFB000;font-size:14px;margin:2px 0 6px"></div><div id="presetm" style="color:#bbb;font-size:14px;margin:0 0 8px"></div><div class="mrow"><b style="color:#fff">Matchstart (klockslag)</b><span><input id="mst" style="width:80px;font-size:18px;font-weight:700" placeholder="19:00"></span><button id="preb" style="font-weight:800">Starta nedräkning</button><span id="prem" style="color:#bbb"></span></div><div class="mrow tnname"><span>Lagnamn hemma</span><span class="tnrow"><input class="w" style="width:240px;font-size:20px" id="nm0" value="" placeholder="Hemma" onchange="MK.state.home=this.value.trim()||MK.state.home;MK.save()"><button id="nmr0" title="Återställ till swehockey-namnet" onclick="if((MK.state.swName||[])[0]){MK.state.home=MK.state.swName[0];MK.save()}">↺</button><label class="sm">Kort (TV) <input id="ab0" maxlength="4" style="width:70px;text-transform:uppercase" onchange="MK.state.short=MK.state.short||['',''];MK.state.short[0]=this.value.trim().toUpperCase();MK.save()"></label></span></div>
-<div class="mrow"><span>Hemmalogga</span><span><button id="lgb0">Ladda upp</button><input type="file" id="lgf0" accept="image/png,image/jpeg,image/svg+xml" hidden></span><button id="lgx0">Återställ</button><span><img id="lgp0" alt="" style="height:36px;vertical-align:middle" hidden> <span id="lgm0" style="color:#bbb;font-size:13px"></span></span></div><div class="mrow tnname"><span>Lagnamn borta</span><span class="tnrow"><input class="w" style="width:240px;font-size:20px" id="nm1" value="" placeholder="Borta" onchange="MK.state.away=this.value.trim()||MK.state.away;MK.save()"><button id="nmr1" title="Återställ till swehockey-namnet" onclick="if((MK.state.swName||[])[1]){MK.state.away=MK.state.swName[1];MK.save()}">↺</button><label class="sm">Kort (TV) <input id="ab1" maxlength="4" style="width:70px;text-transform:uppercase" onchange="MK.state.short=MK.state.short||['',''];MK.state.short[1]=this.value.trim().toUpperCase();MK.save()"></label></span></div>
-<div class="mrow"><span>Bortalogga</span><span><button id="lgb1">Ladda upp</button><input type="file" id="lgf1" accept="image/png,image/jpeg,image/svg+xml" hidden></span><button id="lgx1">Ta bort</button><span><img id="lgp1" alt="" style="height:36px;vertical-align:middle" hidden> <span id="lgm1" style="color:#bbb;font-size:13px"></span></span></div></div>
+<div class="mrow"><span>Hemmalogo</span><span><button id="lgb0">Ladda upp</button><input type="file" id="lgf0" accept="image/png,image/jpeg,image/svg+xml" hidden></span><button id="lgx0">Återställ</button><span><img id="lgp0" alt="" style="height:36px;vertical-align:middle" hidden> <span id="lgm0" style="color:#bbb;font-size:13px"></span></span></div><div class="mrow tnname"><span>Lagnamn borta</span><span class="tnrow"><input class="w" style="width:240px;font-size:20px" id="nm1" value="" placeholder="Borta" onchange="MK.state.away=this.value.trim()||MK.state.away;MK.save()"><button id="nmr1" title="Återställ till swehockey-namnet" onclick="if((MK.state.swName||[])[1]){MK.state.away=MK.state.swName[1];MK.save()}">↺</button><label class="sm">Kort (TV) <input id="ab1" maxlength="4" style="width:70px;text-transform:uppercase" onchange="MK.state.short=MK.state.short||['',''];MK.state.short[1]=this.value.trim().toUpperCase();MK.save()"></label></span></div>
+<div class="mrow"><span>Bortalogo</span><span><button id="lgb1">Ladda upp</button><input type="file" id="lgf1" accept="image/png,image/jpeg,image/svg+xml" hidden></span><button id="lgx1">Ta bort</button><span><img id="lgp1" alt="" style="height:36px;vertical-align:middle" hidden> <span id="lgm1" style="color:#bbb;font-size:13px"></span></span></div></div>
 <div class="box full" id="next" style="text-align:center;font-size:28px;font-weight:900;color:#FFB000"></div>
 <div class="box full"><h2>Inställningar</h2>
 <details class="fold sgrp"><summary>Matchtider</summary><div class="srow"><span>Förinställning</span><select id="pre" onchange="this.value&&this.value!=='__custom'&&MK.preset(this.value)"><option value="">– välj –</option><option value="__custom" hidden>Anpassad (ändrade tider)</option></select><span></span></div><div class="srow"><span>Antal perioder</span><span class="dirseg" role="radiogroup" id="nPer" aria-label="Antal perioder"><button type="button" role="radio" data-v="1">1</button><button type="button" role="radio" data-v="2">2</button><button type="button" role="radio" data-v="3">3</button></span><span></span></div><div class="srow"><span>Periodlängd</span><input id="lP" type="number" step="any"><span>min</span></div><div class="srow"><span>Paus</span><input id="lPAUS" type="number" step="any"><span>min</span></div><div class="srow"><span>Övertid (OT)</span><input id="lOT" type="number" step="any"><span>min</span></div><div class="srow"><span>Antal förlängningar</span><span class="dirseg" role="radiogroup" id="nOT" aria-label="Antal förlängningar"><button type="button" role="radio" data-v="0">0</button><button type="button" role="radio" data-v="1">1</button><button type="button" role="radio" data-v="inf">1+</button></span><span></span></div></details>
@@ -446,7 +446,7 @@ addEventListener('keydown',e=>{if((e.key==='b'||e.key==='B')&&!e.target.matches(
  document.querySelectorAll(SEL).forEach(el=>{if(el.maxLength>0&&el.maxLength<6)el.maxLength=6});})();</script>
 <script>(()=>{const f=()=>{let m=0;document.querySelectorAll(".mrow>:first-child,.srow>span:first-child").forEach(e=>{const r=document.createRange();r.selectNodeContents(e);m=Math.max(m,r.getBoundingClientRect().width)});if(m)document.documentElement.style.setProperty("--lw",Math.ceil(m+18)+"px")};addEventListener("load",f);addEventListener("resize",f);document.fonts&&document.fonts.ready.then(f)})()</script><script>(()=>{const K=['homeLogo','awayLogo'],PIT=document.getElementById('hL0').getAttribute('src');window.PITLOGO=PIT;
 [0,1].forEach(t=>{const f=$('lgf'+t),p=$('lgp'+t),m=$('lgm'+t),x=$('lgx'+t);
-const show=()=>{const own=MK.state[K[t]],d=own||(t?'':PIT);if(p.src!==d)p.src=d;p.hidden=!d;x.disabled=!own;m.textContent=own?'':(t?'ingen logga':'standard (Piteå)')};
+const show=()=>{const own=MK.state[K[t]],d=own||(t?'':PIT);if(p.src!==d)p.src=d;p.hidden=!d;x.disabled=!own;m.textContent=own?'':(t?'ingen logo':'standard (Piteå)')};
 $('lgb'+t).onclick=()=>f.click();x.onclick=()=>{delete MK.state[K[t]];MK.save()};
 f.onchange=()=>{const fl=f.files[0];if(!fl)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const H=240,nh=im.naturalHeight||H,nw=im.naturalWidth||H,sc=Math.min(1,H/nh),w=Math.max(1,Math.round(nw*sc)),h=Math.max(1,Math.round(nh*sc));const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);MK.state[K[t]]=c.toDataURL('image/png');MK.save();f.value=''};im.onerror=()=>{m.textContent='Kunde inte läsa bilden'};im.src=r.result};r.readAsDataURL(fl)};
 MK.on(show);show()})})()</script><script>(()=>{const F=ms=>MK.fmtUp(Math.max(0,ms));
@@ -879,10 +879,10 @@ window.KLOCK={lock,locked,openDlg};
 })();
 </script>
 
-<script>/* HOC-124: Lagloggor i Klocka. Saknar ett lag logga (och hubben har ingen sparad) visas "Saknar logga för …" i #topban med "Sök logga" och ×.
-   "Sök logga" frågar hubben (/api/logo-suggest), visar förslagen på mörk jumbotron-yta + rutmönster (syns om loggan är transparent) och "Använd logga"
-   sparar loggan i hubben (/api/logo-save) och lägger in den i matchläget (homeLogo/awayLogo), så att alla skärmar får den via LAN-synken.
-   Sparade loggor hämtas automatiskt från hubben (/api/logo) när ett lag saknar logga – fungerar offline. Utan hubb (demo/fristående) visas ingen banner. */
+<script>/* HOC-124: Laglogos i Klocka. Saknar ett lag logo (och hubben har ingen sparad) visas "Saknar logo för …" i #topban med "Sök logo" och ×.
+   "Sök logo" frågar hubben (/api/logo-suggest), visar förslagen på mörk jumbotron-yta + rutmönster (syns om logon är transparent) och "Använd logo"
+   sparar logon i hubben (/api/logo-save) och lägger in den i matchläget (homeLogo/awayLogo), så att alla skärmar får den via LAN-synken.
+   Sparade logos hämtas automatiskt från hubben (/api/logo) när ett lag saknar logo – fungerar offline. Utan hubb (demo/fristående) visas ingen banner. */
 (()=>{
 const $=id=>document.getElementById(id),K=['homeLogo','awayLogo'],GENERIC=/^(motståndare|hemma|borta|hemmalag|bortalag|gäster|gästerna)?$/i;
 const DK='klocka_logo_dismiss_v1',FK='klocka_logo_for_v1';
@@ -914,11 +914,11 @@ const st=document.createElement('style');st.textContent=[
 '.lgTile button.ok{width:100%}','#lgFoot{display:flex;justify-content:flex-end;margin-top:14px}'].join('');
 document.head.appendChild(st);
 const bans=[0,1].map(t=>{const b=document.createElement('div');b.className='lgBan';b.id='lgBan'+t;b.hidden=true;b.setAttribute('role','status');
- b.innerHTML='<span class="lgTx"></span><button type="button" class="lgGo">Sök logga</button><button type="button" class="lgX" aria-label="Dölj" title="Dölj">\u00d7</button>';
+ b.innerHTML='<span class="lgTx"></span><button type="button" class="lgGo">Sök logo</button><button type="button" class="lgX" aria-label="Dölj" title="Dölj">\u00d7</button>';
  b.querySelector('.lgGo').onclick=()=>openDlg(t);b.querySelector('.lgX').onclick=()=>{if(missing[t])dis.add(missing[t]);saveDis();render()};
  const tb=$('topban');if(tb)tb.appendChild(b);else{const m=document.querySelector('main')||document.body;m.insertBefore(b,m.firstChild)}return b});
 const dlg=document.createElement('div');dlg.id='lgDlg';dlg.hidden=true;
-dlg.innerHTML='<div class="lgd" role="dialog" aria-modal="true" aria-labelledby="lgT"><h2 id="lgT">Sök logga</h2><div class="lgRow"><input id="lgQ" type="text" autocomplete="off" aria-label="Lagnamn"><button type="button" id="lgSearch">Sök</button></div><div id="lgSt" aria-live="polite"></div><div id="lgGrid"></div><div id="lgFoot"><button type="button" id="lgClose">Stäng</button></div></div>';
+dlg.innerHTML='<div class="lgd" role="dialog" aria-modal="true" aria-labelledby="lgT"><h2 id="lgT">Sök logo</h2><div class="lgRow"><input id="lgQ" type="text" autocomplete="off" aria-label="Lagnamn"><button type="button" id="lgSearch">Sök</button></div><div id="lgSt" aria-live="polite"></div><div id="lgGrid"></div><div id="lgFoot"><button type="button" id="lgClose">Stäng</button></div></div>';
 document.body.appendChild(dlg);
 let cur=null;
 const nameOf=t=>{const s=MK.state;return String((t?s.away:s.home)||'').trim()};
@@ -929,30 +929,30 @@ let busy=false,last='';
 async function check(force){if(busy)return;busy=true;try{
  for(const t of [0,1]){const name=nameOf(t);if(!name||GENERIC.test(name)){missing[t]=null;continue}
   const s=MK.state,own=s[K[t]],f=getFor()[t];
-  if(own&&f&&f.sig===sig(own)&&f.name!==name){delete s[K[t]];MK.save();setFor(t,null)}/* automatiskt satt logga för ett annat lag */
+  if(own&&f&&f.sig===sig(own)&&f.name!==name){delete s[K[t]];MK.save();setFor(t,null)}/* automatiskt satt logo för ett annat lag */
   const has=!!s[K[t]]||(t===0&&/pite/i.test(name));if(has){missing[t]=null;continue}
   let j=null;try{j=await api('/api/logo?team='+encodeURIComponent(name));hub=true}catch(e){hub=false}
   if(j&&j.found){try{if(await apply(t,name,j.url))continue}catch(e){}}
   missing[t]=hub?name:null}
 }finally{busy=false;render()}}
-function render(){[0,1].forEach(t=>{const b=bans[t],n=missing[t],show=!!n&&!dis.has(n);if(show){const tx='Saknar logga för '+n;const e=b.querySelector('.lgTx');if(e.textContent!==tx)e.textContent=tx}if(b.hidden===show)b.hidden=!show})}
+function render(){[0,1].forEach(t=>{const b=bans[t],n=missing[t],show=!!n&&!dis.has(n);if(show){const tx='Saknar logo för '+n;const e=b.querySelector('.lgTx');if(e.textContent!==tx)e.textContent=tx}if(b.hidden===show)b.hidden=!show})}
 function setSt(html,cls){const e=$('lgSt');e.className=cls||'';e.innerHTML=html}
-async function search(){const q=$('lgQ').value.trim();if(!q)return;const g=$('lgGrid');g.innerHTML='';setSt('<span class="lgSpin"></span> Söker loggor för '+esc(q)+' online…');
+async function search(){const q=$('lgQ').value.trim();if(!q)return;const g=$('lgGrid');g.innerHTML='';setSt('<span class="lgSpin"></span> Söker logos för '+esc(q)+' online…');
  let j;try{j=await api('/api/logo-suggest?team='+encodeURIComponent(q))}catch(e){setSt('Loggsökningen fungerar inte i demoläget eller fristående.','err');return}
  if(!j||!j.ok){setSt(esc((j&&j.error)||'Sökningen misslyckades'),'err');return}
  if(j.disabled){setSt('Onlinesökning är avstängd.','err');return}
- if(!j.candidates.length){setSt(j.offline?'Ingen internetanslutning just nu – försök igen senare eller ladda upp loggan under Match.':'Hittade ingen logga för '+esc(q)+'. Prova ett annat namn eller ladda upp loggan under Match.','err');return}
- setSt(j.candidates.length+' förslag för '+esc(q)+'. Välj den logga som ska användas.');
+ if(!j.candidates.length){setSt(j.offline?'Ingen internetanslutning just nu – försök igen senare eller ladda upp logon under Match.':'Hittade ingen logo för '+esc(q)+'. Prova ett annat namn eller ladda upp logon under Match.','err');return}
+ setSt(j.candidates.length+' förslag för '+esc(q)+'. Välj den logo som ska användas.');
  j.candidates.forEach(c=>{const d=document.createElement('div');d.className='lgTile';
-  d.innerHTML='<div class="lgPrev"><img alt="" src="'+esc(c.previewUrl)+'"><div class="lgChk" title="Rutmönster: syns rutorna igenom är loggan transparent"><img alt="" src="'+esc(c.previewUrl)+'"></div></div><div class="lgMeta"><b>'+esc(c.title||'')+'</b><br>'+esc(c.source)+(c.width?' · '+c.width+'×'+c.height:'')+' · '+esc(String(c.mime||'').replace('image/','').toUpperCase())+'</div><button type="button" class="ok">Använd logga</button>';
+  d.innerHTML='<div class="lgPrev"><img alt="" src="'+esc(c.previewUrl)+'"><div class="lgChk" title="Rutmönster: syns rutorna igenom är logon transparent"><img alt="" src="'+esc(c.previewUrl)+'"></div></div><div class="lgMeta"><b>'+esc(c.title||'')+'</b><br>'+esc(c.source)+(c.width?' · '+c.width+'×'+c.height:'')+' · '+esc(String(c.mime||'').replace('image/','').toUpperCase())+'</div><button type="button" class="ok">Använd logo</button>';
   d.querySelector('button').onclick=()=>use(c,d.querySelector('button'));g.appendChild(d)})}
 async function use(c,btn){if(cur==null)return;const t=cur.t,team=cur.team;btn.disabled=true;btn.textContent='Sparar…';
  try{const j=await api('/api/logo-save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({team,id:c.id})});
   if(!j.ok)throw new Error(j.error||'Kunde inte spara');
   await apply(t,team,j.url);dis.delete(team);saveDis();missing[t]=null;render();
-  setSt('Sparad – loggan för '+esc(team)+' används nu på alla skärmar.','okk');setTimeout(closeDlg,900)}
- catch(e){btn.disabled=false;btn.textContent='Använd logga';setSt(esc(e.message||e),'err')}}
-function openDlg(t){const team=missing[t]||nameOf(t);cur={t,team};$('lgT').textContent='Sök logga – '+team;$('lgQ').value=team;$('lgGrid').innerHTML='';dlg.hidden=false;search()}
+  setSt('Sparad – logon för '+esc(team)+' används nu på alla skärmar.','okk');setTimeout(closeDlg,900)}
+ catch(e){btn.disabled=false;btn.textContent='Använd logo';setSt(esc(e.message||e),'err')}}
+function openDlg(t){const team=missing[t]||nameOf(t);cur={t,team};$('lgT').textContent='Sök logo – '+team;$('lgQ').value=team;$('lgGrid').innerHTML='';dlg.hidden=false;search()}
 function closeDlg(){dlg.hidden=true;cur=null}
 $('lgClose').onclick=closeDlg;$('lgSearch').onclick=search;dlg.addEventListener('mousedown',e=>{if(e.target===dlg)closeDlg()});
 $('lgQ').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();search()}});

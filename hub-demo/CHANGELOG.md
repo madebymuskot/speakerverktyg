@@ -10,6 +10,9 @@ Svensk, löpande historik för hubbens utgåvor och varje modul. Varje versionsh
 
 ## Hubb
 
+### 1.7.5 – 17 december 2026
+Hubb 1.7.5: HOC-113. Klocka 1.8.27 – kortare knapptexter i Inställningar: Antal förlängningar heter nu 0, 1 och 1+ (tidigare Ingen, 1 och Tills mål), och SOG → Skott på tavlan heter Match och Period (tidigare Matchens (totalt) och Per period). Värdena och funktionen är desamma.
+
 ### 1.7.4 – 17 december 2026
 Hubb 1.7.4: HOC-113. Klocka 1.8.26 – i Inställningar väljs Antal perioder (1, 2, 3), Antal förlängningar (Ingen, 1, Tills mål) och SOG (Matchens (totalt), Per period) med samma knappar som Klockans riktning, där det valda är markerat. Informationstexterna under SOG är borttagna.
 
@@ -47,6 +50,9 @@ Hubbens riktiga källa är synkad med sajten och installerad på Macen: Klocka 1
 Första utgåvan med synliga versionsnummer på alla moduler, rapport till admin när en enhet ansluter, och en gemensam versionshistorik. Hubben innehåller Klocka, Speaker, På isen, Skott och tekning, Zon och innehav, OVR Rapport, visningsskärmar, admin och serverskärm i det skick de hade den 2 december 2026.
 
 ## Moduler
+
+### Klocka v1.8.27 – 17 december 2026
+Inställningar: kortare knapptexter. Antal förlängningar har knapparna 0, 1 och 1+ i stället för Ingen, 1 och Tills mål (0 = ingen förlängning, 1+ = obegränsat tills mål). SOG → Skott på tavlan har Match och Period i stället för Matchens (totalt) och Per period. Värdena (0, 1, 'inf' respektive match/per) och funktionen är oförändrade.
 
 ### Klocka v1.8.26 – 17 december 2026
 Inställningar: Antal perioder, Antal förlängningar och SOG väljs med samma knapprad som Klockans riktning, och det valda är markerat (gult kantstreck). Antal perioder har knapparna 1, 2 och 3 (standard 3). Antal förlängningar har Ingen (0), 1 (standard) och Tills mål (obegränsat, som tidigare). SOG har Matchens (totalt) och Per period. Förklaringstexten under SOG och raden 'Tavlan visar nu' är borttagna, så SOG ser lika rent ut som Klockans riktning. Valen sparas och delas via hubben som tidigare, och markeringen följer med vid omladdning och när en annan modul ändrar valet. Periodflödet och förlängningarna fungerar som tidigare (Tills mål ger ÖT1, ÖT2 … och ett mål i förlängningen avslutar inte matchen automatiskt).

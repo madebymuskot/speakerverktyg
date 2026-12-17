@@ -1,6 +1,11 @@
 {
   "hub": [
     {
+      "v": "1.7.5",
+      "date": "2026-12-17",
+      "text": "Hubb 1.7.5: HOC-113. Klocka 1.8.27 – kortare knapptexter i Inställningar: Antal förlängningar heter nu 0, 1 och 1+ (tidigare Ingen, 1 och Tills mål), och SOG → Skott på tavlan heter Match och Period (tidigare Matchens (totalt) och Per period). Värdena och funktionen är desamma."
+    },
+    {
       "v": "1.7.4",
       "date": "2026-12-17",
       "text": "Hubb 1.7.4: HOC-113. Klocka 1.8.26 – i Inställningar väljs Antal perioder (1, 2, 3), Antal förlängningar (Ingen, 1, Tills mål) och SOG (Matchens (totalt), Per period) med samma knappar som Klockans riktning, där det valda är markerat. Informationstexterna under SOG är borttagna."
@@ -63,6 +68,7 @@
   ],
   "modules": {
     "klocka": [
+      { "v": "1.8.27", "date": "2026-12-17", "text": "Inställningar: kortare knapptexter. Antal förlängningar har knapparna 0, 1 och 1+ i stället för Ingen, 1 och Tills mål (0 = ingen förlängning, 1+ = obegränsat tills mål). SOG → Skott på tavlan har Match och Period i stället för Matchens (totalt) och Per period. Värdena (0, 1, 'inf' respektive match/per) och funktionen är oförändrade." },
       { "v": "1.8.26", "date": "2026-12-17", "text": "Inställningar: Antal perioder, Antal förlängningar och SOG väljs med samma knapprad som Klockans riktning, och det valda är markerat (gult kantstreck). Antal perioder har knapparna 1, 2 och 3 (standard 3). Antal förlängningar har Ingen (0), 1 (standard) och Tills mål (obegränsat, som tidigare). SOG har Matchens (totalt) och Per period. Förklaringstexten under SOG och raden 'Tavlan visar nu' är borttagna, så SOG ser lika rent ut som Klockans riktning. Valen sparas och delas via hubben som tidigare, och markeringen följer med vid omladdning och när en annan modul ändrar valet. Periodflödet och förlängningarna fungerar som tidigare (Tills mål ger ÖT1, ÖT2 … och ett mål i förlängningen avslutar inte matchen automatiskt)." },
       { "v": "1.8.25", "date": "2026-12-17", "text": "Krysset ✕ (Ta bort utvisningen) på utvisningskortet visas grått för 5-minutersutvisningar: 5 min och båda delarna av 5+20. Klickar man på det frågar Klocka i samma ruta som kvittningsrutan: \"Vill du verkligen ta bort utvisningen? En 5-minutersutvisning ligger kvar oavsett mål.\" med Avbryt och Ta bort. Avbryt (eller Esc) ändrar inget. Ta bort tar bort utvisningen (eller den delen av 5+20), som krysset gjorde direkt tidigare. 2-minutersutvisningar tas bort direkt som tidigare." },
       { "v": "1.8.24", "date": "2026-12-16", "text": "Inställningar → Matchtider: Antal perioder (1–5, standard 3) och Antal förlängningar (0 – ingen förlängning, 1–5, Obegränsat – tills mål), bredvid längden för Övertid (OT). Periodflödet, pauserna, slutet av matchen och Tvinga period följer antalet. Förlängningar heter ÖT1, ÖT2 …" },

@@ -35,11 +35,11 @@ a{color:#6db3ff}
 <div class="sub" style="margin-top:6px">I demoläget sparas PIN-koden i den här webbläsaren. Om ingen PIN-kod är sparad gäller standard 1234.</div></div>
 
 <!-- HOC-124: Lagloggor -->
-<div class="card" id="lagLogoCard"><h2>Lagloggor <span class="sub">(sök klubbloggor online, godkänn med ett klick – sparas i hubben och fungerar sedan offline på alla skärmar)</span></h2>
+<div class="card" id="lagLogoCard"><h2>Lagloggor <span class="sub">(sök klubbloggor online, godkänn med ett klick – sparas lokalt och fungerar offline på alla skärmar)</span></h2>
 <div class="row" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><label for="llTeam">Lag</label> <input id="llTeam" type="text" autocomplete="off" placeholder="t.ex. Kiruna IF" style="font-size:18px;width:240px;padding:6px 10px"> <span id="llMatch"></span> <button type="button" id="llSearch">Sök logga online</button></div>
 <div id="llSt" class="sub" aria-live="polite" style="margin:8px 0;min-height:20px;display:flex;align-items:center;gap:8px"></div>
 <div id="llGrid" class="llgrid"></div>
-<h3 style="margin:14px 0 6px;font-size:16px">Sparade loggor i hubben</h3>
+<h3 style="margin:14px 0 6px;font-size:16px">Sparade lag</h3>
 <div id="llSaved" class="llgrid"><span class="sub">laddar…</span></div></div>
 
 <div class="sub noprint" style="margin:-4px 2px 8px">Systemdiagnostiken (Kör diagnostik) finns på <a href="server.html">serverskärmen</a>. Resultaten loggas här med typ diagnostik.</div>
@@ -230,24 +230,24 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){retur
 function api(p,o){return fetch(p,Object.assign({cache:'no-store'},o||{})).then(function(r){if(r.status===401){location.reload();throw new Error('PIN krävs')}if(!/json/.test(r.headers.get('content-type')||''))throw new Error('nohub');return r.json()})}
 function st(h,c){var e=$('llSt');e.style.color=c==='err'?'#FF8A8E':c==='ok'?'#7fe39a':'';e.innerHTML=h}
 function tile(img,meta,btn){return '<div class="lltile"><div class="llprev"><img alt="" src="'+esc(img)+'"><div class="llchk"><img alt="" src="'+esc(img)+'"></div></div><div class="llmeta">'+meta+'</div>'+btn+'</div>'}
-function loadSaved(){if(DEMO){$('llSaved').innerHTML='<span class="sub">Demoläge: loggor sparas bara i den riktiga hubben.</span>';return}
+function loadSaved(){if(DEMO){$('llSaved').innerHTML='<span class="sub">Demoläge: sparade loggor visas bara i det riktiga systemet.</span>';return}
  api('/api/logos/custom').then(function(j){var it=(j&&j.items)||[];if(!it.length){$('llSaved').innerHTML='<span class="sub">Inga sparade loggor än.</span>';return}
   $('llSaved').innerHTML=it.map(function(x){return tile(x.url,'<b>'+esc(x.team)+'</b><br>'+esc(x.source||'')+' · '+new Date(x.saved).toLocaleDateString('sv-SE'),'<button type="button" class="lldel" data-team="'+esc(x.team)+'">Ta bort</button>')}).join('')})
  .catch(function(){$('llSaved').innerHTML='<span class="sub">Kunde inte nå hubben.</span>'})}
 $('llSaved').addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.lldel');if(!b)return;var t=b.getAttribute('data-team');if(!confirm('Ta bort loggan för '+t+'?'))return;
- api('/api/logo-custom?team='+encodeURIComponent(t),{method:'DELETE'}).then(function(j){st(j.ok?'Loggan för '+esc(t)+' är borttagen.':'Kunde inte ta bort.',j.ok?'ok':'err');loadSaved()}).catch(function(){st('Kunde inte nå hubben.','err')})});
+ api('/api/logo-custom?team='+encodeURIComponent(t),{method:'DELETE'}).then(function(j){st(j.ok?'Loggan för '+esc(t)+' är borttagen.':'Kunde inte ta bort.',j.ok?'ok':'err');loadSaved()}).catch(function(){st('Kunde inte få kontakt – försök igen.','err')})});
 var found=[];
 function search(){var q=$('llTeam').value.trim();if(!q){st('Skriv ett lagnamn.','err');return}$('llGrid').innerHTML='';
- if(DEMO){st('Demoläge: onlinesökning av loggor kräver den riktiga hubben.','err');return}
+ if(DEMO){st('Demoläge: onlinesökning av loggor finns bara i det riktiga systemet.','err');return}
  st('<span class="llspin"></span> Söker loggor för '+esc(q)+' online…');
  api('/api/logo-suggest?team='+encodeURIComponent(q)).then(function(j){if(!j.ok){st(esc(j.error||'Sökningen misslyckades'),'err');return}
-  if(j.disabled){st('Onlinesökning är avstängd i hubben (logoLookup).','err');return}
-  if(!j.candidates.length){st(j.offline?'Hubben når inte internet just nu.':'Hittade ingen logga för '+esc(q)+'.','err');return}
+  if(j.disabled){st('Onlinesökning är avstängd.','err');return}
+  if(!j.candidates.length){st(j.offline?'Ingen internetanslutning just nu.':'Hittade ingen logga för '+esc(q)+'.','err');return}
   found=j.candidates;st(found.length+' förslag för '+esc(q)+'. Välj den logga som ska användas.');
   $('llGrid').innerHTML=found.map(function(c,i){return tile(c.previewUrl,'<b>'+esc(c.title)+'</b><br>'+esc(c.source)+(c.width?' · '+c.width+'×'+c.height:''),'<button type="button" class="lluse" data-i="'+i+'" data-team="'+esc(q)+'">Använd logga</button>')}).join('')})
- .catch(function(e){st(e.message==='nohub'?'Loggsökningen kräver hubben.':'Kunde inte nå hubben.','err')})}
+ .catch(function(e){st(e.message==='nohub'?'Onlinesökning av loggor fungerar inte i demoläget.':'Kunde inte få kontakt – försök igen.','err')})}
 $('llGrid').addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.lluse');if(!b)return;var c=found[+b.getAttribute('data-i')],t=b.getAttribute('data-team');b.disabled=true;b.textContent='Sparar…';
- api('/api/logo-save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({team:t,id:c.id})}).then(function(j){if(!j.ok)throw new Error(j.error||'Kunde inte spara');st('Sparad: loggan för '+esc(t)+' finns nu i hubben och används av Klocka och alla skärmar.','ok');$('llGrid').innerHTML='';loadSaved()})
+ api('/api/logo-save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({team:t,id:c.id})}).then(function(j){if(!j.ok)throw new Error(j.error||'Kunde inte spara');st('Sparad: loggan för '+esc(t)+' används nu i Klocka och på alla skärmar.','ok');$('llGrid').innerHTML='';loadSaved()})
  .catch(function(err){b.disabled=false;b.textContent='Använd logga';st(esc(err.message||err),'err')})});
 $('llSearch').onclick=search;$('llTeam').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();search()}});
 var lastM='';setInterval(function(){var m=window.S&&S.d&&S.d.klocka&&S.d.klocka.match||'';if(m===lastM)return;lastM=m;var p=m?m.split(/\s+[–-]\s+/):[];

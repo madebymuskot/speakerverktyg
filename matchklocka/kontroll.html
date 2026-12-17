@@ -705,10 +705,10 @@ async function check(force){if(busy)return;busy=true;try{
 function render(){[0,1].forEach(t=>{const b=bans[t],n=missing[t],show=!!n&&!dis.has(n);if(show){const tx='Saknar logga för '+n;const e=b.querySelector('.lgTx');if(e.textContent!==tx)e.textContent=tx}if(b.hidden===show)b.hidden=!show})}
 function setSt(html,cls){const e=$('lgSt');e.className=cls||'';e.innerHTML=html}
 async function search(){const q=$('lgQ').value.trim();if(!q)return;const g=$('lgGrid');g.innerHTML='';setSt('<span class="lgSpin"></span> Söker loggor för '+esc(q)+' online…');
- let j;try{j=await api('/api/logo-suggest?team='+encodeURIComponent(q))}catch(e){setSt('Loggsökningen kräver hubben (finns inte i demoläget eller fristående).','err');return}
+ let j;try{j=await api('/api/logo-suggest?team='+encodeURIComponent(q))}catch(e){setSt('Loggsökningen fungerar inte i demoläget eller fristående.','err');return}
  if(!j||!j.ok){setSt(esc((j&&j.error)||'Sökningen misslyckades'),'err');return}
- if(j.disabled){setSt('Onlinesökning är avstängd i hubben.','err');return}
- if(!j.candidates.length){setSt(j.offline?'Hubben når inte internet just nu – försök igen senare eller ladda upp loggan under Match.':'Hittade ingen logga för '+esc(q)+'. Prova ett annat namn eller ladda upp loggan under Match.','err');return}
+ if(j.disabled){setSt('Onlinesökning är avstängd.','err');return}
+ if(!j.candidates.length){setSt(j.offline?'Ingen internetanslutning just nu – försök igen senare eller ladda upp loggan under Match.':'Hittade ingen logga för '+esc(q)+'. Prova ett annat namn eller ladda upp loggan under Match.','err');return}
  setSt(j.candidates.length+' förslag för '+esc(q)+'. Välj den logga som ska användas.');
  j.candidates.forEach(c=>{const d=document.createElement('div');d.className='lgTile';
   d.innerHTML='<div class="lgPrev"><img alt="" src="'+esc(c.previewUrl)+'"><div class="lgChk" title="Rutmönster: syns rutorna igenom är loggan transparent"><img alt="" src="'+esc(c.previewUrl)+'"></div></div><div class="lgMeta"><b>'+esc(c.title||'')+'</b><br>'+esc(c.source)+(c.width?' · '+c.width+'×'+c.height:'')+' · '+esc(String(c.mime||'').replace('image/','').toUpperCase())+'</div><button type="button" class="ok">Använd logga</button>';
@@ -717,7 +717,7 @@ async function use(c,btn){if(cur==null)return;const t=cur.t,team=cur.team;btn.di
  try{const j=await api('/api/logo-save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({team,id:c.id})});
   if(!j.ok)throw new Error(j.error||'Kunde inte spara');
   await apply(t,team,j.url);dis.delete(team);saveDis();missing[t]=null;render();
-  setSt('Sparad i hubben – loggan för '+esc(team)+' används nu på alla skärmar.','okk');setTimeout(closeDlg,900)}
+  setSt('Sparad – loggan för '+esc(team)+' används nu på alla skärmar.','okk');setTimeout(closeDlg,900)}
  catch(e){btn.disabled=false;btn.textContent='Använd logga';setSt(esc(e.message||e),'err')}}
 function openDlg(t){const team=missing[t]||nameOf(t);cur={t,team};$('lgT').textContent='Sök logga – '+team;$('lgQ').value=team;$('lgGrid').innerHTML='';dlg.hidden=false;search()}
 function closeDlg(){dlg.hidden=true;cur=null}

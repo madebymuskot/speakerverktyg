@@ -1,17 +1,17 @@
 {
-  "hub": "1.7.16",
+  "hub": "1.7.17",
   "modules": {
     "klocka": {
       "name": "Klocka",
-      "v": "1.8.35"
+      "v": "1.8.36"
     },
     "speaker": {
       "name": "Speaker",
-      "v": "1.9.4"
+      "v": "1.9.5"
     },
     "speaker-fristaende": {
       "name": "Speaker fristående",
-      "v": "1.9.1"
+      "v": "1.9.2"
     },
     "kommentator": {
       "name": "Kommentator",
@@ -31,7 +31,7 @@
     },
     "ovr": {
       "name": "OVR Rapport",
-      "v": "1.6"
+      "v": "1.7"
     },
     "resolume": {
       "name": "Resolume",

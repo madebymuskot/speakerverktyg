@@ -152,7 +152,7 @@ MK.addPen=(t,nr,type,coin)=>{const P=MK.parsePen(type);if(!P)return false;MK.com
   for(const[m,kind]of P.custom!=null?[[P.custom/60000,'maj']]:(MK.PENTYPES[type]||[[+type,'min']])){const p={id:s.pid++,nr,min:m,kind,left:m*60000,coin:!!coin&&kind!=='mis'&&kind!=='gm',after:prev,lbl:type};
     if(P.custom!=null)p.custom=1;
     if(prev){const i=s.pens[t].findIndex(q=>q.id===prev);s.pens[t].splice(i+1,0,p)}else s.pens[t].push(p);ids.push(p.id);prev=p.id}
-  const PM={'2':2,'2+2':4,'5':5,'10':10,'2+10':12,'5+20':25};MK.evAdd(s,{typ:'Utvisning',t,nr:String(nr||'').replace(/\?/g,''),lbl:type,min:P.custom!=null?P.custom/60000:(PM[type]||+type||null),pids:ids,coin:!!coin});MK.save();return true};
+  const PM={'2':2,'2+2':4,'5':5,'10':10,'2+10':12,'5+20':25};MK.evAdd(s,{typ:'Utvisning',t,nr:String(nr||'').replace(/\?/g,''),lbl:type,min:P.custom!=null?P.custom/60000:(PM[type]||+type||null),pids:ids,coin:!!coin,coinPids:coin?ids.slice():[]});MK.save();return true};
 MK.noteDel=(t,id)=>{const s=MK.state;s.dels=(s.dels||[]).concat(t+':'+id).slice(-30)};
 MK.delPen=(t,id)=>{MK.commit();MK.state.recall=null;MK.noteDel(t,id);{const s=MK.state,p0=s.pens[t].find(p=>p.id===id),e=(s.ev||[]).find(e=>e.pids&&e.pids.includes(id)&&!e.del&&!e.end);let marked=false;if(e&&e.pids.every(i=>{const p=s.pens[t].find(q=>q.id===i);return !p||p.left>=MK.fullLen(p)})){e.del=1;e.delTs=Date.now();marked=true}
 // Klocka v1.8.4: Ångra återställer ALLA utvisningar som laget fått kryssade under den pågående avblåsningen (inte bara den senaste).
@@ -315,7 +315,7 @@ MK.release=(t,id)=>MK.delPen(t,id);
 MK.setCoin=(t,id,on)=>{MK.commit();const s=MK.state,p=s.pens[t].find(p=>p.id===id);if(!p)return;s.recall=null;
  p.coin=!!on&&p.kind!=='mis'&&p.kind!=='gm';if(!p.coin&&p.done){p.done=false}s.pens[t]=s.pens[t].filter(q=>q.left>0||q.kind==='gm'||q.done);
  // Spegla kvittningen på händelsen (s.ev) så att Domarskärmen/rapporter ser den även när straffet senare släpps ut/tas bort
- (s.ev||[]).forEach(e=>{if(e.typ==='Utvisning'&&e.t===t&&e.pids&&e.pids.includes(id))e.coin=e.pids.some(i=>{const q=s.pens[t].find(x=>x.id===i);return q&&q.coin})});MK.save()};
+ (s.ev||[]).forEach(e=>{if(e.typ==='Utvisning'&&e.t===t&&e.pids&&e.pids.includes(id)){const cp=e.pids.filter(i=>{const q=s.pens[t].find(x=>x.id===i);return q&&q.coin});e.coinPids=cp;e.coin=cp.length===e.pids.length&&cp.length>0}});MK.save()};
 
 // ===== Time of day (s.tod): rent videolager. Skärmsidorna renderar som vanligt under; MK.idleLayer lägger klockslag överst.
 // Påverkar ingen klock-/match-state, inga ljud eller sekvenser. Ren toggle via knappen. Matchklockan
@@ -367,7 +367,7 @@ MK.gate=(k,mode)=>{const st=document.createElement('style');st.textContent=mode=
 
 MK.lockOverlay=o=>{o=o||{};const d=document.createElement('div');d.id='mklockov';d.hidden=true;
   const st=document.createElement('style');
-  st.textContent='#mklockov{position:fixed;inset:0;z-index:2147483500;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;background:#050505;color:#fff;text-align:center}#mklockov[hidden]{display:none!important}#mklockov img{width:min(42vw,42vh,340px);height:auto;opacity:.95;filter:drop-shadow(0 4px 14px rgba(0,0,0,.7))}#mklockov .lk-h{margin-top:20px;font:700 clamp(15px,2.4vw,24px)/1.3 system-ui,Arial,sans-serif;color:#8a8a8a;letter-spacing:.04em}';
+  st.textContent='#mklockov{position:fixed;inset:0;z-index:2147483500;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);color:#fff;text-align:center}#mklockov[hidden]{display:none!important}#mklockov img{width:min(42vw,42vh,340px);height:auto;opacity:.95;filter:drop-shadow(0 4px 14px rgba(0,0,0,.7))}#mklockov .lk-h{margin-top:20px;font:700 clamp(15px,2.4vw,24px)/1.3 system-ui,Arial,sans-serif;color:#8a8a8a;letter-spacing:.04em}';
   document.head.appendChild(st);
   const img=document.createElement('img');img.alt='Piteå Hockey';
   const hdrImg=document.querySelector('header img, #hlg, #lg');

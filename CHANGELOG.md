@@ -10,6 +10,9 @@ Svensk, löpande historik för hubbens utgåvor och varje modul. Varje versionsh
 
 ## Hubb
 
+### 1.7.9 – 17 december 2026
+Hubb 1.7.9: HOC-120. Klocka 1.8.29 – knappen 'Laguppställning släppt – uppdatera' ligger nu högst upp på Klockans sida, direkt under sidhuvudet och ovanför klockan, så att den syns direkt utan att man behöver scrolla. Den följer med högst upp om man scrollar. Samma funktion som tidigare: visas när laguppställningen är släppt och laddar den vid klick.
+
 ### 1.7.8 – 17 december 2026
 Hubb 1.7.8: HOC-118. Klocka 1.8.28 – om man redigerar tiden under pausen stoppas inte pausklockan, och efter Spara löper den vidare från den nya tiden utan att man behöver trycka START. Under perioder och förlängning fungerar Redigera tid som tidigare (klockan stoppas och står still efteråt).
 
@@ -59,6 +62,9 @@ Hubbens riktiga källa är synkad med sajten och installerad på Macen: Klocka 1
 Första utgåvan med synliga versionsnummer på alla moduler, rapport till admin när en enhet ansluter, och en gemensam versionshistorik. Hubben innehåller Klocka, Speaker, På isen, Skott och tekning, Zon och innehav, OVR Rapport, visningsskärmar, admin och serverskärm i det skick de hade den 2 december 2026.
 
 ## Moduler
+
+### Klocka v1.8.29 – 17 december 2026
+Knappen 'Laguppställning släppt – uppdatera' låg långt ner i rutan Match (swehockey). Den ligger nu högst upp på sidan, direkt under sidhuvudet och ovanför klockan, och följer med högst upp om man scrollar. Visning, döljning och klick fungerar som tidigare.
 
 ### Klocka v1.8.28 – 17 december 2026
 Redigera tid under pausen: tidigare stoppade knappen Redigera tid pausklockan, och efter Spara stod den still tills man tryckte START. Nu stoppas pausklockan inte när man öppnar Redigera tid under pausen, och när den nya paustiden sparas (Spara eller Enter) löper pausklockan vidare direkt från den nya tiden. Det gäller även om pausklockan stod still innan. Avbryt ändrar inget. Under perioder (P1, P2, P3 …) och förlängning stoppas klockan som tidigare när man redigerar tiden och står still efter Spara.

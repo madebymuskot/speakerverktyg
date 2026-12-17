@@ -1,6 +1,11 @@
 {
   "hub": [
     {
+      "v": "1.7.12",
+      "date": "2026-12-17",
+      "text": "Hubb 1.7.12: HOC-121. Klocka 1.8.31 – bannern för automatisk Time of day efter matchslut ('Matchen är slut. Time of day slås på automatiskt om …', med krysset ×) ligger nu högst upp på Klockans sida, direkt under sidhuvudet, på samma plats som 'Laguppställning släppt – uppdatera'. Banderollerna ligger i en gemensam bannerplats som följer med överst vid scroll och staplas utan överlapp om flera visas samtidigt."
+    },
+    {
       "v": "1.7.11",
       "date": "2026-12-17",
       "text": "Hubb 1.7.11: HOC-119. På isen 1.5 – de två knapparna Registrera mål och Registrera händelse överst är ersatta med en enda bred knapp Registrera händelse, lika bred som Töm isen. Knappen blinkar gult när Klockan registrerar ett mål eller en utvisning, och ett tryck bekräftar vilka som var på isen."
@@ -98,6 +103,7 @@
   ],
   "modules": {
     "klocka": [
+      { "v": "1.8.31", "date": "2026-12-17", "text": "Bannern för automatisk Time of day efter matchslut låg under BUZZER/Mute. Den ligger nu högst upp, direkt under sidhuvudet och ovanför klockan, på samma plats som 'Laguppställning släppt – uppdatera'. Om båda visas staplas de. Krysset × och hur nedräkningen och avbryt fungerar är oförändrat." },
       { "v": "1.8.30", "date": "2026-12-17", "text": "Bannern efter matchslut (automatisk Time of day): knappen 'Avbryt automatisk Time of day' under bannern är ersatt med ett kryss × till höger på själva bannern. Krysset har texten 'Avbryt Time of day' som beskrivning och avbryter nedräkningen och döljs sedan, precis som den gamla knappen. 'Tillbaka till matchvyn' är oförändrad." },
       { "v": "1.8.29", "date": "2026-12-17", "text": "Knappen 'Laguppställning släppt – uppdatera' låg långt ner i rutan Match (swehockey). Den ligger nu högst upp på sidan, direkt under sidhuvudet och ovanför klockan, och följer med högst upp om man scrollar. Visning, döljning och klick fungerar som tidigare." },
       { "v": "1.8.28", "date": "2026-12-17", "text": "Redigera tid under pausen: tidigare stoppade knappen Redigera tid pausklockan, och efter Spara stod den still tills man tryckte START. Nu stoppas pausklockan inte när man öppnar Redigera tid under pausen, och när den nya paustiden sparas (Spara eller Enter) löper pausklockan vidare direkt från den nya tiden. Det gäller även om pausklockan stod still innan. Avbryt ändrar inget. Under perioder (P1, P2, P3 …) och förlängning stoppas klockan som tidigare när man redigerar tiden och står still efter Spara." },

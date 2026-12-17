@@ -181,6 +181,17 @@ function rel(){const s=MK.state,R=MK.releases(s),b=$('relbox');b.hidden=!R.lengt
 document.addEventListener('change',e=>{const c=e.target;if(!c.classList)return;if(c.classList.contains('coin'))MK.setCoin(+c.dataset.t,+c.dataset.id,c.checked);
  else if(c.classList.contains('pedit')){const v=parse(c.value);if(v!=null)MK.editPen(+c.dataset.t,+c.dataset.id,v)}});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.pdel');if(b)MK.delPen(+b.dataset.t,+b.dataset.id)});
+/* 5-minutersutvisning: även krysset ✕ (Ta bort utvisningen) på 5 min och båda delarna av 5+20 frågar först i samma ruta (p5dlg). Ta bort = tar bort utvisningen som ✕ tidigare gjorde. Avbryt/Esc ändrar inget. */
+(()=>{const is5p=(t,id)=>{const p=((MK.state.pens||[])[t]||[]).find(q=>q.id===id);return !!p&&(p.kind==='maj'||p.lbl==='5+20')};let pendX=null;
+ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.pdel');if(!b)return;const t=+b.dataset.t,id=+b.dataset.id;if(!is5p(t,id))return;e.preventDefault();e.stopImmediatePropagation();pendX={t,id};const d=document.getElementById('p5dlg');if(!d){MK.delPen(t,id);return}d.hidden=false;try{document.getElementById('p5no').focus({preventScroll:true})}catch(_){}},true);
+ const hook=()=>{const y=document.getElementById('p5yes'),n=document.getElementById('p5no'),d=document.getElementById('p5dlg');if(!y||!d)return setTimeout(hook,200);
+  y.addEventListener('click',()=>{const q=pendX;pendX=null;if(q){MK.delPen(q.t,q.id);pens(0);pens(1)}},true);
+  const clr=()=>{pendX=null};n.addEventListener('click',clr,true);d.addEventListener('pointerdown',e=>{if(e.target===d)clr()},true);
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')clr()},true);
+  /* krysset grått på 5 min/5+20 */
+  if(!document.getElementById('p5xcss')){const st=document.createElement('style');st.id='p5xcss';st.textContent='button.pdel.maj5{opacity:.45;filter:grayscale(1)}';document.head.appendChild(st)}
+  setInterval(()=>{[0,1].forEach(t=>{document.querySelectorAll('#pl'+t+' button.pdel').forEach(b=>{const g=is5p(+b.dataset.t,+b.dataset.id);b.classList.toggle('maj5',g);if(g&&b.title.indexOf('frågar')<0)b.title='Ta bort utvisningen (5-minutersutvisning: frågar först)'})})},400)};
+ hook()})();
 function tnSync(){const s=MK.state;if(!s)return;[0,1].forEach(t=>{const n=$('nm'+t);if(n&&document.activeElement!==n){const v=(t?s.away:s.home)||'';if(n.value!==v)n.value=v}
  const r=$('nmr'+t);if(r)r.disabled=!(s.swName||[])[t];
  const a=$('ab'+t);if(a){if(document.activeElement!==a){const v=(s.short||[])[t]||'';if(a.value!==v)a.value=v}const p=MK.ab(t?s.away:s.home);if(a.placeholder!==p)a.placeholder=p}})}

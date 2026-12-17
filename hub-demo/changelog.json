@@ -1,6 +1,11 @@
 {
   "hub": [
     {
+      "v": "1.7.3",
+      "date": "2026-12-17",
+      "text": "Hubb 1.7.3: Klocka 1.8.25 – även krysset ✕ (Ta bort utvisningen) på en 5-minutersutvisning (5 min och båda delarna av 5+20) är grått och frågar först 'Vill du verkligen ta bort utvisningen?' (Avbryt/Ta bort). Tidigare gällde frågan bara kvittningsrutan, så krysset tog bort 5-minutersutvisningen direkt."
+    },
+    {
       "v": "1.7.2",
       "date": "2026-12-16",
       "text": "Hubb 1.7.2: HOC-111. Klockans inställningar (Matchtider) har Antal perioder (1–5, standard 3) och Antal förlängningar (0 = ingen förlängning, 1 standard, 2, 3 … eller Obegränsat – tills mål). Efter sista ordinarie perioden blir det som efter period 3 tidigare: förlängning vid oavgjort, annars slut. Efter en förlängning är matchen slut om någon leder; vid oavgjort kommer nästa förlängning om det finns fler (eller obegränsat), annars är matchen slut. Mellan förlängningar är det samma öppna paus (väntar på domare) som före första förlängningen. Ett mål under förlängning avslutar inte matchen automatiskt, som tidigare; matchen avslutas när förlängningen tar slut. Förlängningar visas som ÖT1, ÖT2, ÖT3 … i Klocka, Speaker, Båsskärm, Jumbotron, NDI Scorebug, TV, Domarskärm, Omklädningsrum, OVR och På isen. Inställningarna sparas med övriga inställningar, delas via hubben och behålls vid Nollställ match. Ingår tillsammans med Hubb 1.7 och 1.7.1."
@@ -53,6 +58,7 @@
   ],
   "modules": {
     "klocka": [
+      { "v": "1.8.25", "date": "2026-12-17", "text": "Krysset ✕ (Ta bort utvisningen) på utvisningskortet visas grått för 5-minutersutvisningar: 5 min och båda delarna av 5+20. Klickar man på det frågar Klocka i samma ruta som kvittningsrutan: \"Vill du verkligen ta bort utvisningen? En 5-minutersutvisning ligger kvar oavsett mål.\" med Avbryt och Ta bort. Avbryt (eller Esc) ändrar inget. Ta bort tar bort utvisningen (eller den delen av 5+20), som krysset gjorde direkt tidigare. 2-minutersutvisningar tas bort direkt som tidigare." },
       { "v": "1.8.24", "date": "2026-12-16", "text": "Inställningar → Matchtider: Antal perioder (1–5, standard 3) och Antal förlängningar (0 – ingen förlängning, 1–5, Obegränsat – tills mål), bredvid längden för Övertid (OT). Periodflödet, pauserna, slutet av matchen och Tvinga period följer antalet. Förlängningar heter ÖT1, ÖT2 …" },
       { "v": "1.8.23", "date": "2026-12-16", "text": "Kvittningsrutan på utvisningskortet visas grå för 5-minutersutvisningar: 5 min och båda delarna av 5+20 (även 20-delen, som är personlig och inte heller försvinner vid mål; 20-delen hade ingen ruta tidigare och har nu en grå ruta). Bockar man i rutan ändå, med klick, tryck på pekskärm/iPad eller mellanslag, frågar Klocka i en egen ruta: \"Vill du verkligen ta bort utvisningen? En 5-minutersutvisning ligger kvar oavsett mål.\" med Avbryt och Ta bort. Avbryt (eller Esc) ändrar inget. Ta bort gör samma sak som en vanlig kvittning: utvisningen markeras kvittad, registerposten uppdateras och tavlan/Westerstrand visar den inte (!p.coin). För 20-delen i 5+20, som inte kan kvittas, tar Ta bort bort den delen, som krysset gör. Att ta bort en bock (ångra kvittning) frågar inte. 2-minutersutvisningar fungerar som tidigare." },
       { "v": "1.8.22", "date": "2026-12-16", "text": "Rätta spelarnumret på en befintlig utvisning: klicka på #numret i utvisningskortet, skriv rätt nummer och tryck Enter (Esc avbryter). Fungerar även medan klockan och utvisningen går. Det är samma utvisning som förut (samma händelse, utvisningstid och kvarvarande tid), och båda delarna i 2+2, 2+10 och 5+20 får numret. Ändringen går ut till Speaker, OVR, Domarskärm och alla skärmar. Sista ändringen vinner, så en äldre rättning från Speaker skriver inte över en senare rättning i Klocka." },

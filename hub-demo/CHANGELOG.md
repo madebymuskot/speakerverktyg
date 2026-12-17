@@ -10,6 +10,9 @@ Svensk, löpande historik för hubbens utgåvor och varje modul. Varje versionsh
 
 ## Hubb
 
+### 1.7.3 – 17 december 2026
+Hubb 1.7.3: Klocka 1.8.25 – även krysset ✕ (Ta bort utvisningen) på en 5-minutersutvisning (5 min och båda delarna av 5+20) är grått och frågar först 'Vill du verkligen ta bort utvisningen?' (Avbryt/Ta bort). Tidigare gällde frågan bara kvittningsrutan, så krysset tog bort 5-minutersutvisningen direkt.
+
 ### 1.7.2 – 16 december 2026
 Hubb 1.7.2: HOC-111. Klockans inställningar (Matchtider) har Antal perioder (1–5, standard 3) och Antal förlängningar (0 = ingen förlängning, 1 standard, 2, 3 … eller Obegränsat – tills mål). Efter sista ordinarie perioden blir det som efter period 3 tidigare: förlängning vid oavgjort, annars slut. Efter en förlängning är matchen slut om någon leder; vid oavgjort kommer nästa förlängning om det finns fler (eller obegränsat), annars är matchen slut. Mellan förlängningar är det samma öppna paus (väntar på domare) som före första förlängningen. Ett mål under förlängning avslutar inte matchen automatiskt, som tidigare; matchen avslutas när förlängningen tar slut. Förlängningar visas som ÖT1, ÖT2, ÖT3 … i Klocka, Speaker, Båsskärm, Jumbotron, NDI Scorebug, TV, Domarskärm, Omklädningsrum, OVR och På isen. Inställningarna sparas med övriga inställningar, delas via hubben och behålls vid Nollställ match. Ingår tillsammans med Hubb 1.7 och 1.7.1.
 
@@ -41,6 +44,9 @@ Hubbens riktiga källa är synkad med sajten och installerad på Macen: Klocka 1
 Första utgåvan med synliga versionsnummer på alla moduler, rapport till admin när en enhet ansluter, och en gemensam versionshistorik. Hubben innehåller Klocka, Speaker, På isen, Skott och tekning, Zon och innehav, OVR Rapport, visningsskärmar, admin och serverskärm i det skick de hade den 2 december 2026.
 
 ## Moduler
+
+### Klocka v1.8.25 – 17 december 2026
+Krysset ✕ (Ta bort utvisningen) på utvisningskortet visas grått för 5-minutersutvisningar: 5 min och båda delarna av 5+20. Klickar man på det frågar Klocka i samma ruta som kvittningsrutan: "Vill du verkligen ta bort utvisningen? En 5-minutersutvisning ligger kvar oavsett mål." med Avbryt och Ta bort. Avbryt (eller Esc) ändrar inget. Ta bort tar bort utvisningen (eller den delen av 5+20), som krysset gjorde direkt tidigare. 2-minutersutvisningar tas bort direkt som tidigare.
 
 ### Klocka v1.8.24 – 16 december 2026
 Inställningar → Matchtider: Antal perioder (1–5, standard 3) och Antal förlängningar (0 – ingen förlängning, 1–5, Obegränsat – tills mål), bredvid längden för Övertid (OT). Periodflödet, pauserna, slutet av matchen och Tvinga period följer antalet. Förlängningar heter ÖT1, ÖT2 …

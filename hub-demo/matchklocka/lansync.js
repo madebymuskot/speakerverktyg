@@ -2,7 +2,7 @@
    AV som standard och ofarlig: utan hubb (t.ex. publika https-sajten, file://) gör skriptet ingenting – sidorna fungerar exakt som förut.
    PÅ automatiskt när sidan öppnats från hubben (http://<ip>:8787/…). Manuellt: ?lan=<host:port> (sparas) · ?lan=off (stänger av) · ?lan=auto (återställer).
    Sidorna ändras knappt: inkommande ändringar skrivs till localStorage och skickas som samma storage-/BroadcastChannel-händelser som sidorna redan lyssnar på.
-   Konflikter: senaste skrivning vinner (tidsstämplar i hubbens tid). Klockans state (matchklocka_demo_state_v1) får bara skrivas av Klocka (role=klocka).
+   Konflikter: senaste skrivning vinner (tidsstämplar i hubbens tid). Klockans state (matchklocka_state_v1) får bara skrivas av Klocka (role=klocka).
    Klockskev: hubben ger serverns tid; Date.now()/new Date() utan argument korrigeras med mätt offset så att alla enheter räknar samma speltid.
    <script src="lansync.js" data-role="klocka|klient" data-indicator="1"> – indikator bara på operatörssidor: synklampa längst ned på sidan (grön/röd, se synklampa nedan); den fasta rutan nere till vänster visas där bara vid LAN OFFLINE (serverskärmen behåller rutan). ?landebug=1 visar den överallt.
    En-instans-spärr: hubben tillåter bara EN öppen Klocka, Speaker, Skott/innehav och På isen per lag (OVR och visningsskärmar obegränsat). Nekad sida får {t:'busy'} och visar en heltäckande ruta ('Försök igen' + automatiska försök var 3:e s); hubben ignorerar all skrivning från den. Samma flik som laddas om känns igen på cid (sessionStorage) och tar tillbaka sin plats direkt. Utan hubb (file://, ingen LAN) görs inget av detta.
@@ -16,9 +16,6 @@ function bootModVer(sc){if(window.__modverBoot)return;window.__modverBoot=1;
     s.onload=function(){try{window.ModVer&&ModVer.boot()}catch(e){}try{if(typeof sendHello==='function'&&typeof wsOpen!=='undefined'&&wsOpen)sendHello()}catch(e){}};
     (document.head||document.documentElement).appendChild(s)}catch(e){}}
 
-/* Visningsversion: ingen LAN-hubb */
-try{lampDemo(document.currentScript)}catch(e){}try{bootModVer(document.currentScript)}catch(e){}
-return;
 const SC=document.currentScript,DS=(SC&&SC.dataset)||{},ROLE=DS.role||'klient',PAGE=(location.pathname.split('/').pop()||'index').replace(/\.html$/,'');
 const Q=new URLSearchParams(location.search);
 let CFG=null;try{if(Q.has('lan')){const v=Q.get('lan').trim();if(v==='auto'||v==='')localStorage.removeItem('lansync_cfg');else localStorage.setItem('lansync_cfg',v);}CFG=localStorage.getItem('lansync_cfg')}catch(e){return}
@@ -31,7 +28,7 @@ else if(location.protocol==='http:'){host=location.host;same=true}
 if(!host)return;
 if(location.protocol==='https:'&&!/^(localhost|127\.0\.0\.1)(:|$)/.test(host))return; // webbläsaren blockerar ws:// till annan dator från https
 const HTTP='http://'+host,WSU='ws://'+host+'/lan';
-const KLOCKA_KEY='matchklocka_demo_state_v1';
+const KLOCKA_KEY='matchklocka_state_v1';
 /* Vilka nycklar som delas (samma lista i hubben). Medvetet INTE: matchklocka_tv_v1 (TV-utgångens inställningar hör till den Klocka som kör bridgen), fullt_seen/tleft_seen (påminnelseflaggor per enhet). */
 const SYNC=k=>typeof k==='string'&&(k===KLOCKA_KEY||k==='paisen_v1'||k==='paisen_override'||k==='skott_v1'||k==='zon_v1'||/^speakerapp_(protokoll|override|lineup)_/.test(k)||k==='matchklocka_reset_v1'||/^matchklocka_nrfix_v1_/.test(k)||/^publik_/.test(k));
 const ls=localStorage,origSet=Storage.prototype.setItem,origRem=Storage.prototype.removeItem,origGet=Storage.prototype.getItem;
@@ -52,7 +49,7 @@ const send=o=>{if(!wsOpen)return false;try{ws.send(JSON.stringify(o));return tru
 function local(k,v){if(k===KLOCKA_KEY&&ROLE!=='klocka')return;const ts=now();meta[k]=ts;saveMeta();q[k]={v,ts};if(!qt)qt=setTimeout(flush,0)}
 function flush(){qt=0;if(!wsOpen)return;for(const k in q){send({t:'set',k,v:q[k].v,ts:q[k].ts});delete q[k]}}
 /* ---------- apply inkommande ---------- */
-let bc=null;try{bc=new BroadcastChannel('matchklocka_demo')}catch(e){}
+let bc=null;try{bc=new BroadcastChannel('matchklocka')}catch(e){}
 function apply(k,v,ts){if(!SYNC(k))return;const cur=gi(k);meta[k]=ts;if(cur===v||(v==null&&cur==null)){saveMeta();return}
   applying=true;try{if(v==null)origRem.call(ls,k);else origSet.call(ls,k,v)}catch(e){}applying=false;saveMeta();
   try{dispatchEvent(new StorageEvent('storage',{key:k,oldValue:cur,newValue:v,storageArea:ls,url:location.href}))}catch(e){}
@@ -174,7 +171,7 @@ function lampMake(){let w=null,open=false,last=null;
     w.className=(ok?'ok':'bad')+(open?' open':'');w.title=long;w.setAttribute('aria-label',long);w.children[1].textContent=short;w.children[2].textContent='– '+long}}
 /* Demo (GitHub Pages, ingen hubb): simulerad synk, alltid grön. Anropas av demobygget. */
 function lampDemo(sc){const ds=(sc&&sc.dataset)||{};if(ds.lamp==='0'||ds.indicator!=='1'||/(^|\/)server(\.html)?$/.test(location.pathname))return;const set=lampMake();
-  const go=()=>{let g='1112977';try{const s=JSON.parse(localStorage.getItem('matchklocka_demo_state_v1')||'null');if(s&&s.gid)g=String(s.gid)}catch(e){}set(true,'Synk OK','Synk OK – match '+g+' (demo, simulerad synk med hubben)')};
+  const go=()=>{let g='1112977';try{const s=JSON.parse(localStorage.getItem('matchklocka_state_v1')||'null');if(s&&s.gid)g=String(s.gid)}catch(e){}set(true,'Synk OK','Synk OK – match '+g+' (demo, simulerad synk med hubben)')};
   if(document.body)go();else addEventListener('DOMContentLoaded',go);setInterval(go,5000)}
 const LAMP_ON=DS.lamp!=='0'&&DS.indicator==='1'&&PAGE!=='server',lampSet=LAMP_ON?lampMake():null;
 let klkV=null;
@@ -192,4 +189,47 @@ function lampState(){const contact=wsOpen&&status==='ok'&&!silent()&&!busy;
 function drawLamp(){if(!lampSet)return;try{const r=lampState();lampSet(r[0],r[1],r[2])}catch(e){}}
 window.LANSYNC={role:ROLE,page:PAGE,id:ID,host,get connected(){return wsOpen&&status==='ok'},get offset(){return off},get peers(){return peers},get silent(){return silent()},get hbSeen(){return hbSeen},get busy(){return busy},get sinceHeard(){return origNow()-lastHeard},get hubVersion(){return hubVer},SYNC,meta:()=>meta,commTest,myMatch,get lamp(){try{return lampState()}catch(e){return null}}};
 bootModVer();connect();
+})();
+
+/* HOC-126: Systemlås – när Klockan är låst (matchklocka_state_v1.locked===true) låses alla operatörsmoduler (Speaker, På isen, Skott & Teckning, Zon & Innehav m.fl.) med mörk logoskärm och blockerad inmatning. Admin och visningsskärmar sköter sitt eget läge. */
+(()=>{
+  const p=(location.pathname.split('/').pop()||'index').replace(/\.html$/,'').toLowerCase();
+  const SKIP=new Set(['kontroll','admin','jumbotron','jumbotron-forslag','jumbotron-gammal','omkladningsrum','domare','bas','tv','ndi-mal','ndi-scorebug','ndi-utvisning','resolume','server','index']);
+  if(SKIP.has(p)||/^\/admin(\/|$)/i.test(location.pathname))return;
+  const KEY='matchklocka_state_v1';
+  let ov=null,locked=false;
+  const readLocked=()=>{try{const r=JSON.parse(localStorage.getItem(KEY)||'null');return !!(r&&r.locked)}catch(e){return false}};
+  function build(){
+    if(ov||!document.body)return;
+    const st=document.createElement('style');st.id='syslock-css';
+    st.textContent='#syslock{position:fixed;inset:0;z-index:2147483550;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 16px;background:#050505;color:#fff;text-align:center;box-sizing:border-box;-webkit-user-select:none;user-select:none;touch-action:none}#syslock[hidden]{display:none!important}#syslock img{width:min(42vw,42vh,340px);height:auto;opacity:.95;filter:drop-shadow(0 4px 14px rgba(0,0,0,.7));pointer-events:none}#syslock .sl-h{margin-top:22px;font:700 clamp(15px,2.6vw,24px)/1.3 system-ui,Arial,sans-serif;color:#8a8a8a;letter-spacing:.04em}';
+    document.head.appendChild(st);
+    ov=document.createElement('div');ov.id='syslock';ov.hidden=true;ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','Systemet är låst i Klocka');
+    const im=document.createElement('img');im.alt='Piteå Hockey';
+    const hi=document.querySelector('header img');
+    if(hi&&hi.getAttribute('src'))im.src=hi.getAttribute('src');
+    const tx=document.createElement('div');tx.className='sl-h';tx.textContent='Låst i Klocka';
+    ov.appendChild(im);ov.appendChild(tx);
+    document.body.appendChild(ov);
+  }
+  function sync(){
+    const on=readLocked();
+    if(on===locked&&(!on||ov))return;
+    locked=on;
+    if(on){
+      build();
+      if(ov){
+        const im=ov.querySelector('img');
+        if(im&&!im.getAttribute('src')){const hi=document.querySelector('header img');if(hi&&hi.getAttribute('src'))im.src=hi.getAttribute('src')}
+        ov.hidden=false;
+        try{if(document.activeElement&&document.activeElement.blur)document.activeElement.blur()}catch(e){}
+      }
+    }else if(ov){ov.hidden=true}
+  }
+  ['keydown','keyup','keypress'].forEach(ty=>addEventListener(ty,e=>{if(!locked)return;e.preventDefault();e.stopImmediatePropagation()},true));
+  ['pointerdown','mousedown','click','touchstart'].forEach(ty=>addEventListener(ty,e=>{if(!locked)return;e.preventDefault();e.stopImmediatePropagation()},true));
+  try{const bc=new BroadcastChannel('matchklocka');bc.onmessage=()=>sync()}catch(e){}
+  addEventListener('storage',e=>{if(e.key===KEY)sync()});
+  if(document.readyState==='loading')addEventListener('DOMContentLoaded',sync,{once:true});else sync();
+  setInterval(sync,250);
 })();

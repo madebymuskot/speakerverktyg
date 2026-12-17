@@ -1,5 +1,5 @@
 <!-- HOC-111b -->
-<!doctype html><html lang="sv"><head><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><script src="demo-stub.js?v=20261202-0836"></script><link rel="icon" href="favicon.svg" type="image/svg+xml"><meta charset="utf-8"><script src="lansync.js?v=20261202-0836" data-role="klient" data-indicator="1"></script><script src="reset.js?v=20261202-0836"></script><script>MKRESET.register({name:'zon',keys:['zon_v1']})</script><meta name="viewport" content="width=device-width,initial-scale=1"><title>Zon och innehav</title><link rel="stylesheet" href="style.css?v=20261202-0836">
+<!doctype html><html lang="sv"><head><meta charset="utf-8"><script src="lansync.js" data-role="klient" data-indicator="1"></script><script src="reset.js"></script><script>MKRESET.register({name:'zon',keys:['zon_v1']})</script><meta name="viewport" content="width=device-width,initial-scale=1"><title>Zon och innehav</title><link rel="stylesheet" href="style.css">
 <style>body{margin:0;background:#000;color:#fff;font-family:system-ui,sans-serif}main{padding:10px;max-width:1100px;margin:0 auto}
 .top{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin:6px 0 10px}
 .st{font-size:20px;font-weight:800}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}header{flex-wrap:nowrap}#hClk{margin-left:auto;text-align:right;line-height:1.05;font-variant-numeric:tabular-nums}#hClk[hidden]{display:none}#hCp{font-size:13px;color:#FFB000;font-weight:800}#hCk{font-size:30px;font-weight:900}#hCs{font-size:12px;color:#999}#hClk.run #hCk{color:#2ECC40}.mut{color:#aaa;font-size:14px}
@@ -25,8 +25,8 @@ button.sm.rd{border-color:#7a2a2c}
 .per{display:flex;gap:6px;margin:0 0 8px}.per button{flex:1;height:44px;font-size:17px;font-weight:800;background:#222;color:#bbb;border:1px solid #444;border-radius:8px}
 .per button.on{background:#333;color:#fff;border-color:#FFB000}
 @media (max-width:420px){.pos button{font-size:15px}}
-.demobadge{display:inline-block;margin-left:10px;background:#FFB000;color:#000;font:800 13px/1 system-ui,Arial,sans-serif;padding:5px 8px;border-radius:6px;letter-spacing:1px;vertical-align:middle}#demofoot{color:#777;font-size:12px;text-align:center;margin:24px 0 10px;opacity:.8}#jumbolink{font-size:16px;font-weight:700;margin:8px 0 0}#jumbolink a{color:#FFB000}#demomark{position:fixed;left:8px;top:8px;z-index:2147483000;background:#FFB000;color:#000;font:800 12px/1 system-ui,Arial,sans-serif;padding:5px 8px;border-radius:6px;letter-spacing:1px;pointer-events:none;opacity:.9}#demofootj{position:fixed;left:0;right:0;bottom:4px;z-index:2147483000;color:#777;font:12px/1 system-ui,Arial,sans-serif;text-align:center;opacity:.7;pointer-events:none}.demo-extra{grid-column:1/-1;margin:8px 0 0;color:#888;font-size:13px;letter-spacing:1px;text-transform:uppercase;font-weight:700}</style></head><body>
-<header><div><div id="hT">ZON <span class="demobadge">DEMO</span></div><div id="hM">–</div></div><div id="hClk" hidden><div id="hCp"></div><div id="hCk"></div><div id="hCs"></div></div></header>
+</style></head><body>
+<header><div><div id="hT">ZON</div><div id="hM">–</div></div><div id="hClk" hidden><div id="hCp"></div><div id="hCk"></div><div id="hCs"></div></div></header>
 <main>
 <div class="top"><div class="sr" id="zNow" aria-live="polite"></div>
 <div><button class="sm" id="flip">⇄ Vänd vy</button> <button class="sm" id="bench">⇅ Spelarbås</button> <button class="sm" id="unk">Zon okänd</button></div></div>
@@ -45,14 +45,15 @@ button.sm.rd{border-color:#7a2a2c}
 <div id="fo"></div>
 <p class="mut">Tryck på <b>zonen</b> där spelet pågår (stor yta). Vid avblåsning (klockan står): tryck på en <b>röd punkt</b> för att markera var nästa tekning tas – punkterna är låsta medan klockan går – vinnaren registreras som vanligt i Skott och tekning. Puckinnehav markeras med knapparna under planen och räknas när klockan går; vinnaren av tekningen får pucken automatiskt. Zoner följer lagen (hemmas/bortas försvarszon) och byts inte vid sidbyte; använd ⇄ för att vrida bilden så den matchar isen. Tid räknas i speltid, bara när klockan går.</p>
 <p class="mut" id="own"></p>
+<div id="lmBox" style="margin-top:28px;border:1px solid #444;border-radius:10px;padding:12px"><h2 style="margin-top:0">Match – följer Klockan</h2><div id="lmMsg" style="color:#bbb;font-size:13px;margin-bottom:8px"></div><div class="bar" style="flex-wrap:wrap;display:flex;gap:8px"><button class="sm" type="button" id="lmSyncB" title="Hämtar om lag och matchläge från Klockans match">Synka mot matchklocka</button><button class="sm" type="button" id="lmResetB" style="margin-left:12px">↺ Nollställ modul</button></div><div style="color:#888;font-size:12px;margin-top:8px">Matchnummer anges bara i Klocka. Synklampan längst ned visar om sidan har kontakt med hubben och samma match som Klockan.</div></div>
 </main>
-<script src="aktuell.js?v=20261202-0836"></script><script src="zon-core.js?v=20261202-0836"></script><script src="innehav.js?v=20261202-0836"></script>
+<script src="aktuell.js"></script><script src="zon-core.js"></script><script src="innehav.js"></script>
 <script>
 const C=ZONCORE,ZK='zon_v1',VK='zon_vy_v1',$=i=>document.getElementById(i),ME=Math.random().toString(36).slice(2);
 const J=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};const A=window.AKTUELL||null;
 let V=Object.assign({flip:false,benchTop:false},J(VK)||{});const svV=()=>{try{localStorage.setItem(VK,JSON.stringify(V))}catch(e){}};
 const esc=x=>String(x??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
-const team=(S,t)=>(S&&S.clock&&(S.short&&S.short[t]||(t?S.away:S.home)))||(A&&A.teams[t]&&A.teams[t].name)||(t?'Borta':'Hemma');
+const team=(S,t)=>(S&&S.clock&&((t?S.away:S.home)||(S.short&&S.short[t])))||(A&&A.teams[t]&&A.teams[t].name)||(t?'Borta':'Hemma');
 /* Kort lagnamn för zonetiketten: kortnamn från Klocka om det finns, annars försiktig borttagning av klubbsuffix (aldrig tomt). */
 const SUF=/\s+(hockey\s*klubb|hockeyklubb|hockey\s*club|hockey|hc|hk|if|ik|sk|bk|ff)$/i;
 const shortT=(S,t)=>{const k=S&&S.short&&S.short[t];if(k)return k;let n=String(team(S,t)).trim(),m;while((m=n.replace(SUF,''))!==n&&m.trim())n=m.trim();return n};
@@ -63,7 +64,7 @@ const DN=(S,d)=>{if(!d)return'';if(d==='c')return'Mittpunkten';const side=d.ends
 const X0=x=>V.flip?600-x:x,Y0=y=>V.benchTop?270-y:y;
 const DP={h1:[105,195],h2:[105,75],nh1:[235,195],nh2:[235,75],c:[300,135],nb1:[365,195],nb2:[365,75],b1:[495,195],b2:[495,75]};
 let Z=null,S=null,Xs=null;const I=window.INNEHAV;
-function load(){Z=C.init(J(ZK));S=J('matchklocka_demo_state_v1');Xs=I.load()}
+function load(){Z=C.init(J(ZK));S=J('matchklocka_state_v1');Xs=I.load()}
 const save=()=>{try{localStorage.setItem(ZK,JSON.stringify(Z))}catch(e){}};
 function own(now){if(Z.owner!==ME&&Z.owner&&now-(Z.hb||0)<4000)return false;Z.owner=ME;Z.hb=now;return true}
 function tick(){load();const now=Date.now(),hb0=Z.hb||0,o0=Z.owner,b=JSON.stringify(Object.assign({},Z,{hb:0,last:Z.last&&Z.last.k}));if(own(now)){C.step(Z,S,Xs,now);
@@ -103,6 +104,8 @@ function render(r){if(!Z)return;const now=Date.now();
  if(msg)f+=`<div class="mut">${esc(msg)}</div>`;
  $('fo').innerHTML=f;$('fo').classList.toggle('p',!!pd);
  $('own').textContent=Z.owner===ME?'Denna enhet räknar zontid och innehav.':'En annan öppen zonsida räknar zontid och innehav – denna enhet tar över vid tryck.';
+ const lm=$('lmMsg');if(lm&&!lm.dataset.flash){lm.textContent=(S&&S.clock&&(S.gid||S.home||S.away))?'Följer Klockan: '+team(S,0)+' – '+team(S,1)+(S.gid?' ('+S.gid+')':''):'Klockan har ingen match laddad.'}
+ if(S&&S.matchPushSeq){const ps=String(S.matchPushSeq);if(sessionStorage.getItem('zon_push_seq')!==ps){sessionStorage.setItem('zon_push_seq',ps);draw()}}
  renderPos(now,ok)}
 function renderPos(now,ok){if(!Xs)return;
  const mp=I.mkPer(S);$('posPer').hidden=!!mp;
@@ -125,11 +128,13 @@ $('undoPos').onclick=()=>actPos(()=>I.undoPoss(Xs,S));
 $('mPause').onchange=e=>actPos(()=>I.manPause(Xs,S,e.target.checked));
 $('modReset').onclick=()=>{if(!confirm('Nollställa Zon och innehav?\n\nStartar om modulens vy (val och tillfälliga lägen). Puckinnehav, zontid och övrig matchstatistik påverkas inte.\nFör att rensa all statistik, använd OVR Rapport.'))return;location.reload()};
 $('posPer').addEventListener('click',e=>{const b=e.target.closest('button[data-p]');if(b)actPos(()=>I.setPer(Xs,S,b.dataset.p))});
+if($('lmSyncB'))$('lmSyncB').onclick=()=>{load();draw();render();const lm=$('lmMsg');if(lm){lm.dataset.flash='1';lm.textContent=S&&S.clock?'Synkad mot matchklockan: '+team(S,0)+' – '+team(S,1)+(S.gid?' ('+S.gid+')':''):'Matchklockan har ingen match laddad.';setTimeout(()=>{delete lm.dataset.flash},3500)}};
+if($('lmResetB'))$('lmResetB').onclick=()=>{$('modReset')&&$('modReset').click()};
 load();draw();tick();setInterval(tick,250);
 addEventListener('storage',e=>{if(e.key===ZK||e.key===I.XK){if(e.key===I.XK)Xs=I.load();render()}});
 </script><script>
-(()=>{const KEY='matchklocka_demo_state_v1';let S=null;const rd=()=>{try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}};rd();
-try{const bc=new BroadcastChannel('matchklocka_demo');bc.onmessage=e=>{S=e.data}}catch(e){}addEventListener('storage',e=>{if(e.key===KEY)rd()});
+(()=>{const KEY='matchklocka_state_v1';let S=null;const rd=()=>{try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}};rd();
+try{const bc=new BroadcastChannel('matchklocka');bc.onmessage=e=>{S=e.data}}catch(e){}addEventListener('storage',e=>{if(e.key===KEY)rd()});
 const $=i=>document.getElementById(i),p2=n=>String(n).padStart(2,'0');
 const up=ms=>{const s=Math.floor(Math.max(0,ms)/1000);return Math.floor(s/60)+':'+p2(s%60)};
 const dn=ms=>{if(ms>0&&ms<60000){const t=Math.floor(ms/100);return Math.floor(t/10)+','+(t%10)}const s=Math.ceil(Math.max(0,ms)/1000);return Math.floor(s/60)+':'+p2(s%60)};
@@ -147,4 +152,4 @@ const tick=()=>{const b=$('hClk');if(!b)return;const s=S,n=Date.now();
  if(s.timeout&&s.timeout.endsAt>n)sub='TIMEOUT '+dn(s.timeout.endsAt-n);/* powerbreak visas i remsan överst (pbstrip) */
  set('hCp',per);set('hCk',k);set('hCs',sub);b.classList.toggle('run',run)};
 setInterval(tick,100);tick()})();
-</script><footer style="color:#777;font-size:12px;text-align:center;margin:24px 0 10px;opacity:.8">© 2026 Daniel Elfström · Demo</footer><script src="period-lock.js?v=20261202-0836"></script><script src="demo-match.js?v=20261202-0836"></script><script src="demo-seed.js?v=20261202-0836"></script><script src="no-match.js?v=20261202-0836"></script></body></html>
+</script><footer style="color:#777;font-size:12px;text-align:center;margin:24px 0 10px;opacity:.8">© 2026 Daniel Elfström</footer><script src="period-lock.js"></script><script src="demo-match.js"></script><script src="no-match.js"></script></body></html>

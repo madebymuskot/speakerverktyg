@@ -1,16 +1,16 @@
 // Matchklocka – delad logik + sync-lager
 // SYNC-LAGER: byt/utöka transports för nätverkssynk (WebSocket/Firebase) senare.
-const MK={KEY:'matchklocka_demo_state_v1',transports:[],listeners:[]};
+const MK={KEY:'matchklocka_state_v1',transports:[],listeners:[]};
 MK.LocalTransport={ // BroadcastChannel + localStorage (samma dator)
-  init(onRemote){this.bc='BroadcastChannel'in window?new BroadcastChannel('matchklocka_demo'):null;
+  init(onRemote){this.bc='BroadcastChannel'in window?new BroadcastChannel('matchklocka'):null;
     if(this.bc)this.bc.onmessage=e=>onRemote(e.data);
     addEventListener('storage',e=>{if(e.key===MK.KEY&&e.newValue)onRemote(JSON.parse(e.newValue))});},
   load(){try{return JSON.parse(localStorage.getItem(MK.KEY))}catch(e){return null}},
   publish(s){const raw=JSON.stringify(s);localStorage.setItem(MK.KEY,raw);if(this.bc){try{this.bc.postMessage(JSON.parse(raw))}catch(e){}}}
 };
 // Exempel på framtida transport: {init(onRemote){...ws.onmessage...}, load(){return null}, publish(s){ws.send(JSON.stringify(s))}}
-MK.defaults=()=>({v:0,home:'Piteå HC',away:'Kalix HC',goals:[0,0],shots:[0,0],period:'P1',
-  len:{P:20,PAUS:18,PRE:60,WU:40,WUL:20,OT:5,PB:70,PBS:60,PBN:0,WUN:0,TO:30,TON:0},clock:{running:false,remain:20*60000,startedAt:0},pens:[[],[]],timeout:null,toUsed:[0,0],pbUsed:null,live:0,pid:1,ev:[],startTime:'19:00',startDate:'2026-11-27'});
+MK.defaults=()=>({v:0,home:'Piteå HC',away:'Motståndare',goals:[0,0],shots:[0,0],period:'P1',
+  len:{P:20,PAUS:18,PRE:60,WU:40,WUL:20,OT:5,PB:70,PBS:60,PBN:0,WUN:0,TO:30,TON:0},clock:{running:false,remain:20*60000,startedAt:0},pens:[[],[]],timeout:null,toUsed:[0,0],pbUsed:null,pbEnabled:true,locked:false,live:0,pid:1,ev:[]});
 MK.init=function(transports){MK.transports=transports||[MK.LocalTransport];let s=null;
   for(const t of MK.transports){t.init(r=>{if(!MK.state||r.v>=MK.state.v){if(r.clock&&r.clock.running)r.penUndo=[[],[]];MK.state=r;MK.emit()}});s=s||t.load()}
   MK.state=Object.assign(MK.defaults(),s||{});if(!MK.state.len.v18){if(MK.state.len.PAUS===15)MK.state.len.PAUS=18;MK.state.len.v18=1};if(MK.state.len.TO==null)MK.state.len.TO=30;if(MK.state.len.TON==null)MK.state.len.TON=0;if(!Array.isArray(MK.state.toUsed))MK.state.toUsed=[0,0];if(MK.state.pbUsed===undefined)MK.state.pbUsed=null;if(MK.state.live==null){const s=MK.state;MK.state.live=!!(s.lastStop||s.clock.running||(s.ev&&s.ev.length)||(s.goals&&(s.goals[0]||s.goals[1]))||(s.period&&s.period!=='P1')||s.pbUsed||(s.toUsed&&(s.toUsed[0]||s.toUsed[1])));}MK.state.pens.forEach(a=>a.forEach(p=>{p.kind=p.kind||(p.min===10?'mis':p.min===5?'maj':'min')}));return MK.state};
@@ -190,13 +190,15 @@ MK.toUsed=(t,s)=>{s=s||MK.state;return !!(s.toUsed&&s.toUsed[t])};
 MK.pbSpent=s=>{s=s||MK.state;if(!s.pbUsed)return false;const p=s.period;if(/^(P[1-9]|OT\d*)$/.test(p))return p===s.pbUsed;return true};
 /* HOC-97: Powerbreak spärras medan klockan går (P1-P3, OT). Timeout spärras medan klockan går, under PAUS och under en aktiv powerbreak (IIHF 87.1). */
 MK.runLive=s=>{s=s||MK.state;return !!(s&&s.clock&&s.clock.running&&/^(P[1-9]|OT\d*)$/.test(s.period))};
-MK.pbBlocked=s=>MK.runLive(s);
+MK.pbEnabled=s=>{s=s||MK.state;return s.pbEnabled!==false};
+MK.setPbEnabled=on=>{MK.state.pbEnabled=!!on;MK.save()};
+MK.pbBlocked=s=>!MK.pbEnabled(s)||MK.runLive(s);
 MK.toBlocked=s=>{s=s||MK.state;return MK.runLive(s)||s.period==='PAUS'||MK.cd(s.pb)>0};
 MK.setTimeout_=t=>{if(t==null){MK.state.timeout=null;MK.save();return}if(MK.toBlocked())return;MK.stop();const l=MK.state.len,s=MK.state;s.timeout={team:t,endsAt:Date.now()+(l.TO||30)*1000,sig:false};s.toUsed=Array.isArray(s.toUsed)?s.toUsed.slice():[0,0];s.toUsed[t]=1;MK.save()};
 MK.clearToUsed=t=>{const s=MK.state;s.toUsed=Array.isArray(s.toUsed)?s.toUsed.slice():[0,0];s.toUsed[t]=0;MK.save()};
 MK.clearPbUsed=()=>{MK.state.pbUsed=null;MK.save()};
 MK.newMid=()=>'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
-MK.reset=()=>{const prev=MK.state,s=MK.defaults();s.mid=MK.newMid();s.home=prev.home;s.away=prev.away;s.len=prev.len;s.preset=prev.preset;s.gid=prev.gid;s.rosters=prev.rosters;s.dir=prev.dir;s.sogMode=prev.sogMode;s.nPeriods=prev.nPeriods;s.nOT=prev.nOT;s.swName=prev.swName;s.short=prev.short;s.homeLogo=prev.homeLogo;s.awayLogo=prev.awayLogo;s.startTime=prev.startTime;s.startDate=prev.startDate;s.swStart=prev.swStart;s.demo=prev.demo;s.src=prev.src;s.homeColor=prev.homeColor;s.awayColor=prev.awayColor;s.clock.remain=s.len.P*60000;MK.state=s;MK.save()};
+MK.reset=()=>{const prev=MK.state,s=MK.defaults();s.mid=MK.newMid();s.home=prev.home;s.away=prev.away;s.len=prev.len;s.preset=prev.preset;s.gid=prev.gid;s.rosters=prev.rosters;s.dir=prev.dir;s.sogMode=prev.sogMode;s.nPeriods=prev.nPeriods;s.nOT=prev.nOT;s.pbEnabled=prev.pbEnabled!==false;s.locked=!!prev.locked;s.swName=prev.swName;s.short=prev.short;s.homeLogo=prev.homeLogo;s.awayLogo=prev.awayLogo;s.startTime=prev.startTime;s.startDate=prev.startDate;s.swStart=prev.swStart;s.demo=prev.demo;s.src=prev.src;s.homeColor=prev.homeColor;s.awayColor=prev.awayColor;s.clock.remain=s.len.P*60000;MK.state=s;MK.save()};
 // Gemensam vy-hjälp för outputs
 MK.view=function(render){MK.init();MK.on(render);const pull=()=>{try{const raw=localStorage.getItem(MK.KEY);if(!raw)return;const r=JSON.parse(raw);if(r&&r.v!=null&&(!MK.state||r.v>MK.state.v)){MK.state=r;MK.emit()}}catch(e){}};const loop=()=>{pull();render(MK.state);requestAnimationFrame(loop)};loop()};
 MK.penLastName=(s,t,nr)=>{
@@ -231,15 +233,23 @@ MK.powerbreak=on=>{if(on){if(MK.pbBlocked())return;MK.stop();const n=Date.now(),
 MK.cd=x=>x?Math.max(0,x.endsAt-Date.now()):0;
 MK.overlay=s=>{const t=MK.cd(s.timeout),p=MK.cd(s.pb),f=MK.cd(s.pre);if(f>0){const w=MK.warm(s);return{k:'MATCHSTART OM',v:MK.fmtH(f),pre:1,w:w.txt,wph:w.ph}}
   if(t>0)return{k:'TIMEOUT '+(s.timeout.team?s.away:s.home).toUpperCase(),v:MK.fmtP(t)};if(p>0)return{k:'POWERBREAK',v:MK.fmtP(p)};return null};
-// Swehockey (CORS *): lagnamn + laglistor från /Game/LineUps/<gid>
-MK.fetchLineup=async gid=>{const id=String(gid||'');if(MK.state&&MK.state.demo&&window.MKDEMO&&id===MKDEMO.GID)return MKDEMO.lineupTeams();if(typeof window!=='undefined'&&window.__HUBDEMO_LINEUP){const t=window.__HUBDEMO_LINEUP(id);if(t&&t.length>=2)return t}const A=window.AKTUELL;if(A&&A.teams&&A.teams.length>=2&&String(A.gid)===id){const t=A.teams.slice();t.start={date:A.date,time:A.time};return t}throw Error('Demo – ingen Swehockey-anslutning')};
+// Laglistor via hubben (GET /api/lineup/<gid>). Klocka-enheten går inte själv mot Swehockey.
+MK.fetchLineup=async gid=>{const id=String(gid||'').trim();if(!/^\d{6,7}$/.test(id))throw Error('Ogiltigt matchnummer');
+  if(MK.state&&MK.state.demo&&window.MKDEMO&&id===MKDEMO.GID)return MKDEMO.lineupTeams();
+  const r=await fetch('/api/lineup/'+id,{cache:'no-store'});let j=null;try{j=await r.json()}catch(e){j=null}
+  const teams=((j&&j.teams)||[]).map(t=>({name:t.name,players:(t.players||[]).map(p=>({no:String(p.no),name:p.name||'',pos:p.pos||'–',ln:+p.ln||0}))}));
+  teams.start=(j&&j.start)||null;if(teams.length<2)throw Error((j&&(j.error||j.message))||('HTTP '+r.status)||'Ingen laguppställning hittades');
+  if(!j||j.ok===false||teams.some(t=>!t.players.length)){const err=Error((j&&(j.error||j.message))||'Väntar på laglista');err.waiting=true;err.teams=teams;throw err}
+  teams.forEach(MK.luord);return teams};
+/* Officiell uppställningsordning: målvakter, femma 1–4, övriga (aldrig tröjnummer). Spegelvänd bortaordning vänds rätt. */
+MK.luord=t=>{const P=t.players,gk=P.filter(x=>x.pos==='M'),sk=P.filter(x=>x.pos!=='M'&&x.ln),ex=P.filter(x=>x.pos!=='M'&&!x.ln);if(sk.length>1&&sk[0].ln>sk[sk.length-1].ln){sk.reverse();gk.reverse()}t.players=gk.concat(sk,ex);return t};
 MK.applyRosters=t=>{const s=MK.state;s.rosters=[((t&&t[0]&&t[0].players)||[]).slice(),((t&&t[1]&&t[1].players)||[]).slice()];if(t&&t[0]&&t[0].name&&t[1]&&t[1].name)s.swName=[t[0].name,t[1].name];MK.save();return s.rosters};
 MK.rosterSig=r=>((r||[]).map(a=>(a||[]).map(p=>String(p.no)+'\t'+(p.name||'')).join('\n')).join('\f'));
 MK.refreshRosters=async raw=>{const id=raw!=null&&String(raw).trim()?raw:(MK.state&&MK.state.gid)||'';const gid=(typeof GameId!=='undefined'&&GameId.resolveGameId)?await GameId.resolveGameId(id):String(id||'').trim();const t=await MK.fetchLineup(gid);MK.applyRosters(t);return t};
 MK.loadGame=async raw=>{const gid=(typeof GameId!=='undefined'&&GameId.resolveGameId)?await GameId.resolveGameId(raw):String(raw||'').trim();
   if(!gid)throw Error('Ogiltigt matchnummer');
   let t=null,waiting=false;try{t=await MK.fetchLineup(gid)}catch(e){if(e&&e.teams&&e.teams.length>=2){t=e.teams;waiting=true}else{t=[{name:'',players:[]},{name:'',players:[]}];waiting=true}}
-  const s=MK.state,same=s.gid===gid;if(!same){s.mid=MK.newMid();s.short=['','']}
+  const s=MK.state,same=s.gid===gid;if(!same){s.mid=MK.newMid();s.short=['',''];s.logoCleared={}}
   const sw=s.swName||[];if(t[0]&&t[0].name&&(!same||s.home===sw[0]||!sw[0]))s.home=t[0].name;if(t[1]&&t[1].name&&(!same||s.away===sw[1]||!sw[1]))s.away=t[1].name;
   s.gid=gid;if(t[0]&&t[0].name&&t[1]&&t[1].name)s.swName=[t[0].name,t[1].name];
   s.rosters=[((t[0]&&t[0].players)||[]).slice(),((t[1]&&t[1].players)||[]).slice()];
@@ -335,7 +345,7 @@ MK.todTxt=blink=>{const d=new Date(),t=MK.todStr();return t.slice(0,2)+'<span st
 MK.muted=()=>!!(MK.state&&MK.state.mute);MK.setMute=on=>{MK.state.mute=on===undefined?!MK.state.mute:!!on;MK.save()};
 MK.idleLayer=o=>{o=o||{};const d=document.createElement('div');d.id='idlelayer';d.hidden=true;const st=document.createElement('style');
   st.textContent='#idlelayer{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;background:'+(o.bg||'#0d0d0d')+';color:#fff;text-align:center}'+(o.css||'')+'#idlelayer[hidden]{display:none}#idlelayer .idt{font-size:'+(o.big||'34vh')+';font-weight:900;line-height:1;font-variant-numeric:tabular-nums}#idlelayer .ids{font-size:'+(o.s||'7vh')+';font-weight:700;opacity:.8;margin-top:2vh}';
-  document.head.appendChild(st);document.body.appendChild(d);let last='';const f=()=>{const s=MK.state;if(s){const h=MK.todOn(s)?'<div class="idt">'+MK.todTxt(1)+'</div><div class="ids">'+(s.home||'Piteå HC')+'</div>':'';d.hidden=!h;if(h!==last){d.innerHTML=h;last=h}}requestAnimationFrame(f)};f()};
+  document.head.appendChild(st);document.body.appendChild(d);let last='';const f=()=>{const s=MK.state;if(s){const showTod=MK.todOn(s)||(o.lockTod&&!!s.locked);const h=showTod?'<div class="idt">'+MK.todTxt(1)+'</div><div class="ids">'+(s.home||'Piteå HC')+'</div>':'';d.hidden=!h;if(h!==last){d.innerHTML=h;last=h}}requestAnimationFrame(f)};f()};
 MK.todHide=id=>{const f=()=>{const e=document.getElementById(id);if(e&&MK.state)e.style.visibility=MK.todOn(MK.state)?'hidden':'';requestAnimationFrame(f)};f()};
 // Utgångar: vilka skärmar som är aktiva (state.outputs[nyckel]===false => släckt)
 // HIDDEN-SCREENS: skärmar som Daniel lagt åt sidan. De döljs i Klockas Utgångar-lista (och i startsidornas länkar, se index.html/matchklocka/index.html)
@@ -346,7 +356,7 @@ MK.OUTPUTS=MK.ALL_OUTPUTS.filter(o=>!MK.HIDDEN_OUTPUTS.includes(o[0]));
 MK.outOn=k=>{if(MK.HIDDEN_OUTPUTS.includes(k))return true;/* NDI Jumbotron är en sändare – av tills den kryssas i (övriga skärmar är på tills de kryssas ur) */if(k==='jumboNdi')return !!(MK.state&&MK.state.outputs&&MK.state.outputs[k]===true);return !(MK.state&&MK.state.outputs&&MK.state.outputs[k]===false)};
 MK.setOutput=(k,on)=>{MK.state.outputs=Object.assign({},MK.state.outputs);MK.state.outputs[k]=!!on;MK.save()};
 MK.patchOutputs=(partial,ts)=>{if(!partial||typeof partial!=='object')return;MK.state.outputs=Object.assign({},MK.state.outputs||{},partial);MK.state.outputsTs=ts||Date.now();if(typeof LANSYNC!=='undefined'&&LANSYNC.role==='klocka')MK.save();else MK.emit()};
-(function(){let bc;try{bc=new BroadcastChannel('matchklocka_demo')}catch(e){return}
+(function(){let bc;try{bc=new BroadcastChannel('matchklocka')}catch(e){return}
   bc.addEventListener('message',e=>{const m=e.data;if(!m||m.t!=='outputs'||!m.outputs||!MK.state)return;
     const prev=JSON.stringify(MK.state.outputs||{});MK.patchOutputs(m.outputs,m.outputsTs);
     if(JSON.stringify(MK.state.outputs||{})===prev)return})})();
@@ -354,3 +364,17 @@ MK.patchOutputs=(partial,ts)=>{if(!partial||typeof partial!=='object')return;MK.
 MK.gate=(k,mode)=>{const st=document.createElement('style');st.textContent=mode==='clear'?'html.mkoff body>*{visibility:hidden!important}':'#mkoff{position:fixed;inset:0;z-index:2147483647;background:#000;cursor:none}#mkoff[hidden]{display:none}';document.head.appendChild(st);
   let d=null;if(mode!=='clear'){d=document.createElement('div');d.id='mkoff';d.hidden=true;(document.body||document.documentElement).appendChild(d)}
   const f=()=>{if(!MK.state){try{MK.state=Object.assign(MK.defaults(),MK.LocalTransport.load()||{})}catch(e){}}const off=!MK.outOn(k);document.documentElement.classList.toggle('mkoff',off);if(d&&d.hidden===off)d.hidden=!off};const g=()=>{f();requestAnimationFrame(g)};g();setInterval(f,250);addEventListener('storage',()=>setTimeout(f,0))};
+
+MK.lockOverlay=o=>{o=o||{};const d=document.createElement('div');d.id='mklockov';d.hidden=true;
+  const st=document.createElement('style');
+  st.textContent='#mklockov{position:fixed;inset:0;z-index:2147483500;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;background:#050505;color:#fff;text-align:center}#mklockov[hidden]{display:none!important}#mklockov img{width:min(42vw,42vh,340px);height:auto;opacity:.95;filter:drop-shadow(0 4px 14px rgba(0,0,0,.7))}#mklockov .lk-h{margin-top:20px;font:700 clamp(15px,2.4vw,24px)/1.3 system-ui,Arial,sans-serif;color:#8a8a8a;letter-spacing:.04em}';
+  document.head.appendChild(st);
+  const img=document.createElement('img');img.alt='Piteå Hockey';
+  const hdrImg=document.querySelector('header img, #hlg, #lg');
+  const fallbackSrc=o.logo||(typeof PIT!=='undefined'&&PIT)||(hdrImg&&hdrImg.getAttribute('src'))||'';
+  if(fallbackSrc)img.src=fallbackSrc;
+  const tx=document.createElement('div');tx.className='lk-h';tx.textContent='Låst i Klocka';
+  d.appendChild(img);d.appendChild(tx);(document.body||document.documentElement).appendChild(d);
+  const f=()=>{const s=MK.state;const on=!!(s&&s.locked);if(d.hidden===on)d.hidden=!on;
+    if(on&&!img.getAttribute('src')){const src=(s&&s.homeLogo)||fallbackSrc;if(src)img.src=src}
+    requestAnimationFrame(f)};f()};

@@ -2,6 +2,12 @@
 
 Svensk, löpande historik för hubbens utgåvor och varje modul. Varje versionshöjning ska ha en rad här och i den maskinläsbara filen `changelog.json` (samma innehåll, visad på adminsidan under Versionshistorik och när man klickar på en versionsbricka).
 
+## 1.7.16 (2026-12-17) – HOC-126: Klocka, systemlås, Speaker och moduler
+- Klocka v1.8.35: sidhuvudet rensat (utan mellanslagstips), Lås klocka (utan låsikon) och Ladda match intill Kommunikationstest, ny knapp Skicka match till moduler, Matchstart under Matchtider, Starta nedräkning intill Time of day (grå/spärrad när match startat), Powerbreak På/Av-reglage, Tvinga period under Inställningar i exakt ordning 1–8, buggfix för Ta bort logo samt direkt lagnamnssynk till hubb och alla moduler.
+- Systemlås: låsning i Klocka synkas via hubben så operatörsmoduler visar mörk logoskärm och blockerar inmatning, Jumbotron/Omklädningsrum visar Time of day och Domarskärm/Båsskärm visar mörk logoskärm tills PIN låser upp i Klocka.
+- Speaker v1.9.4: gul hemma/borta-markering på Lineup (samma som flikarna), Utvisning rensar vald spelare helt vid tom input, Fulltaligt-rutan har fast storlek och texten <Lag> fulltaligt, fullbredds standardknapp Spara till protokoll, hubbens egna SOG per period inkl. dynamiska OT1/OT2/…, manuell inmatning med Spara för Publik samt Nästa hemma-/bortamatch.
+- Skott & Teckning v1.4, Zon & Innehav v1.4, På isen v1.6: auto-byte av match och direkt lagnamnssynk från Klocka, gemensam bottenruta (Match – följer Klockan) på Skott och Zon, ~15 % större spelarcirklar på På isen och Lägg till nummer borttagen.
+
 ## Regler
 
 - **Hubb-utgåva** (till exempel Hubb 1.0) höjs vid varje publicering till Mac.

@@ -36,6 +36,7 @@ input{background:#111;color:#fff;border:1px solid #555;border-radius:6px;padding
 .mvb.in{background:#16301b;border-color:#2ECC40;color:#fff}
 .mvb.ut{background:#FFB000;border-color:#fff;color:#000}
 .tomisen{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;box-sizing:border-box;min-height:64px;margin:10px 0 6px;padding:12px 16px;font-size:22px;font-weight:900;background:#2a2a2a;color:#fff;border:1px solid #444;border-radius:12px;font-family:inherit;-webkit-tap-highlight-color:transparent;cursor:pointer}
+.regh{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;box-sizing:border-box;min-height:64px;margin:6px 0;padding:12px 16px;font-size:22px;font-weight:900;background:#2a2a2a;color:#fff;border:1px solid #444;border-radius:12px;font-family:inherit;-webkit-tap-highlight-color:transparent;cursor:pointer;white-space:normal}.regh small{display:block;font-size:14px;font-weight:700;margin-top:2px}.regh.pend{background:#FFB000;color:#000;border-color:#FFB000}.regh.pend small{color:#000}/* HOC-119 */
 .tomisen small{font-size:14px;font-weight:700;color:#ccc;margin-top:2px}
 .backbtn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 18px;font-size:18px;font-weight:800;background:#2a2a2a;color:#fff;border:1px solid #444;border-radius:10px;font-family:inherit;-webkit-tap-highlight-color:transparent;cursor:pointer}
 .lnb.lns,.sm.lns{border-style:dashed;color:#ccc}
@@ -172,7 +173,9 @@ function clockNow(){const s=S,n=Date.now();if(!s||!s.clock)return{per:'',tid:'',
  const f=ms=>{const x=Math.floor(ms/1000);return Math.floor(x/60)+':'+String(x%60).padStart(2,'0')};return{per:s.period||'',tid:f(Math.ceil(r/1000)*1000),sp:f(L-r)}}
 function log(type,t){const c=clockNow(),e={id:Date.now()+Math.random(),type,team:t==null?(LK?team(LAG):''):team(t),t,per:c.per,tid:c.tid,sp:c.sp,ts:new Date().toLocaleTimeString('sv-SE'),h:LK&&LAG!==0?[]:[...P.on[0]],b:LK&&LAG!==1?[]:[...P.on[1]]};if(LK){e.lag=LAG;e.cu=[0,0];e.cu[LAG]=Date.now()}P.log.push(e);stamp(LK?LAG:t);sv();render();if(own(t==null?LAG:t))flash(type+(t==null?'':' '+team(t))+' loggat '+c.per+' '+c.sp)}
 function flash(m){const d=document.createElement('div');d.textContent=m;d.style.cssText='position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#222;border:1px solid #FFB000;padding:10px 16px;border-radius:8px;z-index:9';document.body.append(d);setTimeout(()=>d.remove(),2200)}
-const pend=t=>P.log.filter(e=>e.type==='Mål'&&e.ok&&!e.ok[t]&&!e.del);
+/* HOC-119: både mål och utvisningar från Klockan väntar på bekräftelse av vilka som var på isen */
+const isPend=e=>!!e.auto&&!!e.ev&&(e.type==='Mål'||e.type==='Utvisning');
+const pend=t=>P.log.filter(e=>isPend(e)&&e.ok&&!e.ok[t]&&!e.del);
 /* Varning: spelare som Speaker registrerat (målskytt/assist/utvisad) men som saknas bland spelarna på isen. Speaker-händelser kopplas till På isen-rader via klockans händelse-id (ev), annars lag + period + tid (±45 s). Speaker-tid kan vara periodtid eller total matchtid – normaliseras till periodtid. */
 const SPK=()=>{const g=(OV&&OV.gid)||(S&&S.gid)||(A&&A.gid);if(!g)return[];try{return JSON.parse(localStorage.getItem('speakerapp_protokoll_'+g))||[]}catch(e){return[]}};
 const NPp=p=>{p=String(p==null?'':p).toUpperCase().replace(/^P/,'');return /^OT\d*$/.test(p)||p==='4'?(p==='OT'||p==='4'?'ÖT1':'ÖT'+p.slice(2)):p?'P'+p:''};
@@ -181,7 +184,7 @@ const SEC=(x,p)=>{const m=/(\d+):(\d{1,2})/.exec(String(x||''));if(!m)return nul
 function spWarn(){const out=[],W=new Map();SPK().forEach(x=>{if(x.typ!=='Mål'&&x.typ!=='Utvisning')return;const t=+x.lag,per=NPp(x.per),sx=SEC(x.tid,per);
   const who=x.typ==='Mål'?[[x.sc,'målskytt'],[x.a1,'assist'],[x.a2,'assist']]:[[x.pl,'utvisad'+(x.min?' '+String(x.min).replace(/\s*min$/,'')+' min':'')]];
   const pl=who.filter(w=>w[0]&&w[0].no).map(w=>({no:String(w[0].no),name:w[0].name||'',why:w[1]}));if(!pl.length)return;
-  let L=x.ev?P.log.find(e=>e.ev===x.ev):null;
+  let L=x.ev?P.log.find(e=>e.ev===x.ev&&(x.typ==='Mål'?e.type==='Mål':e.type!=='Mål')):null;/* HOC-119 */
   if(!L&&sx!=null){let b=46;P.log.forEach(e=>{if(e.del||e.mv||(x.typ==='Mål'?(e.type!=='Mål'||e.t!==t):e.type==='Mål'))return;if(NPp(e.kp||e.per)!==per)return;const es=SEC(e.kt||e.sp,per);if(es==null)return;const d=Math.abs(es-sx);if(d<b){b=d;L=e}})}
   const ff=v=>Math.floor(v/60)+':'+String(v%60).padStart(2,'0');out.push({x,t,per,tid:sx!=null?ff(sx):(x.tid||''),pl,L})});return out}
 const onFor=(w)=>{const L=w.L;if(!L)return null;if(L.ok&&!L.ok[w.t])return P.on[w.t];return w.t?L.b:L.h};
@@ -236,24 +239,26 @@ const plist=(t,a)=>a.length?`<small class="tl">${esc(team(t))}</small>`+a.map(n=
 /* Klockan är källa till sanning: målen för aktuell match (gid + mid) byggs om från Klockans händelser. Ställning = klockans sH–sA. */
 const mkey=()=>OV&&!ovClock()?'ov|'+OV.gid:S?String(S.mid||'')+'|'+String(S.gid||''):'';
 const cgoals=()=>{if(!S||!Array.isArray(S.ev))return[];if(OV&&!ovClock())return[];return S.ev.filter(e=>e.typ==='Mål'&&(!e.gid||!S.gid||String(e.gid)===String(S.gid))&&(!e.mid||!S.mid||e.mid===S.mid))};
+/* HOC-119: Klockans utvisningar för aktuell match */
+const cpens=()=>{if(!S||!Array.isArray(S.ev))return[];if(OV&&!ovClock())return[];return S.ev.filter(e=>e.typ==='Utvisning'&&(!e.gid||!S.gid||String(e.gid)===String(S.gid))&&(!e.mid||!S.mid||e.mid===S.mid))};
 const csc=()=>{const g=[0,0],m={};cgoals().forEach(e=>{if(e.del)return;g[e.t]++;m[e.id]=e.sH!=null?e.sH+'–'+e.sA:g[0]+'–'+g[1]});return m};
-let synced=0;function sync(){const G=cgoals(),k=mkey(),C=csc();let ch=0;const first=!synced||P.mk!==k;
+let synced=0;function sync(){const G0=cgoals(),G=G0.concat(cpens()).sort((a,b)=>(a.ts||0)-(b.ts||0)),k=mkey(),C=csc();let ch=0;const first=!synced||P.mk!==k;
  if(first){if(P.mk&&P.mk!==k){P.mv=[null,null];P.toiPend=[null,null]}if(P.mk&&P.mk!==k&&P.toi&&(P.toi[0].length||P.toi[1].length)){P.toiA=(P.toiA||[]).concat([{mk:P.mk,toi:P.toi}]).slice(-3);P.toi=[[],[]]}const keep=P.mk===k?P.log.filter(x=>!x.ev):[];const nl=[];const old=P.log;
   G.forEach(e=>{if(e.del&&!old.some(x=>x.ev===e.id))return;nl.push(mk(e,old.find(x=>x.ev===e.id)))});
   keep.forEach(x=>{x.man=x.type==='Mål'?1:0;nl.push(x)});
   const drop=old.filter(x=>!nl.includes(x));if(drop.length){P.arch=(P.arch||[]).concat(drop).slice(-300)}
   nl.sort((a,b)=>(a.kts||a.id)-(b.kts||b.id));
   ch=JSON.stringify(nl)!==JSON.stringify(P.log)||P.mk!==k;P.log=nl;P.mk=k;synced=1;
-  const s=[0,0];G.forEach(e=>{if(!e.del)s[e.t]++});const last=G.filter(e=>!e.del).pop();
+  const s=[0,0];G0.forEach(e=>{if(!e.del)s[e.t]++});const last=G0.filter(e=>!e.del).pop();
   setTimeout(()=>flash('Protokoll synkat med klockan ('+(last&&last.sH!=null?last.sH+'–'+last.sA:s[0]+'–'+s[1])+')'),300);return 1}
  G.forEach(e=>{const L=P.log.find(x=>x.ev===e.id);
-  if(L){if(!!e.del!==!!L.del){L.del=e.del?1:0;ch=1}if(C[e.id]&&L.csc!==C[e.id]){L.csc=C[e.id];ch=1}return}
+  if(L){if(!!e.del!==!!L.del){L.del=e.del?1:0;ch=1}if(C[e.id]&&L.csc!==C[e.id]){L.csc=C[e.id];ch=1}if(e.typ==='Utvisning'){const nr=String(e.nr||''),mn=e.min!=null?e.min:'';if(L.nr!==nr){L.nr=nr;ch=1}if(String(L.min)!==String(mn)){L.min=mn;ch=1}}return}
   if(e.del)return;ch=1;
-  const m=P.log.slice().reverse().find(x=>x.type==='Mål'&&x.t===e.t&&!x.ev&&Date.now()-x.id<30000);
+  const m=e.typ==='Mål'?P.log.slice().reverse().find(x=>x.type==='Mål'&&x.t===e.t&&!x.ev&&Date.now()-x.id<30000):null;
   if(m){m.ev=e.id;m.man=0;m.csc=C[e.id];m.kt=e.el;m.kp=e.per}else P.log.push(mk(e,null))});
  return ch}
 function mk(e,L){const C=csc();if(L){L.del=e.del?1:0;L.csc=C[e.id]||L.csc;L.t=e.t;L.team=team(e.t);return L}
- return{id:e.ts||Date.now()+Math.random(),kts:e.ts,type:'Mål',team:team(e.t),t:e.t,per:e.per,tid:e.rem,sp:e.el,ts:new Date(e.ts||Date.now()).toLocaleTimeString('sv-SE'),h:[],b:[],auto:1,ev:e.id,kt:e.el,kp:e.per,ok:[0,0],csc:C[e.id],del:e.del?1:0}}
+ const o={id:e.ts||Date.now()+Math.random(),kts:e.ts,type:e.typ==='Utvisning'?'Utvisning':'Mål',team:team(e.t),t:e.t,per:e.per,tid:e.rem,sp:e.el,ts:new Date(e.ts||Date.now()).toLocaleTimeString('sv-SE'),h:[],b:[],auto:1,ev:e.id,kt:e.el,kp:e.per,ok:[0,0],del:e.del?1:0};if(e.typ==='Utvisning'){o.nr=String(e.nr||'');o.min=e.min!=null?e.min:'';if(e.lbl)o.lbl=e.lbl}else o.csc=C[e.id];return o}
 function lmBox(){const s=S&&S.gid&&useMK()?'Följer Klockan: '+team(0)+' – '+team(1)+' ('+S.gid+')':S&&S.gid?'Följer Klockan: match '+S.gid+(A&&String(A.gid)===String(S.gid)?' · '+A.teams.map(t=>t.name).join(' – '):''):A?'Klockan har ingen match laddad – visar aktuell match: '+A.teams.map(t=>t.name).join(' – ')+(A.gid?' ('+A.gid+')':''):'Ingen match laddad – ladda matchen i Klocka.';
  return `<div id="lmBox" style="margin-top:28px;border:1px solid #444;border-radius:10px;padding:12px"><h2 style="margin-top:0">Match – följer Klockan</h2><div id="lmMsg" style="color:#bbb;font-size:13px;margin-bottom:8px">${esc(s)}</div><div class="bar" style="flex-wrap:wrap"><button class="sm" onclick="lmSync()" title="Hämtar om lag och laglistor från Klockans match">Synka mot matchklocka</button>${LK?'':'<button class="sm" style="margin-left:12px" onclick="lmReset()">↺ Nollställ modul</button>'}</div><div style="color:#888;font-size:12px;margin-top:8px">Matchnummer anges bara i Klocka. Synklampan längst ned visar om sidan har kontakt med hubben och samma match som Klockan.</div></div>`}
 function lmArch(){if(P.log.length)P.arch=(P.arch||[]).concat(P.log).slice(-300);if(P.toi&&(P.toi[0].length||P.toi[1].length))P.toiA=(P.toiA||[]).concat([{mk:P.mk,toi:P.toi}]).slice(-3);P.toi=[[],[]];P.log=[];P.on=[[],[]];P.extra=[[],[]];P.mv=[null,null];P.mvs=[0,0];P.mvl=[null,null];P.mk=null;sv()}
@@ -276,7 +281,7 @@ function render(){document.body.classList.toggle('prot',cur()===2);[0,1].forEach
  if(t<2){const r=roster(t),on=P.on[t],g=on.filter(n=>isG(t,n)).length,ou=on.length-g,mst=mvSt(t),warn=ou>(mst==='ut'?6:5)||g>1;
   const grp=[['Målvakter',r.filter(p=>p.pos==='M')],['Backar',r.filter(p=>p.pos==='B')],['Forwards',r.filter(p=>p.pos==='F')],['Övriga',r.filter(p=>!['M','B','F'].includes(p.pos))]].filter(x=>x[1].length);
   const pq=pend(t),pe=pq[pq.length-1],SC0=score();
-  m.innerHTML=`<div class="bar"><div class="dual">${pe?`<button class="btn big pend blink" onclick="conf(${pe.id},${t})">Bekräfta på isen – mål ${esc(SC0[pe.id]||'')}<small style="display:block;font-size:13px;font-weight:700">${esc(pe.team)} · ${esc((q=>q==='OT'?'ÖT1':/^OT\d+$/.test(q||'')?'ÖT'+q.slice(2):q)(pe.kp||pe.per))} ${esc(pe.kt||pe.sp)}${pq.length>1?' · +'+(pq.length-1)+' äldre':''}</small></button>`:`<button class="btn big" onclick="log('Mål',${t})">Registrera mål</button>`}<button class="btn big hb" onclick="log('Händelse',null)">Registrera händelse</button></div></div>${wbox(liveWarns(t))}
+  m.innerHTML=`<div class="bar">${pe?`<button type="button" class="regh pend blink" onclick="conf(${pe.id},${t})">Registrera händelse – ${pe.type==='Utvisning'?'utvisning'+(pe.nr?' #'+esc(pe.nr):''):'mål '+esc(SC0[pe.id]||'')}<small>${esc(pe.team)} · ${esc((q=>q==='OT'?'ÖT1':/^OT\d+$/.test(q||'')?'ÖT'+q.slice(2):q)(pe.kp||pe.per))} ${esc(pe.kt||pe.sp)}${pq.length>1?' · +'+(pq.length-1)+' äldre':''}</small></button>`:`<button type="button" class="regh" onclick="log('Händelse',null)">Registrera händelse</button>`}</div>${wbox(liveWarns(t))}
   <div class="bar stbar"><button type="button" class="mvb ${mst}" onclick="mvToggle(${t})"><span class="mvt">MÅLVAKT: ${({in:'IN',ut:'UT'})[mst]||'ej vald'}</span></button><span id="cnt" class="${warn?'warn':''}"${warn?` style="animation-delay:-${((Date.now()%1000)/1000).toFixed(3)}s"`:''}>Utespelare: <span class="${warn?'':'oi'}">${ou}</span></span><span style="color:#888;font-size:14px">Istid loggas: ${TOIL(t).filter(x=>x.k==='c').length} byten</span></div>
   ${grp.map(([h,l])=>`<h2>${h}</h2><div class="grid">${l.map(p=>circ(t,p)).join('')}</div>${h==='Forwards'?linesBox(t):''}`).join('')||'<p style="color:#999">Ingen laglista från matchklockan – lägg till nummer nedan.</p>'}${grp.some(x=>x[0]==='Forwards')?'':linesBox(t)}
   <h2>Lägg till nummer</h2><div class="bar"><input id="add${t}" class="piNr" inputmode="numeric" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Nr" onkeydown="if(event.key==='Enter')addNo(${t})"><button class="sm" onclick="addNo(${t})">Lägg till</button>${P.extra[t].map(n=>`<button class="sm" onclick="rmNo(${t},'${n}')">${esc(n)} ✕</button>`).join('')}${linesEdit(t)}<button type="button" class="sm lns" onclick="tab(2)">Protokoll</button></div>

@@ -1,6 +1,11 @@
 {
   "hub": [
     {
+      "v": "1.7.11",
+      "date": "2026-12-17",
+      "text": "Hubb 1.7.11: HOC-119. På isen 1.5 – de två knapparna Registrera mål och Registrera händelse överst är ersatta med en enda bred knapp Registrera händelse, lika bred som Töm isen. Knappen blinkar gult när Klockan registrerar ett mål eller en utvisning, och ett tryck bekräftar vilka som var på isen."
+    },
+    {
       "v": "1.7.10",
       "date": "2026-12-17",
       "text": "Hubb 1.7.10: HOC-121. Klocka 1.8.30 – på bannern som visas när matchen är slut ('Matchen är slut. Time of day slås på automatiskt om …') är knappen 'Avbryt automatisk Time of day' ersatt med ett kryss × till höger på bannern. Krysset avbryter den automatiska Time of day precis som knappen gjorde."
@@ -167,6 +172,7 @@
       { "v": "1.0", "date": "2026-12-02", "text": "Kommentatorsvy med matchhändelser för sändning eller bås." }
     ],
     "paisen": [
+      { "v": "1.5", "date": "2026-12-17", "text": "Överst på lagvyn finns nu en enda bred knapp, Registrera händelse, lika bred som Töm isen, i stället för Registrera mål och Registrera händelse. I viloläge loggar knappen en händelse. När Klockan lägger till ett mål eller en utvisning blinkar knappen gult och visar vad som väntar, till exempel 'Registrera händelse – mål 1–0' eller 'Registrera händelse – utvisning #12' med lag, period och tid. Ett tryck bekräftar vilka som var på isen för den händelsen, på samma sätt som tidigare för mål, och båda lagen bekräftar var för sig (även i lagläge ?lag=hemma/?lag=borta). Siffran på lagflikarna räknar både mål och utvisningar. Om Klockan tar bort ett mål eller en utvisning slutar knappen blinka för den. OVR är oförändrad: målen kopplas som tidigare, och utvisningsraderna från På isen kommer med i CSV-exporten bland övriga händelser." },
       { "v": "1.4", "date": "2026-12-16", "text": "Förlängningar visas som ÖT1, ÖT2 … och period 4 och 5 fungerar när Klockan är inställd på fler perioder (HOC-111)." },
       { "v": "1.3", "date": "2026-12-15", "text": "Tröghet vid markering: när en spelare eller en hel line markeras på eller av isen syns det direkt, men bytet skrivs i istidsloggen först när markeringen stått oförändrad i 3 sekunder. Feltryck som ångras eller rättas inom tiden kommer aldrig med i istiden, och bytet får tiden för trycket, så istiden blir exakt. Fungerar även när klockan står, över periodslut och efter omladdning." },
       { "v": "1.2", "date": "2026-12-15", "text": "Ny ruta \"Ingen match laddad\": en halvgenomskinlig ruta med Piteå HC:s klubblogga ligger över modulen eller skärmen så länge Klocka inte har laddat någon match, i samma stil som rutan vid periodpaus. Den försvinner direkt när en match laddas i Klocka (även demomatchen) och kommer tillbaka om matchen nollställs. Rutan fångar inga klick. Klocka, Admin och startsidan täcks inte." },

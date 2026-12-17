@@ -10,6 +10,9 @@ Svensk, löpande historik för hubbens utgåvor och varje modul. Varje versionsh
 
 ## Hubb
 
+### 1.7.7 – 17 december 2026
+Hubb 1.7.7: HOC-117. Speaker 1.9.3 – Utvisning → Typ har en egen mörk väljare med knappar, i samma stil som Line-up, i stället för webbläsarens vita lista. Alla 24 engelska IIHF-typer visas som knappar; man kan skriva för att filtrera, även med svenska namn (t.ex. 'hög' ger High-sticking). Gäller Hemma, Borta och extrarader, och även Speaker fristående.
+
 ### 1.7.6 – 17 december 2026
 Hubb 1.7.6: HOC-115. Speaker 1.9.2 – Snart-rutan ('Snart: 1 minut kvar av period X', i sista perioden 2 minuter) visar klockans aktuella tid, t.ex. 1:15, som räknas ner live, i stället för 'säg vid 1:00 · X s kvar'. Stoppuret ⏱ först i den gula remsan 'händelse från klockan väntar' är borttaget.
 
@@ -53,6 +56,9 @@ Hubbens riktiga källa är synkad med sajten och installerad på Macen: Klocka 1
 Första utgåvan med synliga versionsnummer på alla moduler, rapport till admin när en enhet ansluter, och en gemensam versionshistorik. Hubben innehåller Klocka, Speaker, På isen, Skott och tekning, Zon och innehav, OVR Rapport, visningsskärmar, admin och serverskärm i det skick de hade den 2 december 2026.
 
 ## Moduler
+
+### Speaker v1.9.3 – 17 december 2026
+Utvisning → Typ: när man klickar eller ställer sig i TYP-fältet öppnas en mörk panel direkt under fältet med de 24 engelska IIHF-utvisningstyperna som knappar, i samma stil som Line-up (mörka knappar, vald typ markerad med gul vänsterkant och gul text). Panelen ligger över formuläret och flyttar inte layouten. Skriver man i fältet filtreras knapparna, både på engelska namn och på svenska namn (t.ex. 'hold', 'hög', 'fasth'). Klick på en knapp fyller i typen och stänger panelen; klick utanför eller Escape stänger den. Egen text kan fortfarande skrivas. Webbläsarens vita lista (datalist) visas inte längre. Gäller Hemma, Borta och extraraderna för väntande utvisningar från klockan, samt Speaker fristående.
 
 ### Speaker v1.9.2 – 17 december 2026
 Snart-rutan för tid kvar (1 minut i period 1 och 2, 2 minuter i sista perioden) visar under rubriken klockans aktuella tid i samma format som klockvisningen, t.ex. 1:15, 1:14 …, och den uppdateras live medan klockan går. Tidigare stod det 'säg vid 1:00 · X s kvar'. Den gröna rutan 'säg nu' är oförändrad. I den gula remsan överst ('1 händelse från klockan väntar …', även 'händelser' i plural) är stoppuret ⏱ borttaget, så texten börjar direkt med antalet.

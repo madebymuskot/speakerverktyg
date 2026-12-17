@@ -1,6 +1,11 @@
 {
   "hub": [
     {
+      "v": "1.7.7",
+      "date": "2026-12-17",
+      "text": "Hubb 1.7.7: HOC-117. Speaker 1.9.3 – Utvisning → Typ har en egen mörk väljare med knappar, i samma stil som Line-up, i stället för webbläsarens vita lista. Alla 24 engelska IIHF-typer visas som knappar; man kan skriva för att filtrera, även med svenska namn (t.ex. 'hög' ger High-sticking). Gäller Hemma, Borta och extrarader, och även Speaker fristående."
+    },
+    {
       "v": "1.7.6",
       "date": "2026-12-17",
       "text": "Hubb 1.7.6: HOC-115. Speaker 1.9.2 – Snart-rutan ('Snart: 1 minut kvar av period X', i sista perioden 2 minuter) visar klockans aktuella tid, t.ex. 1:15, som räknas ner live, i stället för 'säg vid 1:00 · X s kvar'. Stoppuret ⏱ först i den gula remsan 'händelse från klockan väntar' är borttaget."
@@ -113,6 +118,7 @@
       { "v": "1.0", "date": "2026-12-02", "text": "Matchklocka med startruta där man söker dagens matcher på lagnamn, eller anger matchnummer. Synklampa, recall, utvisningar och serieförval." }
     ],
     "speaker": [
+      { "v": "1.9.3", "date": "2026-12-17", "text": "Utvisning → Typ: när man klickar eller ställer sig i TYP-fältet öppnas en mörk panel direkt under fältet med de 24 engelska IIHF-utvisningstyperna som knappar, i samma stil som Line-up (mörka knappar, vald typ markerad med gul vänsterkant och gul text). Panelen ligger över formuläret och flyttar inte layouten. Skriver man i fältet filtreras knapparna, både på engelska namn och på svenska namn (t.ex. 'hold', 'hög', 'fasth'). Klick på en knapp fyller i typen och stänger panelen; klick utanför eller Escape stänger den. Egen text kan fortfarande skrivas. Webbläsarens vita lista (datalist) visas inte längre. Gäller Hemma, Borta och extraraderna för väntande utvisningar från klockan, samt Speaker fristående." },
       { "v": "1.9.2", "date": "2026-12-17", "text": "Snart-rutan för tid kvar (1 minut i period 1 och 2, 2 minuter i sista perioden) visar under rubriken klockans aktuella tid i samma format som klockvisningen, t.ex. 1:15, 1:14 …, och den uppdateras live medan klockan går. Tidigare stod det 'säg vid 1:00 · X s kvar'. Den gröna rutan 'säg nu' är oförändrad. I den gula remsan överst ('1 händelse från klockan väntar …', även 'händelser' i plural) är stoppuret ⏱ borttaget, så texten börjar direkt med antalet." },
       { "v": "1.9.1", "date": "2026-12-16", "text": "Speaker följer Klockans antal perioder och förlängningar: periodknapparna visar 1 … n och ÖT1, ÖT2 … när de finns, och periodvisningen visar ÖT1, ÖT2 … i stället för OT. Paus före en förlängning visar rätt föregående period även vid annat antal perioder än 3." },
       { "v": "1.9", "date": "2026-12-16", "text": "När Klocka rättar spelarnumret på en utvisning som redan ligger i protokollet byts spelaren på samma rad (nummer och namn ur laglistan, även båda raderna för 2+2, 2+10 och 5+20). Tid och utvisningstid ändras inte. Raden får markeringen \"Ändrat i Klocka: 22 → 38\" och en kort notis visas. Väntande, ännu inte sparade utvisningar med Klockans förslag uppdateras också. Rättningar från Speaker går som tidigare tillbaka till Klocka, utan att studsa tillbaka." },

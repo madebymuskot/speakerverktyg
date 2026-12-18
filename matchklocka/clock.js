@@ -112,7 +112,10 @@ MK.periodLen=p=>{const s=MK.state,l=s.len;return(p==='PAUS'?l.PAUS:MK.otNum(p)?l
 MK.PRESETS={'Förbundsserie (Hockeyettan, U20, U18)':{P:20,PAUS:18,OT:5},
   
   'U16 (3×20, paus 15, OT 5)':{P:20,PAUS:15,OT:5},'U15 (3×20, paus 15, OT 5)':{P:20,PAUS:15,OT:5},'U14 (3×20, paus 15, OT 5)':{P:20,PAUS:15,OT:5},'U13 (3×15, paus 15, ingen OT)':{P:15,PAUS:15,OT:0}};
-MK.preset=k=>{const l=MK.state.len,v=MK.PRESETS[k];if(!v)return;Object.assign(l,v);MK.state.preset=k;MK.save()};
+/* HOC-134: ett förval ställer även in antal perioder (alla förval: 3) och antal förlängningar (U13 'ingen OT' -> 0, övriga -> 1).
+   Ligger utanför PRESETS så att MK.presetShown (jämför PRESETS-nycklarna mot s.len) fungerar som tidigare. */
+MK.PRESETN={'Förbundsserie (Hockeyettan, U20, U18)':{nPeriods:3,nOT:1},'U16 (3×20, paus 15, OT 5)':{nPeriods:3,nOT:1},'U15 (3×20, paus 15, OT 5)':{nPeriods:3,nOT:1},'U14 (3×20, paus 15, OT 5)':{nPeriods:3,nOT:1},'U13 (3×15, paus 15, ingen OT)':{nPeriods:3,nOT:0}};
+MK.preset=k=>{const l=MK.state.len,v=MK.PRESETS[k];if(!v)return;Object.assign(l,v);{const n=MK.PRESETN[k]||{nPeriods:3,nOT:(v.OT>0?1:0)};MK.state.nPeriods=n.nPeriods;MK.state.nOT=n.nOT}MK.state.preset=k;MK.save()};
 // Vilket förval som visas: valt förval om tiderna fortfarande stämmer, annars annat matchande förval, annars 'Anpassad'. Inget valt -> ''.
 MK.presetShown=s=>{s=s||MK.state;if(!s.preset)return '';const ok=k=>{const v=MK.PRESETS[k];return v&&Object.keys(v).every(x=>s.len[x]===v[x])};if(ok(s.preset))return s.preset;return Object.keys(MK.PRESETS).find(ok)||'__custom';};
 MK.setPeriod=p=>{MK.commit();const s=MK.state;s.recall=null;s.openSince=null;s.clock.running=false;if(/^(P[1-9]|OT\d*)$/.test(p)&&s.pbUsed&&s.pbUsed!==p)s.pbUsed=null;s.so=0;/* HOC-122: periodbyte avslutar straffläget */s.period=p;s.next=null;s.clock.remain=p==='SLUT'?0:MK.periodLen(p);s.penUndo=[[],[]];MK.save()};

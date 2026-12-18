@@ -2,6 +2,13 @@
 
 Svensk, löpande historik för hubbens utgåvor och varje modul. Varje versionshöjning ska ha en rad här och i den maskinläsbara filen `changelog.json` (samma innehåll, visad på adminsidan under Versionshistorik och när man klickar på en versionsbricka).
 
+## 1.7.23 (2026-12-18)
+- Klocka (1.8.41): Inställningar → Matchtider har ett tydligt mellanrum mellan rutan för Matchstart (klockslag) och texten 'räknar mot angiven matchstart', i både Chrome och Safari.
+- Klocka: när man väljer en förinställning under Matchtider följer alla val med – antal perioder (3), periodlängd, paus, övertidslängd och antal förlängningar. Förbundsserie (Hockeyettan, U20, U18), U16, U15 och U14 ställer antal förlängningar på 1; U13 (ingen OT) ställer det på 0.
+- Klocka: Nollställ match öppnar startrutan utan att rensa något. Matchen nollställs först när man väljer en ny match eller Starta utan matchnummer. Den nya knappen Avbryt (eller Esc) stänger rutan och går tillbaka till pågående match. Vid första start, när ingen match finns, visas ingen Avbryt-knapp.
+- Klocka: knapparna Starta utan matchnummer, Lås systemet och Avbryt i startrutan är ungefär en tredjedel så breda som tidigare och centrerade. Den röda ramen runt Starta utan matchnummer och den röda ramen runt startrutan är borttagna; startrutan har samma neutrala ram som Ladda-menyn.
+- Låsskärmen på modulerna när systemet är låst från klockan har samma stil som rutan 'Ingen match laddad': halvgenomskinlig bakgrund, skarp Piteå HC-logo, stor vit rubrik 'Systemet låst' och gul undertext 'Lås upp via klockan'. Gäller Speaker (1.9.9), På isen (1.9), Skott och tekning (1.7), Zon och innehav (1.6), OVR Rapport (1.10), Båsskärm (1.7) och Domarskärm (1.7). Klockans egen låsskärm med PIN är oförändrad.
+
 ## 1.7.22 (2026-12-18)
 - Låsskärmen 'Systemet är låst från klockan' visar den skarpa högupplösta Piteå HC-logon (/publik/logos/pitea.png, 400×357 px) i stället för den lilla inbakade logon (140×125 px). Gäller Klocka (1.8.40) samt Båsskärm (1.6), Domarskärm (1.6), Speaker (1.9.8), På isen (1.8), Skott och tekning (1.6), Zon och innehav (1.5) och OVR Rapport (1.9) när systemet är låst från klockan.
 - Rutan 'Ingen match laddad' visar samma skarpa Piteå HC-logo. Gäller Båsskärm, Domarskärm, Speaker, På isen, Skott och tekning, Zon och innehav, OVR Rapport, Resolume (1.7), Kommentator (1.2) och Serverskärm (1.2). Har hemmalaget en egen vald logo visas den som tidigare.

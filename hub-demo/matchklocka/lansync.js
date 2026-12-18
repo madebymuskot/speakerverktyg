@@ -204,9 +204,9 @@ bootModVer();connect();
   function build(){
     if(ov||!document.body)return;
     const st=document.createElement('style');st.id='syslock-css';
-    st.textContent='#syslock{position:fixed;inset:0;z-index:2147483550;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 16px;background:rgba(0,0,0,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);color:#fff;text-align:center;box-sizing:border-box;-webkit-user-select:none;user-select:none;touch-action:none}#syslock[hidden]{display:none!important}#syslock img{width:min(42vw,42vh,340px);height:auto;opacity:.95;filter:drop-shadow(0 4px 14px rgba(0,0,0,.7));pointer-events:none}#syslock .sl-h{margin-top:22px;font:700 clamp(15px,2.6vw,24px)/1.3 system-ui,Arial,sans-serif;color:#8a8a8a;letter-spacing:.04em}';
+    st.textContent='#syslock{position:fixed;inset:0;z-index:2147483550;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 16px;background:rgba(0,0,0,.55);color:#fff;text-align:center;box-sizing:border-box;-webkit-user-select:none;user-select:none;touch-action:none}'+'#syslock[hidden]{display:none!important}'+'#syslock img{width:min(42vw,42vh,340px);height:auto;opacity:.95;filter:drop-shadow(0 4px 14px rgba(0,0,0,.7));pointer-events:none}'+'#syslock .sl-h{margin-top:22px;font:900 clamp(26px,6vw,60px)/1.1 system-ui,Arial,sans-serif;color:#fff;letter-spacing:.02em;text-shadow:0 2px 0 #000}'+'#syslock .sl-s{margin-top:10px;font:700 clamp(15px,2.6vw,24px)/1.3 system-ui,Arial,sans-serif;color:#FFD35C;text-shadow:0 1px 0 #000}'
     document.head.appendChild(st);
-    ov=document.createElement('div');ov.id='syslock';ov.hidden=true;ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','Systemet är låst från klockan');
+    ov=document.createElement('div');ov.id='syslock';ov.hidden=true;ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','Systemet låst – lås upp via klockan');
     const im=document.createElement('img');im.alt='Piteå Hockey';
     /* HOC-133: skarp PHC-logo; sidans header-logo (inbakad) är reserv */
     const phcHi=(()=>{try{const u=new URL(document.baseURI||location.href);let p=u.pathname;const i=p.indexOf('/matchklocka/');p=i>=0?p.slice(0,i+1):p.replace(/[^\/]*$/,'');return p.replace(/\/hub-demo\/$/,'/')+'publik/logos/pitea.png'}catch(e){return ''}})();
@@ -214,8 +214,10 @@ bootModVer();connect();
     const hiSrc=(hi&&hi.getAttribute('src'))||'';
     im.onerror=()=>{if(im.getAttribute('src')!==phcHi)return;phcFailed=true;const fb=lockFallback();if(fb&&fb!==phcHi)im.src=fb;else im.removeAttribute('src')};
     if(phcHi)im.src=phcHi;else if(hiSrc)im.src=hiSrc;
-    const tx=document.createElement('div');tx.className='sl-h';tx.textContent='Systemet är låst från klockan';
-    ov.appendChild(im);ov.appendChild(tx);
+    /* HOC-134: samma stil som 'Ingen match laddad' (no-match.js): vit rubrik + gul undertext */
+    const tx=document.createElement('div');tx.className='sl-h';tx.textContent='Systemet låst';
+    const ts=document.createElement('div');ts.className='sl-s';ts.textContent='Lås upp via klockan';
+    ov.appendChild(im);ov.appendChild(tx);ov.appendChild(ts);
     document.body.appendChild(ov);
   }
   function sync(){

@@ -112,7 +112,10 @@ MK.periodLen=p=>{const s=MK.state,l=s.len;return(p==='PAUS'?l.PAUS:MK.otNum(p)?l
 MK.PRESETS={'Förbundsserie (Hockeyettan, U20, U18)':{P:20,PAUS:18,OT:5},
   
   'U16 (3×20, paus 15, OT 5)':{P:20,PAUS:15,OT:5},'U15 (3×20, paus 15, OT 5)':{P:20,PAUS:15,OT:5},'U14 (3×20, paus 15, OT 5)':{P:20,PAUS:15,OT:5},'U13 (3×15, paus 15, ingen OT)':{P:15,PAUS:15,OT:0}};
-MK.preset=k=>{const l=MK.state.len,v=MK.PRESETS[k];if(!v)return;Object.assign(l,v);MK.state.preset=k;MK.state.presetLag='';MK.save()};
+/* HOC-134: ett förval ställer även in antal perioder (alla förval: 3) och antal förlängningar (U13 'ingen OT' -> 0, övriga -> 1).
+   Ligger utanför PRESETS så att MK.presetShown (jämför PRESETS-nycklarna mot s.len) fungerar som tidigare. */
+MK.PRESETN={'Förbundsserie (Hockeyettan, U20, U18)':{nPeriods:3,nOT:1},'U16 (3×20, paus 15, OT 5)':{nPeriods:3,nOT:1},'U15 (3×20, paus 15, OT 5)':{nPeriods:3,nOT:1},'U14 (3×20, paus 15, OT 5)':{nPeriods:3,nOT:1},'U13 (3×15, paus 15, ingen OT)':{nPeriods:3,nOT:0}};
+MK.preset=k=>{const l=MK.state.len,v=MK.PRESETS[k];if(!v)return;Object.assign(l,v);{const n=MK.PRESETN[k]||{nPeriods:3,nOT:(v.OT>0?1:0)};MK.state.nPeriods=n.nPeriods;MK.state.nOT=n.nOT}MK.state.preset=k;MK.state.presetLag='';MK.save()};
 // Vilket förval som visas: valt förval om tiderna fortfarande stämmer, annars annat matchande förval, annars 'Anpassad'. Inget valt -> ''.
 MK.presetShown=s=>{s=s||MK.state;if(!s.preset)return '';const ok=k=>{const v=MK.PRESETS[k];return v&&Object.keys(v).every(x=>s.len[x]===v[x])};if(ok(s.preset))return s.preset;return Object.keys(MK.PRESETS).find(ok)||'__custom';};
 
@@ -367,7 +370,7 @@ MK.gate=(k,mode)=>{const st=document.createElement('style');st.textContent=mode=
 
 MK.lockOverlay=o=>{o=o||{};const d=document.createElement('div');d.id='mklockov';d.hidden=true;
   const st=document.createElement('style');
-  st.textContent='#mklockov{position:fixed;inset:0;z-index:2147483500;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);color:#fff;text-align:center}#mklockov[hidden]{display:none!important}#mklockov img{width:min(42vw,42vh,340px);height:auto;opacity:.95;filter:drop-shadow(0 4px 14px rgba(0,0,0,.7))}#mklockov .lk-h{margin-top:20px;font:700 clamp(15px,2.4vw,24px)/1.3 system-ui,Arial,sans-serif;color:#8a8a8a;letter-spacing:.04em}';
+  st.textContent='#mklockov{position:fixed;inset:0;z-index:2147483500;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 16px;background:rgba(0,0,0,.55);color:#fff;text-align:center;box-sizing:border-box}'+'#mklockov[hidden]{display:none!important}'+'#mklockov img{width:min(42vw,42vh,340px);height:auto;opacity:.95;filter:drop-shadow(0 4px 14px rgba(0,0,0,.7))}'+'#mklockov .lk-h{margin-top:22px;font:900 clamp(26px,6vw,60px)/1.1 system-ui,Arial,sans-serif;color:#fff;letter-spacing:.02em;text-shadow:0 2px 0 #000}'+'#mklockov .lk-s{margin-top:10px;font:700 clamp(15px,2.6vw,24px)/1.3 system-ui,Arial,sans-serif;color:#FFD35C;text-shadow:0 1px 0 #000}'
   document.head.appendChild(st);
   const img=document.createElement('img');img.alt='Piteå Hockey';
   const hdrImg=document.querySelector('header img, #hlg, #lg');
@@ -378,8 +381,10 @@ MK.lockOverlay=o=>{o=o||{};const d=document.createElement('div');d.id='mklockov'
   const lockFallback=()=>fallbackSrc||o.logo||(typeof PIT!=='undefined'&&PIT)||(hdrImg&&hdrImg.getAttribute('src'))||'';
   img.onerror=()=>{if(img.getAttribute('src')!==phcHi)return;phcFailed=true;const fb=lockFallback();if(fb&&fb!==phcHi)img.src=fb;else img.removeAttribute('src')};
   if(phcHi)img.src=phcHi;else if(fallbackSrc)img.src=fallbackSrc;
-  const tx=document.createElement('div');tx.className='lk-h';tx.textContent='Systemet är låst från klockan';
-  d.appendChild(img);d.appendChild(tx);(document.body||document.documentElement).appendChild(d);
+  /* HOC-134: samma stil som 'Ingen match laddad' (no-match.js): vit rubrik + gul undertext */
+  const tx=document.createElement('div');tx.className='lk-h';tx.textContent='Systemet låst';
+  const ts=document.createElement('div');ts.className='lk-s';ts.textContent='Lås upp via klockan';
+  d.appendChild(img);d.appendChild(tx);d.appendChild(ts);d.setAttribute('role','dialog');d.setAttribute('aria-label','Systemet låst – lås upp via klockan');(document.body||document.documentElement).appendChild(d);
   const f=()=>{const s=MK.state;const on=!!(s&&s.locked);if(d.hidden===on)d.hidden=!on;
     if(on&&!img.getAttribute('src')){const src=(s&&s.homeLogo)||lockFallback()||(phcFailed?'':phcHi);if(src)img.src=src}
     requestAnimationFrame(f)};f()};

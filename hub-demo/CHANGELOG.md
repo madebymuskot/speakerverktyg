@@ -2,6 +2,10 @@
 
 Svensk, löpande historik för hubbens utgåvor och varje modul. Varje versionshöjning ska ha en rad här och i den maskinläsbara filen `changelog.json` (samma innehåll, visad på adminsidan under Versionshistorik och när man klickar på en versionsbricka).
 
+## 1.7.24 (2026-12-18)
+- Klocka (1.8.42): knappen 'Lås systemet' är borttagen ur startrutan som öppnas med Nollställ match eller vid första start. Kvar i startrutan är 'Starta utan matchnummer' och, när en match finns att gå tillbaka till, 'Avbryt' – samma bredd, centrerade och med neutral grå ram.
+- Klocka: 'Lås systemet' i bottenraden (bredvid Nollställ match och Kommunikationstest) och låsningen med PIN är oförändrade.
+
 ## 1.7.23 (2026-12-18)
 - Klocka (1.8.41): Inställningar → Matchtider har ett tydligt mellanrum mellan rutan för Matchstart (klockslag) och texten 'räknar mot angiven matchstart', i både Chrome och Safari.
 - Klocka: när man väljer en förinställning under Matchtider följer alla val med – antal perioder (3), periodlängd, paus, övertidslängd och antal förlängningar. Förbundsserie (Hockeyettan, U20, U18), U16, U15 och U14 ställer antal förlängningar på 1; U13 (ingen OT) ställer det på 0.

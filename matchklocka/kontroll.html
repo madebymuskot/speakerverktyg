@@ -601,7 +601,6 @@ function build(){
  '#klockDlg .kb{display:flex;gap:12px;justify-content:center;margin-top:8px}',
  '#klockDlg button{flex:1 1 0;font-size:22px;font-weight:900;padding:14px 10px;margin:0;border-radius:10px;cursor:pointer;border:2px solid #555;background:#222;color:#fff}',
  '#klockDlg button.ok{background:#FFB000;border-color:#fff;color:#000}',
- '#skLock{display:block}'
  ].join('');
  document.head.appendChild(st);
  ov=document.createElement('div');ov.id='klock';ov.hidden=true;ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','Klockan är låst');
@@ -638,10 +637,8 @@ async function tryUnlock(){if(busy)return;busy=true;const pin=inp.value.trim();
 /* Tangentbord: allt stoppas medan låst, utom i PIN-rutan */
 ['keydown','keyup','keypress'].forEach(t=>addEventListener(t,e=>{if(!locked())return;if(dlg&&!dlg.hidden&&e.target===inp)return;e.preventDefault();e.stopImmediatePropagation()},true));
 addEventListener('storage',e=>{if(e.key===LK){if(locked())show();else hide()}});
-function addBtn(){const sk=document.getElementById('skStart');if(!sk||document.getElementById('skLock'))return;const skip=document.getElementById('skSkip');const b=document.createElement('button');b.type='button';b.className='skSkip';b.id='skLock';b.style.cssText='margin-top:14px;border-color:#666;background:#151515';b.textContent='Lås klocka';
- if(skip&&skip.parentNode)skip.parentNode.insertBefore(b,skip.nextSibling);else (sk.querySelector('.skb')||sk).appendChild(b);
- b.onclick=()=>{try{if(window.SKSTART)SKSTART.close()}catch(e){}lock()};}
-function init(){build();addBtn();if(locked())show()}
+/* HOC-135: knappen 'Lås systemet' i startrutan är borttagen; låsning sker med 'Lås systemet' i bottenraden. */
+function init(){build();if(locked())show()}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 window.KLOCK={lock,locked,openDlg};
 })();

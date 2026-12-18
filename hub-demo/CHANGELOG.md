@@ -2,6 +2,9 @@
 
 Svensk, löpande historik för hubbens utgåvor och varje modul. Varje versionshöjning ska ha en rad här och i den maskinläsbara filen `changelog.json` (samma innehåll, visad på adminsidan under Versionshistorik och när man klickar på en versionsbricka).
 
+## 1.7.26 (2026-12-18)
+- OVR (1.11): i Ändra-dialogerna (och Lägg till) listas spelarna i dropdown-listorna i nummerordning (1, 2, 7, 10, 21) – Målskytt, Assist 1, Assist 2, utvisad spelare, skytt och tekningsvinnare, för båda lagen. Spelare utan nummer hamnar sist.
+
 ## 1.7.25 (2026-12-18)
 - Klocka (1.8.43): klockans egen låsskärm visar nu stor vit rubrik 'Systemet låst' och gul undertext 'Tryck för att låsa upp' i stället för 'Systemet är låst från klockan', i samma stil som modulernas låsskärm. Klick på låsskärmen öppnar PIN-rutan som tidigare.
 - Låsskärmen på modulerna (Speaker, På isen, Skott och tekning, Zon och innehav, OVR, Båsskärm, Domarskärm) är oförändrad: 'Systemet låst' / 'Lås upp via klockan'.

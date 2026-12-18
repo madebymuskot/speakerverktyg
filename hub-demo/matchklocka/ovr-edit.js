@@ -93,7 +93,10 @@ function closeDlg(){D_=null;const d=$('ovrEdDlg');if(d)d.hidden=true}
 const teamBtns=t=>'<div class="ovrRow">'+[0,1].map(x=>'<button type="button" data-team="'+x+'" class="'+(x===t?'on':'')+'">'+E(teamN(x))+'</button>').join('')+'</div>';
 const perBtns=cur=>{const L=PERL.includes(cur)||!cur?PERL:[...PERL,cur];return '<div class="ovrRow">'+L.map(x=>'<button type="button" data-per="'+x+'" class="'+(x===cur?'on':'')+'">'+plb(x)+'</button>').join('')+'</div>'};
 const inp=(id,lab,v,ph)=>'<label class="ovrF"><span>'+lab+'</span><input id="'+id+'" value="'+E(v==null?'':v)+'" placeholder="'+E(ph||'')+'" autocomplete="off"></label>';
-function plSel(id,lab,t,no){const r=roster(t),has=r.some(p=>String(p.no)===String(no));
+/* HOC-137: spelarna i Ändra-dialogernas dropdowns listas i nummerordning (1, 2, 7, 10, 21); spelare utan nummer sist. */
+const noKey=p=>{const s=String(p&&p.no!=null?p.no:'').trim();const m=s.match(/\d+/);return m?parseInt(m[0],10):Infinity};
+const byNo=(a,b)=>{const ka=noKey(a),kb=noKey(b);if(ka!==kb)return ka<kb?-1:1;return String(a&&a.no||'').localeCompare(String(b&&b.no||''),'sv',{numeric:true})};
+function plSel(id,lab,t,no){const r=roster(t).slice().sort(byNo),has=r.some(p=>String(p.no)===String(no));
  return '<label class="ovrF"><span>'+lab+'</span><select id="'+id+'"><option value="">– ingen –</option>'+r.map(p=>'<option value="'+E(p.no)+'"'+(String(p.no)===String(no)?' selected':'')+'>'+E(p.no)+'. '+E(p.name||[p.first,p.last].filter(Boolean).join(' '))+'</option>').join('')+(no!=null&&no!==''&&!has?'<option value="'+E(no)+'" selected>'+E(no)+'.</option>':'')+'</select></label>'}
 function plChecks(id,lab,t,sel){const r=roster(t).slice(),s=new Set(nums(sel));r.forEach(p=>s.delete(String(p.no)));const ss=nums(sel);
  return '<div class="ovrF ovrChk" data-chk="'+id+'"><span>'+lab+'</span><div>'+(r.map(p=>'<label><input type="checkbox" value="'+E(p.no)+'"'+(ss.includes(String(p.no))?' checked':'')+'>'+E(p.no)+'. '+E(p.name||'')+'</label>').join('')||'<span class="mut">Ingen laguppställning – skriv nummer nedan.</span>')+'</div><input class="ovrExtra" id="'+id+'x" value="'+E([...s].join(', '))+'" placeholder="Andra nr, t.ex. 4, 17" autocomplete="off"></div>'}

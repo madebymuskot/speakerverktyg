@@ -1,5 +1,5 @@
 {
-  "hub": "1.7.25",
+  "hub": "1.7.26",
   "modules": {
     "klocka": {
       "name": "Klocka",
@@ -31,7 +31,7 @@
     },
     "ovr": {
       "name": "OVR Rapport",
-      "v": "1.10"
+      "v": "1.11"
     },
     "resolume": {
       "name": "Resolume",

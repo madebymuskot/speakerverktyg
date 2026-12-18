@@ -372,9 +372,12 @@ MK.lockOverlay=o=>{o=o||{};const d=document.createElement('div');d.id='mklockov'
   const img=document.createElement('img');img.alt='Piteå Hockey';
   const hdrImg=document.querySelector('header img, #hlg, #lg');
   const fallbackSrc=o.logo||(typeof PIT!=='undefined'&&PIT)||(hdrImg&&hdrImg.getAttribute('src'))||'';
-  if(fallbackSrc)img.src=fallbackSrc;
+  /* HOC-133: skarp PHC-logo (/publik/logos/pitea.png); den inbakade/header-logon är reserv om filen inte kan laddas */
+  const phcHi=(()=>{try{const u=new URL(document.baseURI||location.href);let p=u.pathname;const i=p.indexOf('/matchklocka/');p=i>=0?p.slice(0,i+1):p.replace(/[^\/]*$/,'');return p.replace(/\/hub-demo\/$/,'/')+'publik/logos/pitea.png'}catch(e){return ''}})();
+  img.onerror=()=>{img.onerror=null;if(fallbackSrc)img.src=fallbackSrc;else img.removeAttribute('src')};
+  if(phcHi)img.src=phcHi;else if(fallbackSrc)img.src=fallbackSrc;
   const tx=document.createElement('div');tx.className='lk-h';tx.textContent='Systemet är låst från klockan';
   d.appendChild(img);d.appendChild(tx);(document.body||document.documentElement).appendChild(d);
   const f=()=>{const s=MK.state;const on=!!(s&&s.locked);if(d.hidden===on)d.hidden=!on;
-    if(on&&!img.getAttribute('src')){const src=(s&&s.homeLogo)||fallbackSrc;if(src)img.src=src}
+    if(on&&!img.getAttribute('src')){const src=(s&&s.homeLogo)||fallbackSrc||phcHi;if(src)img.src=src}
     requestAnimationFrame(f)};f()};

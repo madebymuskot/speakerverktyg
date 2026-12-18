@@ -2,6 +2,11 @@
 
 Svensk, löpande historik för hubbens utgåvor och varje modul. Varje versionshöjning ska ha en rad här och i den maskinläsbara filen `changelog.json` (samma innehåll, visad på adminsidan under Versionshistorik och när man klickar på en versionsbricka).
 
+## 1.7.22 (2026-12-18)
+- Låsskärmen 'Systemet är låst från klockan' visar den skarpa högupplösta Piteå HC-logon (/publik/logos/pitea.png, 400×357 px) i stället för den lilla inbakade logon (140×125 px). Gäller Klocka (1.8.40) samt Båsskärm (1.6), Domarskärm (1.6), Speaker (1.9.8), På isen (1.8), Skott och tekning (1.6), Zon och innehav (1.5) och OVR Rapport (1.9) när systemet är låst från klockan.
+- Rutan 'Ingen match laddad' visar samma skarpa Piteå HC-logo. Gäller Båsskärm, Domarskärm, Speaker, På isen, Skott och tekning, Zon och innehav, OVR Rapport, Resolume (1.7), Kommentator (1.2) och Serverskärm (1.2). Har hemmalaget en egen vald logo visas den som tidigare.
+- Om den skarpa logofilen inte kan laddas (t.ex. fristående fil utan publik-mappen) visas den inbakade logon som reserv, så att ingen trasig bild syns.
+
 ## 1.7.21 (2026-12-18)
 - Klocka (1.8.39): Mer luft mellan den stora klockan och raden 'spelat …' under den, så att kommatecknet inte nuddar raden när klockan visar tiondelar. Det tomma utrymmet under BUZZER/Mute, ovanför lagdelarna, är minskat med måtta.
 - Klocka: Ladda-menyn vid Hemmalogo och Bortalogo har ingen rubrik och ingen röd linje överst längre. 'Ladda upp' (Välj en egen bildfil) och 'Ladda ner' (Sök logon på nätet igen) är kvar. Vid Hemmalogo har menyn dessutom valet 'Piteå HC' (Laddar förinställd logo), som återställer hemmalagets förinställda Piteå-logo.

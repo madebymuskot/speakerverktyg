@@ -618,7 +618,12 @@ D.teams.forEach((t,i)=>{for(let j=0;j<3;j++){const el=$('m'+i+'_'+j);el.oninput=
 D.teams.forEach((t,i)=>{const el=$('pt'+i),n=ORD.indexOf('pt'+i);el.oninput=()=>{el.value=TP[i]=fmtT(el.value)};
  el.onkeydown=e=>{if(tkeys(el,e))return;if(e.key==='Enter'||(e.key==='Tab'&&!e.shiftKey)){e.preventDefault();if(e.key==='Enter'&&n==ORD.length-1){save();return}$(ORD[(n+1)%ORD.length]).focus()}}});
 const PK='speakerfri_protokoll_'+D.id;let P=[];try{P=JSON.parse(localStorage.getItem(PK)||'[]')}catch(e){P=[]}
-const pst=()=>{try{localStorage.setItem(PK,JSON.stringify(P))}catch(e){}};
+let pst=()=>{try{localStorage.setItem(PK,JSON.stringify(P))}catch(e){}};
+/* HOC-131: protokollet ändrat utifrån -> läs om P från lagringen och rita om. */
+let pkSeen=localStorage.getItem(PK);
+function pkReload(){try{const raw=localStorage.getItem(PK);if(raw===pkSeen)return false;pkSeen=raw;const n=JSON.parse(raw||'[]');if(!Array.isArray(n))return false;P=n;try{render()}catch(x){}try{prender()}catch(x){}return true}catch(x){return false}}
+addEventListener('storage',e=>{if(e.key===PK||(e.key&&e.key.indexOf('speakerapp_protokoll_')===0)){pkReload();try{render()}catch(x){}}});
+pst=(()=>{const _p=pst;return()=>{_p();pkSeen=localStorage.getItem(PK)}})();
 const pn=(tm,v)=>{if(!v)return null;const p=D.teams[tm].players.find(p=>p.no==String(parseInt(v)));return{no:String(parseInt(v)),name:p?p.first+' '+p.last:''}};
 function toast(m){const d=$('toast');d.textContent=m;d.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>d.style.display='none',1600)}
 function save(){let n=0;

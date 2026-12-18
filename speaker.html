@@ -701,7 +701,12 @@ D.teams.forEach((t,i)=>{for(let j=0;j<3;j++){const el=$('m'+i+'_'+j);el.oninput=
 D.teams.forEach((t,i)=>{const el=$('pt'+i),n=ORD.indexOf('pt'+i);el.oninput=()=>{el.value=TP[i]=fmtT(el.value)};
  el.onkeydown=e=>{if(tkeys(el,e))return;if(e.key==='Enter'||(e.key==='Tab'&&!e.shiftKey)){e.preventDefault();if(e.key==='Enter'&&n==ORD.length-1){save();return}$(ORD[(n+1)%ORD.length]).focus()}}});
 const PK='speakerapp_protokoll_'+D.id;let P=[];try{P=JSON.parse(localStorage.getItem(PK)||'[]')}catch(e){P=[]}
-const pst=()=>{try{localStorage.setItem(PK,JSON.stringify(P))}catch(e){}};
+let pst=()=>{try{localStorage.setItem(PK,JSON.stringify(P))}catch(e){}};
+/* HOC-131: protokollet ändrat utifrån (t.ex. OVR-redigering via lansync) -> läs om P från lagringen och rita om, så Speaker inte skriver över med sin gamla kopia. */
+let pkSeen=localStorage.getItem(PK);
+function pkReload(){try{const raw=localStorage.getItem(PK);if(raw===pkSeen)return false;pkSeen=raw;const n=JSON.parse(raw||'[]');if(!Array.isArray(n))return false;P=n;try{render()}catch(x){}try{prender()}catch(x){}return true}catch(x){return false}}
+addEventListener('storage',e=>{if(e.key===PK)pkReload()});
+pst=(()=>{const _p=pst;return()=>{_p();pkSeen=localStorage.getItem(PK)}})();
 const pn=(tm,v)=>{if(!v)return null;const p=D.teams[tm].players.find(p=>p.no==String(parseInt(v)));return{no:String(parseInt(v)),name:p?p.first+' '+p.last:''}};
 function toast(m){const d=$('toast');d.textContent=m;d.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>d.style.display='none',1600)}
 function save(){let n=0;
@@ -1201,7 +1206,10 @@ const S_=i=>{},SS_=j=>S[j];
 /* Speaker -> Klocka: vid protokollklick på en utvisning från Klocka skickas valt spelarnummer tillbaka; Klocka (kontroll.html) korrigerar samma utvisning (event-id). Tiden och kvittning rörs inte. Nyckel per händelse så att LAN-hubben kan synka den. */
 /* Speaker 1.9: Klocka -> Speaker. En utvisning = en registerpost. Ändrar Klocka spelarnumret på en utvisning som redan ligger i protokollet (p.ev, även delarna i 2+2/2+10/5+20) byts spelaren på samma rad (nummer + namn ur laglistan); tid och utvisningstid rörs inte. Raden får markeringen "Ändrat i Klocka: 22 → 38". p.evNr = Klockans nummer senast Speaker såg det, så bara en verklig ändring i Klocka slår igenom (ingen ekoslinga med nrfix). Väntande, ej sparade fält med Klockans förslag följer också med. */
 const nn=x=>{const v=String(parseInt(x,10));return v==='NaN'?'':v};
-const nrSync=()=>{let ch=false;P.forEach(p=>{if(p.typ!=='Utvisning'||!p.ev)return;const e=byId(p.ev);if(!e||e.del)return;const en=nn(e.nr);if(!en)return;
+/* HOC-131: om Klockans nummer för en kopplad utvisning ändrats, vänta kort så att en samtidig protokolländring (t.ex. från OVR) hinner fram innan Speaker skriver, och läs om protokollet precis innan. */
+let nrPend=0;
+const nrSync=()=>{pkReload();const nrd=(p,e)=>{const en=nn(e.nr);if(!en||p.evNr==null||p.evNr===en)return false;const old=nn(p.pl&&p.pl.no!=null?p.pl.no:p.nr);return old!==en};
+if(P.some(p=>{if(p.typ!=='Utvisning'||!p.ev)return false;const e=byId(p.ev);return e&&!e.del&&nrd(p,e)})){if(!nrPend)nrPend=Date.now();if(Date.now()-nrPend<1500)return false}nrPend=0;pkReload();let ch=false;P.forEach(p=>{if(p.typ!=='Utvisning'||!p.ev)return;const e=byId(p.ev);if(!e||e.del)return;const en=nn(e.nr);if(!en)return;
   if(p.evNr==null){p.evNr=en;ch=true;return}if(p.evNr===en)return;p.evNr=en;ch=true;
   const old=nn(p.pl&&p.pl.no!=null?p.pl.no:p.nr);if(old===en)return;p.pl=pn(+p.lag,en);p.nr=en;p.mkNr={from:old,to:en,ts:Date.now()};toast('Ändrat i Klocka: #'+old+' → #'+en)});
  if(ch)pst();return ch};

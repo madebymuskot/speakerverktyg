@@ -1,5 +1,6 @@
 {
   "hub": [
+    {"v": "1.7.20", "date": "2026-12-18", "text": "Hubb 1.7.20: HOC-130 + HOC-131. OVR (1.8): Protokollet kan redigeras i OVR. Varje mål, utvisning, skott, tekning, på isen-händelse och plus/minus har 'Ändra' med Spara, Avbryt och Ta bort, och nya poster kan läggas till med '+ Lägg till …'. Ändringarna sparas i det gemensamma protokollet. Skott och tekning (1.5): Ny kryssruta 'Rapportera endast lag' – skott och tekningar registreras per lag utan spelare. Speaker (1.9.7), Speaker fristående (1.9.3), På isen (1.7) och Skott och tekning: ändringar från OVR visas direkt i öppna sidor, och ett klick i de modulerna skriver inte längre över OVR:s ändringar."},
     {"v": "1.7.19", "date": "2026-12-18", "text": "Hubb 1.7.19: HOC-129. Klocka 1.8.38 – logoknappen vid Hemmalogo/Bortalogo heter 'Ladda' och ger valet 'Ladda upp' (egen bildfil) eller 'Ladda ner' (ny sökning på nätet med förhandsvisning och 'Använd logo'); längst ner ligger 'Lås systemet', 'Nollställ match' och 'Kommunikationstest' på en rak linje på samma höjd; 'Lås klocka' heter 'Lås systemet' och låsskärmen i Klocka och övriga moduler visar 'Systemet är låst från klockan'. Admin 1.5 – under 'Sparade lag' finns knappen 'Ladda' vid varje lag med samma val 'Ladda upp' / 'Ladda ner'."},
     {"v": "1.7.18", "date": "2026-12-18", "text": "Hubb 1.7.18: HOC-127 uppföljning. Speaker 1.9.6 – mindre nedräkningssiffra (110 → 72 px) i fulltaligt-rutan och 1-minutsrutan samt något mindre rubrik (28 px) i fulltaligt-rutan, så att OK-knappen ryms helt inne i den fasta rutan (480×268 px) med marginal, även när den gröna rubriken går över två rader; rutans storlek är oförändrad i gult och grönt läge. Klocka 1.8.37 – Powerbreak-knappen blinkade (växlade mellan grå och tänd) direkt efter att en match laddats, innan nedsläpp. Två kontroller satte knappens läge olika innan matchen startats första gången. Nu lyser Powerbreak stadigt redan när matchen är laddad, och ett tryck före nedsläpp startar Powerbreak som vanligt. Medan klockan går är knappen grå och spärrad som tidigare."},
     {
@@ -349,6 +350,7 @@
       }
     ],
     "speaker": [
+      {"v": "1.9.7", "date": "2026-12-18", "text": "Om protokollet ändras, läggs till eller tas bort från OVR medan Speaker är öppen, läses ändringen in och visas direkt. Speaker skriver inte längre över OVR:s ändringar av utvisningar som är kopplade till klockan med sin gamla kopia när klockan ändrar spelarnummer."},
       {"v": "1.9.6", "date": "2026-12-18", "text": "Mindre nedräkningssiffra (110 → 72 px) i fulltaligt-rutan och 1-minutsrutan och något mindre rubrik i fulltaligt-rutan, så att OK-knappen ryms helt inne i den fasta rutan (480×268 px) med marginal i både gult och grönt läge."},
       {
         "v": "1.9.3",
@@ -417,6 +419,7 @@
       }
     ],
     "speaker-fristaende": [
+      {"v": "1.9.3", "date": "2026-12-18", "text": "Om protokollet ändras utifrån läses det in och visas direkt, så att en gammal kopia inte skrivs tillbaka."},
       {
         "v": "1.9",
         "date": "2026-12-13",
@@ -481,6 +484,7 @@
       }
     ],
     "paisen": [
+      {"v": "1.7", "date": "2026-12-18", "text": "Om protokollet ändras från OVR medan På isen är öppen läses ändringen in och visas direkt, och nästa klick skriver inte över den med gammalt innehåll. En på isen-händelse som tagits bort i OVR försvinner ur protokollet och kommer inte tillbaka från klockan."},
       {
         "v": "1.5",
         "date": "2026-12-17",
@@ -513,6 +517,7 @@
       }
     ],
     "skott": [
+      {"v": "1.5", "date": "2026-12-18", "text": "Ny kryssruta 'Rapportera endast lag': skott och tekningar registreras per lag utan spelare, och listorna visar antal per lag. Valet sparas på enheten. Om protokollet ändras från OVR medan sidan är öppen läses ändringen in direkt, och nästa registrering skriver inte över den."},
       {
         "v": "1.3",
         "date": "2026-12-16",
@@ -557,6 +562,7 @@
       }
     ],
     "ovr": [
+      {"v": "1.8", "date": "2026-12-18", "text": "OVR kan nu redigera protokollet: vid varje mål, utvisning, skott, tekning, på isen-händelse och plus/minus finns 'Ändra', som öppnar en ruta med Spara, Avbryt och Ta bort (med bekräftelse). Man kan också lägga till nya poster med '+ Lägg till …'. Mål: lag, period, tid, målskytt, assist 1 och 2, spelform och spelarna på isen. Utvisning: lag, period, tid, spelare, minuter och orsak. Skott: lag, period, tid och skytt. Tekning: vinnande lag, period, tid, spelare och tekningspunkt. Ändringarna sparas i samma protokoll som Speaker, På isen och Skott och tekning använder och syns direkt i de modulerna. Ny sektion 'Skott och tekningar – protokoll' visar varje skott och tekning."},
       {
         "v": "1.6",
         "date": "2026-12-16",

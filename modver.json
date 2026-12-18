@@ -1,5 +1,5 @@
 {
-  "hub": "1.7.19",
+  "hub": "1.7.20",
   "modules": {
     "klocka": {
       "name": "Klocka",
@@ -7,11 +7,11 @@
     },
     "speaker": {
       "name": "Speaker",
-      "v": "1.9.6"
+      "v": "1.9.7"
     },
     "speaker-fristaende": {
       "name": "Speaker fristående",
-      "v": "1.9.2"
+      "v": "1.9.3"
     },
     "kommentator": {
       "name": "Kommentator",
@@ -19,11 +19,11 @@
     },
     "paisen": {
       "name": "På isen",
-      "v": "1.6"
+      "v": "1.7"
     },
     "skott": {
       "name": "Skott och tekning",
-      "v": "1.4"
+      "v": "1.5"
     },
     "zon": {
       "name": "Zon och innehav",
@@ -31,7 +31,7 @@
     },
     "ovr": {
       "name": "OVR Rapport",
-      "v": "1.7"
+      "v": "1.8"
     },
     "resolume": {
       "name": "Resolume",

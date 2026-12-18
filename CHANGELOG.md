@@ -2,6 +2,11 @@
 
 Svensk, löpande historik för hubbens utgåvor och varje modul. Varje versionshöjning ska ha en rad här och i den maskinläsbara filen `changelog.json` (samma innehåll, visad på adminsidan under Versionshistorik och när man klickar på en versionsbricka).
 
+## 1.7.20 (2026-12-18)
+- OVR (1.8): Protokollet kan redigeras i OVR. Varje mål, utvisning, skott, tekning, på isen-händelse och plus/minus har 'Ändra' med Spara, Avbryt och Ta bort, och nya poster kan läggas till med '+ Lägg till …'. Ändringarna sparas i det gemensamma protokollet.
+- Skott och tekning (1.5): Ny kryssruta 'Rapportera endast lag' – skott och tekningar registreras per lag utan spelare.
+- Speaker (1.9.7), Speaker fristående (1.9.3), På isen (1.7) och Skott och tekning: ändringar från OVR visas direkt i öppna sidor, och ett klick i de modulerna skriver inte längre över OVR:s ändringar.
+
 ## 1.7.19 (2026-12-18)
 - Klocka (1.8.38): Logoknappen vid Hemmalogo och Bortalogo heter nu 'Ladda'. Ett tryck ger valet 'Ladda upp' (egen bildfil, som tidigare) eller 'Ladda ner' (ny sökning efter lagets logo på nätet, med förhandsvisning på mörk yta och rutmönster och 'Använd logo'). Saknar laget namn skriver man lagnamnet i sökrutan.
 - Klocka: Längst ner ligger 'Lås systemet', 'Nollställ match' och 'Kommunikationstest' på en rak linje på samma höjd (på smal telefonbredd staplas de).

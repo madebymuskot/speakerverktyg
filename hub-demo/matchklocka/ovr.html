@@ -235,7 +235,7 @@ function render(){$('hM').textContent=team(0)+' – '+team(1);
  const L=Object.values(pm).sort((a,b)=>a.t-b.t||(b.p-b.m)-(a.p-a.m)||a.n-b.n);
  h+=`<h2>Plus/minus <small class="mut">(från På isen vid mål, inkl. MV)</small></h2><div class="pmw">${[0,1].map(t=>`<table class="num ${kc(t)}"><tr><th class="${kc(t)}" style="text-align:left"><span class="tl">${esc(team(t))}</span></th><th>+</th><th>−</th><th>±</th></tr>${L.filter(o=>o.t===t).map(o=>`<tr><td style="text-align:left">${esc(nm(t,o.n))}</td><td>${o.p}</td><td>${o.m}</td><td><b>${o.p-o.m>0?'+':''}${o.p-o.m}</b></td></tr>`).join('')||'<tr><td colspan=4 class="mut">–</td></tr>'}</table>`).join('')}</div>`;
  h+=istid(pa);
- const E=((pa&&pa.log)||[]).filter(e=>e.type!=='Mål'&&pf(NP(e.per)));
+ const E=((pa&&pa.log)||[]).filter(e=>e.type!=='Mål'&&!e.del&&pf(NP(e.per)));/* HOC-131: borttagna på isen-händelser visas inte */
  h+=`<h2>Händelser (På isen)</h2><table><tr><th>Tid (spelat)</th><th>Händelse</th><th>På isen ${esc(team(0))}</th><th>På isen ${esc(team(1))}</th></tr>`+(E.slice().sort((a,b)=>pk(NP(a.per),TS(a.sp))-pk(NP(b.per),TS(b.sp))).map(e=>`<tr>${TM(NP(e.per),e.sp)}<td>${esc(e.type)} ${esc(e.team||'')}</td><td class="${kc(0)} oi">${(e.h||[]).map(n=>`<div>${esc(nm(0,n))}</div>`).join('')||'–'}</td><td class="${kc(1)} oi">${(e.b||[]).map(n=>`<div>${esc(nm(1,n))}</div>`).join('')||'–'}</td></tr>`).join('')||'<tr><td colspan=4 class="mut">Inga händelser</td></tr>')+'</table>';
  h+=`<div class="bar np" style="margin-top:16px"><button class="sm" onclick="csv()">Ladda ner CSV</button><button type="button" class="sm" id="btnPdfBottom" onclick="exportPdf()">Exportera PDF</button><button class="sm rd" onclick="clrStats()">Rensa statistik</button><span class="mut">Ändras i respektive modul – rensa statistik bara här</span></div>`;
  $('m').innerHTML=h;ovrFold($('m'))}
@@ -359,4 +359,4 @@ const tick=()=>{let P=null,S=null;try{P=JSON.parse(localStorage.getItem('paisen_
   const x='TOM KASSE – '+nm+' har tagit ut målvakten · '+mmss(n-P.mvs[t]);if(els[t].textContent!==x)els[t].textContent=x});
  document.body.classList.toggle('mvon',!!(els[0]||els[1]));document.documentElement.style.setProperty('--mvh',w.offsetHeight+'px')};
 setInterval(tick,250);tick();addEventListener('storage',e=>{if(e.key==='paisen_v1')tick()})})();</script>
-<script src="zon-core.js"></script><script src="zon-ovr.js"></script><script src="period-lock.js"></script><script src="demo-match.js"></script><script src="no-match.js"></script></body></html>
+<script src="zon-core.js"></script><script src="zon-ovr.js"></script><script src="ovr-edit.js"></script><script src="period-lock.js"></script><script src="demo-match.js"></script><script src="no-match.js"></script></body></html>

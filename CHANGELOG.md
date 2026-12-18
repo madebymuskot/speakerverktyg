@@ -2,6 +2,10 @@
 
 Svensk, löpande historik för hubbens utgåvor och varje modul. Varje versionshöjning ska ha en rad här och i den maskinläsbara filen `changelog.json` (samma innehåll, visad på adminsidan under Versionshistorik och när man klickar på en versionsbricka).
 
+## 1.7.25 (2026-12-18)
+- Klocka (1.8.43): klockans egen låsskärm visar nu stor vit rubrik 'Systemet låst' och gul undertext 'Tryck för att låsa upp' i stället för 'Systemet är låst från klockan', i samma stil som modulernas låsskärm. Klick på låsskärmen öppnar PIN-rutan som tidigare.
+- Låsskärmen på modulerna (Speaker, På isen, Skott och tekning, Zon och innehav, OVR, Båsskärm, Domarskärm) är oförändrad: 'Systemet låst' / 'Lås upp via klockan'.
+
 ## 1.7.24 (2026-12-18)
 - Klocka (1.8.42): knappen 'Lås systemet' är borttagen ur startrutan som öppnas med Nollställ match eller vid första start. Kvar i startrutan är 'Starta utan matchnummer' och, när en match finns att gå tillbaka till, 'Avbryt' – samma bredd, centrerade och med neutral grå ram.
 - Klocka: 'Lås systemet' i bottenraden (bredvid Nollställ match och Kommunikationstest) och låsningen med PIN är oförändrade.

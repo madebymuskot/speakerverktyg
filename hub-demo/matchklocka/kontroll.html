@@ -848,7 +848,8 @@ function build(){
  '#klock{position:fixed;inset:0;z-index:2147483600;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 16px;background:rgba(0,0,0,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);color:#fff;text-align:center;box-sizing:border-box;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}',
  '#klock[hidden],#klockDlg[hidden]{display:none!important}',
  '#klock img{width:min(42vw,42vh,340px);height:auto;opacity:.95;filter:drop-shadow(0 4px 14px rgba(0,0,0,.7));pointer-events:none}',
- '#klock .kl-h{margin-top:22px;font:700 clamp(15px,2.6vw,24px)/1.3 system-ui,Arial,sans-serif;color:#8a8a8a;letter-spacing:.04em}',
+ '#klock .kl-h{margin-top:22px;font:900 clamp(26px,6vw,60px)/1.1 system-ui,Arial,sans-serif;color:#fff;letter-spacing:.02em;text-shadow:0 2px 0 #000}',
+ '#klock .kl-s{margin-top:10px;font:700 clamp(15px,2.6vw,24px)/1.3 system-ui,Arial,sans-serif;color:#FFD35C;text-shadow:0 1px 0 #000}',/* HOC-136: samma stil som modulernas låsskärm */
  '#klockDlg{position:fixed;inset:0;z-index:2147483601;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.72)}',
  '#klockDlg .kd{background:#151515;border:2px solid #444;border-top:8px solid #AF2E32;border-radius:16px;width:100%;max-width:380px;padding:24px 22px 20px;text-align:center;color:#fff;box-sizing:border-box}',
  '#klockDlg h2{margin:0 0 14px;font-size:28px;font-weight:900;color:#fff}',
@@ -859,10 +860,11 @@ function build(){
  '#klockDlg button.ok{background:#FFB000;border-color:#fff;color:#000}',
  ].join('');
  document.head.appendChild(st);
- ov=document.createElement('div');ov.id='klock';ov.hidden=true;ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','Systemet är låst från klockan');
+ ov=document.createElement('div');ov.id='klock';ov.hidden=true;ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','Systemet låst – tryck för att låsa upp');
  const im=document.createElement('img');im.alt='Piteå Hockey';im.onerror=()=>{im.onerror=null;im.src=LOGO};im.src=PHCHI||LOGO;/* HOC-133: skarp PHC-logo, inbakad som reserv */
- const h=document.createElement('div');h.className='kl-h';h.textContent='Systemet är låst från klockan';
- ov.appendChild(im);ov.appendChild(h);document.body.appendChild(ov);
+ const h=document.createElement('div');h.className='kl-h';h.textContent='Systemet låst';
+ const hs=document.createElement('div');hs.className='kl-s';hs.textContent='Tryck för att låsa upp';/* HOC-136 */
+ ov.appendChild(im);ov.appendChild(h);ov.appendChild(hs);document.body.appendChild(ov);
  dlg=document.createElement('div');dlg.id='klockDlg';dlg.hidden=true;
  dlg.innerHTML='<div class="kd" role="dialog" aria-modal="true" aria-labelledby="klockT"><h2 id="klockT">Lås upp systemet</h2><input id="klockPin" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="8" aria-label="PIN-kod"><div class="ke" id="klockErr" aria-live="polite"></div><div class="kb"><button type="button" id="klockNo">Avbryt</button><button type="button" class="ok" id="klockOk">Lås upp</button></div></div>';
  document.body.appendChild(dlg);

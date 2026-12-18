@@ -198,6 +198,8 @@ bootModVer();connect();
   if(SKIP.has(p)||/^\/admin(\/|$)/i.test(location.pathname))return;
   const KEY='matchklocka_state_v1';
   let ov=null,locked=false;
+  let phcFailed=false;
+  const lockFallback=()=>{const h=document.querySelector('header img');return (h&&h.getAttribute('src'))||''};
   const readLocked=()=>{try{const r=JSON.parse(localStorage.getItem(KEY)||'null');return !!(r&&r.locked)}catch(e){return false}};
   function build(){
     if(ov||!document.body)return;
@@ -210,7 +212,7 @@ bootModVer();connect();
     const phcHi=(()=>{try{const u=new URL(document.baseURI||location.href);let p=u.pathname;const i=p.indexOf('/matchklocka/');p=i>=0?p.slice(0,i+1):p.replace(/[^\/]*$/,'');return p.replace(/\/hub-demo\/$/,'/')+'publik/logos/pitea.png'}catch(e){return ''}})();
     const hi=document.querySelector('header img');
     const hiSrc=(hi&&hi.getAttribute('src'))||'';
-    im.onerror=()=>{im.onerror=null;if(hiSrc)im.src=hiSrc;else im.removeAttribute('src')};
+    im.onerror=()=>{if(im.getAttribute('src')!==phcHi)return;phcFailed=true;const fb=lockFallback();if(fb&&fb!==phcHi)im.src=fb;else im.removeAttribute('src')};
     if(phcHi)im.src=phcHi;else if(hiSrc)im.src=hiSrc;
     const tx=document.createElement('div');tx.className='sl-h';tx.textContent='Systemet är låst från klockan';
     ov.appendChild(im);ov.appendChild(tx);
@@ -224,7 +226,7 @@ bootModVer();connect();
       build();
       if(ov){
         const im=ov.querySelector('img');
-        if(im&&!im.getAttribute('src')){const hi=document.querySelector('header img');if(phcHi)im.src=phcHi;else if(hi&&hi.getAttribute('src'))im.src=hi.getAttribute('src')}
+        if(im&&!im.getAttribute('src')){const fb=lockFallback();if(fb)im.src=fb;else if(phcHi&&!phcFailed)im.src=phcHi}
         ov.hidden=false;
         try{if(document.activeElement&&document.activeElement.blur)document.activeElement.blur()}catch(e){}
       }

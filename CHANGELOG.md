@@ -2,6 +2,11 @@
 
 Svensk, löpande historik för hubbens utgåvor och varje modul. Varje versionshöjning ska ha en rad här och i den maskinläsbara filen `changelog.json` (samma innehåll, visad på adminsidan under Versionshistorik och när man klickar på en versionsbricka).
 
+## 1.7.21 (2026-12-18)
+- Klocka (1.8.39): Mer luft mellan den stora klockan och raden 'spelat …' under den, så att kommatecknet inte nuddar raden när klockan visar tiondelar. Det tomma utrymmet under BUZZER/Mute, ovanför lagdelarna, är minskat med måtta.
+- Klocka: Ladda-menyn vid Hemmalogo och Bortalogo har ingen rubrik och ingen röd linje överst längre. 'Ladda upp' (Välj en egen bildfil) och 'Ladda ner' (Sök logon på nätet igen) är kvar. Vid Hemmalogo har menyn dessutom valet 'Piteå HC' (Laddar förinställd logo), som återställer hemmalagets förinställda Piteå-logo.
+- Admin (1.5.1): Ladda-menyn under 'Sparade lag' har ingen rubrik och ingen röd linje överst längre. 'Ladda upp' och 'Ladda ner' med sina förklarande texter är kvar.
+
 ## 1.7.20 (2026-12-18)
 - OVR (1.8): Protokollet kan redigeras i OVR. Varje mål, utvisning, skott, tekning, på isen-händelse och plus/minus har 'Ändra' med Spara, Avbryt och Ta bort, och nya poster kan läggas till med '+ Lägg till …'. Ändringarna sparas i det gemensamma protokollet.
 - Skott och tekning (1.5): Ny kryssruta 'Rapportera endast lag' – skott och tekningar registreras per lag utan spelare.

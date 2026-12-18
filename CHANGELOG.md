@@ -2,6 +2,12 @@
 
 Svensk, löpande historik för hubbens utgåvor och varje modul. Varje versionshöjning ska ha en rad här och i den maskinläsbara filen `changelog.json` (samma innehåll, visad på adminsidan under Versionshistorik och när man klickar på en versionsbricka).
 
+## 1.7.19 (2026-12-18)
+- Klocka (1.8.38): Logoknappen vid Hemmalogo och Bortalogo heter nu 'Ladda'. Ett tryck ger valet 'Ladda upp' (egen bildfil, som tidigare) eller 'Ladda ner' (ny sökning efter lagets logo på nätet, med förhandsvisning på mörk yta och rutmönster och 'Använd logo'). Saknar laget namn skriver man lagnamnet i sökrutan.
+- Klocka: Längst ner ligger 'Lås systemet', 'Nollställ match' och 'Kommunikationstest' på en rak linje på samma höjd (på smal telefonbredd staplas de).
+- 'Lås klocka' heter nu 'Lås systemet' (bottenknappen och startrutan i Klocka). Låsskärmen i Klocka och i övriga moduler visar 'Systemet är låst från klockan'. Upplåsningsrutan heter 'Lås upp systemet'. Lås, PIN och sparade PIN-koder är oförändrade.
+- Admin (1.5): Under 'Sparade lag' finns knappen 'Ladda' vid varje sparat lag, med samma val 'Ladda upp' / 'Ladda ner'.
+
 ## 1.7.18 (2026-12-18)
 - Speaker (1.9.6): Mindre nedräkningssiffra (110 → 72 px) i fulltaligt-rutan och 1-minutsrutan, och något mindre rubrik (28 px) i fulltaligt-rutan, så att OK-knappen ryms helt inne i den fasta rutan (480×268 px) med marginal, även när den gröna rubriken går över två rader. Rutans storlek är oförändrad i gult och grönt läge.
 - Klocka (1.8.37): Powerbreak-knappen blinkade direkt efter att en match laddats, innan nedsläpp. Nu lyser den stadigt redan när matchen är laddad, och ett tryck före nedsläpp startar Powerbreak. Medan klockan går är knappen grå och spärrad som tidigare.

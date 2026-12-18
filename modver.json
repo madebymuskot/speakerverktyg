@@ -1,9 +1,9 @@
 {
-  "hub": "1.7.18",
+  "hub": "1.7.19",
   "modules": {
     "klocka": {
       "name": "Klocka",
-      "v": "1.8.37"
+      "v": "1.8.38"
     },
     "speaker": {
       "name": "Speaker",
@@ -71,7 +71,7 @@
     },
     "admin": {
       "name": "Admin",
-      "v": "1.4"
+      "v": "1.5"
     },
     "server": {
       "name": "Serverskärm",

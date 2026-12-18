@@ -41,11 +41,13 @@ input.pnr[readonly]{cursor:pointer;-webkit-user-select:none;user-select:none;car
 details.fold{font-size:20px}
 details.fold>summary{cursor:pointer;font-weight:700;color:#fff;font-size:20px}
 details.fold.sgrp>summary{margin:0 0 6px}
-#kact .actrow{display:grid;grid-template-columns:minmax(11.5em,auto) 1fr;gap:8px 16px;align-items:center;margin:12px 0}
-#kact .actrow>button{justify-self:start;margin:0;white-space:nowrap;width:16.5em;min-width:16.5em;min-height:48px;box-sizing:border-box}
+#kact .actrow{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:12px 0}
+#kact .acthelp2{margin:4px 0 8px}#kact .acthelp2 .acthelp{margin:2px 0}#kact .acthelp2 b{color:#ddd}
+#kact .actrow>button{flex:0 0 auto;align-self:center;margin:0;white-space:nowrap;width:16.5em;min-width:16.5em;height:48px;min-height:48px;box-sizing:border-box;vertical-align:middle}
 #kact .acthelp{margin:0;color:#bbb;font-size:15px;line-height:1.4}
 #ktbox{text-align:left}
-@media(max-width:700px){#kact .actrow{grid-template-columns:1fr}}
+@media(max-width:1000px) and (min-width:701px){#kact .actrow>button{width:auto;min-width:0;flex:1 1 0;padding-left:10px;padding-right:10px}}
+@media(max-width:700px){#kact .actrow>button{width:100%;min-width:0}}
 @keyframes luPulse{0%,100%{box-shadow:0 0 0 0 #FFB00099}50%{box-shadow:0 0 0 10px #FFB00000}}#luUpd[hidden]{display:none!important}#topban{grid-column:1/-1;position:sticky;top:0;z-index:40;display:flex;flex-direction:column;gap:8px}#topban:not(:has(>:not([hidden]))){display:none}#topban>#luUpd{margin:0}#topban>#todauto{margin-top:0!important}#soBan{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;box-sizing:border-box;padding:10px 12px 10px 16px;background:#1d2a3a;color:#cfe3ff;border:3px solid #FFB000;border-radius:10px;font-size:22px;font-weight:900}#soBan[hidden]{display:none!important}#soBan button{flex:0 0 auto;margin:0;font-size:18px;font-weight:900;padding:10px 18px;min-height:44px;border-radius:8px;border:2px solid #fff;background:#FFB000;color:#000;cursor:pointer}/* HOC-122 *//* HOC-121b */
 #luUpd{grid-column:1/-1;display:block;width:100%;box-sizing:border-box;margin:0 0 10px;font-size:22px;font-weight:900;padding:14px 16px;background:#FFB000;color:#000;border:3px solid #fff;border-radius:10px;cursor:pointer;animation:luPulse 1.2s ease-in-out infinite}#ptPick{position:fixed;z-index:500;display:none;box-sizing:border-box;flex-direction:column;min-width:240px;max-width:min(420px,calc(100vw - 16px));max-height:min(420px,50vh);overflow:hidden;background:#1a1a1a;border:1px solid #444;border-radius:10px;box-shadow:0 8px 28px rgba(0,0,0,.55);padding:4px;-webkit-user-select:none;user-select:none}
 #ptPick.on{display:flex}
@@ -153,8 +155,8 @@ h2.th{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 <div id="relbox" hidden></div><div class="box" id="t0"></div><div class="box" id="t1"></div>
 </div>
 <div class="box full"><h2>Match (swehockey)</h2><div id="srcm" style="color:#FFB000;font-size:14px;margin:2px 0 6px"></div><div id="presetm" style="color:#bbb;font-size:14px;margin:0 0 8px"></div><div class="mrow tnname"><span>Lagnamn hemma</span><span class="tnrow"><input class="w" style="width:240px;font-size:20px" id="nm0" value="" placeholder="Hemma" oninput="var v=this.value.trim();if(v){MK.state.home=v;if(MK.state.src)MK.state.src.h=v;MK.save()}" onchange="var v=this.value.trim();if(v){MK.state.home=v;if(MK.state.src)MK.state.src.h=v;MK.save()}"><button id="nmr0" title="Återställ till swehockey-namnet" onclick="if((MK.state.swName||[])[0]){MK.state.home=MK.state.swName[0];MK.save()}">↺</button><label class="sm">Kort (TV) <input id="ab0" maxlength="4" style="width:70px;text-transform:uppercase" onchange="MK.state.short=MK.state.short||['',''];MK.state.short[0]=this.value.trim().toUpperCase();MK.save()"></label></span></div>
-<div class="mrow"><span>Hemmalogo</span><span><button id="lgb0">Ladda upp</button><input type="file" id="lgf0" accept="image/png,image/jpeg,image/svg+xml" hidden></span><button id="lgx0">Ta bort</button><span><img id="lgp0" alt="" style="height:36px;vertical-align:middle" hidden> <span id="lgm0" style="color:#bbb;font-size:13px"></span></span></div><div class="mrow tnname"><span>Lagnamn borta</span><span class="tnrow"><input class="w" style="width:240px;font-size:20px" id="nm1" value="" placeholder="Borta" oninput="var v=this.value.trim();if(v){MK.state.away=v;if(MK.state.src)MK.state.src.a=v;MK.save()}" onchange="var v=this.value.trim();if(v){MK.state.away=v;if(MK.state.src)MK.state.src.a=v;MK.save()}"><button id="nmr1" title="Återställ till swehockey-namnet" onclick="if((MK.state.swName||[])[1]){MK.state.away=MK.state.swName[1];MK.save()}">↺</button><label class="sm">Kort (TV) <input id="ab1" maxlength="4" style="width:70px;text-transform:uppercase" onchange="MK.state.short=MK.state.short||['',''];MK.state.short[1]=this.value.trim().toUpperCase();MK.save()"></label></span></div>
-<div class="mrow"><span>Bortalogo</span><span><button id="lgb1">Ladda upp</button><input type="file" id="lgf1" accept="image/png,image/jpeg,image/svg+xml" hidden></span><button id="lgx1">Ta bort</button><span><img id="lgp1" alt="" style="height:36px;vertical-align:middle" hidden> <span id="lgm1" style="color:#bbb;font-size:13px"></span></span></div></div>
+<div class="mrow"><span>Hemmalogo</span><span><button id="lgb0" aria-haspopup="menu" title="Ladda upp en egen fil eller ladda ner logon från nätet">Ladda</button><input type="file" id="lgf0" accept="image/png,image/jpeg,image/svg+xml" hidden></span><button id="lgx0">Ta bort</button><span><img id="lgp0" alt="" style="height:36px;vertical-align:middle" hidden> <span id="lgm0" style="color:#bbb;font-size:13px"></span></span></div><div class="mrow tnname"><span>Lagnamn borta</span><span class="tnrow"><input class="w" style="width:240px;font-size:20px" id="nm1" value="" placeholder="Borta" oninput="var v=this.value.trim();if(v){MK.state.away=v;if(MK.state.src)MK.state.src.a=v;MK.save()}" onchange="var v=this.value.trim();if(v){MK.state.away=v;if(MK.state.src)MK.state.src.a=v;MK.save()}"><button id="nmr1" title="Återställ till swehockey-namnet" onclick="if((MK.state.swName||[])[1]){MK.state.away=MK.state.swName[1];MK.save()}">↺</button><label class="sm">Kort (TV) <input id="ab1" maxlength="4" style="width:70px;text-transform:uppercase" onchange="MK.state.short=MK.state.short||['',''];MK.state.short[1]=this.value.trim().toUpperCase();MK.save()"></label></span></div>
+<div class="mrow"><span>Bortalogo</span><span><button id="lgb1" aria-haspopup="menu" title="Ladda upp en egen fil eller ladda ner logon från nätet">Ladda</button><input type="file" id="lgf1" accept="image/png,image/jpeg,image/svg+xml" hidden></span><button id="lgx1">Ta bort</button><span><img id="lgp1" alt="" style="height:36px;vertical-align:middle" hidden> <span id="lgm1" style="color:#bbb;font-size:13px"></span></span></div></div>
 <div class="box full" id="next" style="text-align:center;font-size:28px;font-weight:900;color:#FFB000"></div>
 <div class="box full"><h2>Inställningar</h2>
 <details class="fold sgrp"><summary>Matchtider</summary><div class="srow"><span>Förinställning</span><select id="pre" onchange="this.value&&this.value!=='__custom'&&MK.preset(this.value)"><option value="">– välj –</option><option value="__custom" hidden>Anpassad (ändrade tider)</option></select><span></span></div><div class="srow"><span>Antal perioder</span><span class="dirseg" role="radiogroup" id="nPer" aria-label="Antal perioder"><button type="button" role="radio" data-v="1">1</button><button type="button" role="radio" data-v="2">2</button><button type="button" role="radio" data-v="3">3</button></span><span></span></div><div class="srow"><span>Periodlängd</span><input id="lP" type="number" step="any"><span>min</span></div><div class="srow"><span>Paus</span><input id="lPAUS" type="number" step="any"><span>min</span></div><div class="srow"><span>Övertid (OT)</span><input id="lOT" type="number" step="any"><span>min</span></div><div class="srow"><span>Antal förlängningar</span><span class="dirseg" role="radiogroup" id="nOT" aria-label="Antal förlängningar"><button type="button" role="radio" data-v="0">0</button><button type="button" role="radio" data-v="1">1</button><button type="button" role="radio" data-v="inf">1+</button></span><span></span></div><div class="srow"><span>Matchstart (klockslag)</span><input id="mst" style="width:92px;font-size:18px;font-weight:700" placeholder="19:00"><span id="prem" style="color:#bbb"></span></div></details>
@@ -167,8 +169,8 @@ h2.th{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 <details class="fold sgrp" id="perFold"><summary>Tvinga period</summary><div id="perbox" style="margin-top:8px"><span class="plh">Tvinga period – klockan stoppas och sätts till periodens längd. Normalt sköts perioder och paus automatiskt:</span> <span id="per"></span></div></details>
 </div>
 <div class="box full" id="kact">
-<div class="actrow" id="ktbox"><button id="kommtestb" type="button" title="Kontrollerar att alla anslutna enheter svarar och har samma match laddad som Klockan. Påverkar inte matchen.">Kommunikationstest</button><button id="lockClockB" type="button" title="Låser Klocka och alla anslutna moduler (kräver PIN för upplåsning)">Lås klocka</button><p class="acthelp">Kontrollerar att anslutna moduler svarar och har samma match som Klockan. Påverkar inte matchen.</p></div>
-<div class="actrow"><button id="rst">Nollställ match</button><p class="acthelp">Rensar matchen (protokoll arkiveras) och öppnar startrutan. Inställningar behålls. En bekräftelse visas först.</p></div>
+<div class="actrow" id="ktbox"><!-- HOC-129: Lås systemet, Nollställ match och Kommunikationstest på en rak linje --><button id="lockClockB" type="button" title="Låser Klocka och alla anslutna moduler (kräver PIN för upplåsning)">Lås systemet</button><button id="rst">Nollställ match</button><button id="kommtestb" type="button" title="Kontrollerar att alla anslutna enheter svarar och har samma match laddad som Klockan. Påverkar inte matchen.">Kommunikationstest</button></div>
+<div class="acthelp2"><p class="acthelp"><b>Nollställ match:</b> rensar matchen (protokoll arkiveras) och öppnar startrutan. Inställningar behålls. En bekräftelse visas först.</p><p class="acthelp"><b>Kommunikationstest:</b> kontrollerar att anslutna moduler svarar och har samma match som Klockan. Påverkar inte matchen.</p></div>
 </div>
 <div id="pnPick" hidden role="listbox" aria-label="Välj spelare"></div>
 <div id="skStart" role="dialog" aria-modal="true" aria-labelledby="skTit"><div class="skb"><h2 id="skTit">KLOCKA</h2><p class="skSub">Välj dagens match</p><form id="skSokForm" class="skSokForm"><label class="lag">Lag <input type="text" id="skSokLag" name="lag" placeholder="t.ex. Rosvik IK" autocomplete="off" spellcheck="false"></label><label>Datum <input type="date" id="skSokDatum" name="datum"></label><button type="submit" id="skSokGo" class="skSok">Sök</button></form><div id="skList" class="skList" aria-live="polite"></div><p class="skListErr" id="skListErr" hidden></p><div class="skManual"><p class="skManualTit">Annan match – ange matchnummer</p><div class="skRow"><input id="skGid" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="Matchnr eller grupp + match (96210 031)" title="7-siffrigt matchnummer eller grupp + match från rapporten, till exempel 96210 031"><button type="button" class="skGo" id="skGo">Ladda match</button></div><p class="skHelp" id="skHelp"></p></div><div id="skDemoWrap" class="skDemoWrap"></div><button type="button" class="skSkip" id="skSkip">Starta utan matchnummer</button>
@@ -838,12 +840,12 @@ function build(){
  '#skLock{display:block}'
  ].join('');
  document.head.appendChild(st);
- ov=document.createElement('div');ov.id='klock';ov.hidden=true;ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','Klockan är låst');
+ ov=document.createElement('div');ov.id='klock';ov.hidden=true;ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','Systemet är låst från klockan');
  const im=document.createElement('img');im.alt='Piteå Hockey';im.src=LOGO;
- const h=document.createElement('div');h.className='kl-h';h.textContent='Tryck för att låsa upp';
+ const h=document.createElement('div');h.className='kl-h';h.textContent='Systemet är låst från klockan';
  ov.appendChild(im);ov.appendChild(h);document.body.appendChild(ov);
  dlg=document.createElement('div');dlg.id='klockDlg';dlg.hidden=true;
- dlg.innerHTML='<div class="kd" role="dialog" aria-modal="true" aria-labelledby="klockT"><h2 id="klockT">Lås upp Klocka</h2><input id="klockPin" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="8" aria-label="PIN-kod"><div class="ke" id="klockErr" aria-live="polite"></div><div class="kb"><button type="button" id="klockNo">Avbryt</button><button type="button" class="ok" id="klockOk">Lås upp</button></div></div>';
+ dlg.innerHTML='<div class="kd" role="dialog" aria-modal="true" aria-labelledby="klockT"><h2 id="klockT">Lås upp systemet</h2><input id="klockPin" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="8" aria-label="PIN-kod"><div class="ke" id="klockErr" aria-live="polite"></div><div class="kb"><button type="button" id="klockNo">Avbryt</button><button type="button" class="ok" id="klockOk">Lås upp</button></div></div>';
  document.body.appendChild(dlg);
  inp=dlg.querySelector('#klockPin');err=dlg.querySelector('#klockErr');
  ov.addEventListener('click',openDlg);
@@ -872,7 +874,7 @@ async function tryUnlock(){if(busy)return;busy=true;const pin=inp.value.trim();
 /* Tangentbord: allt stoppas medan låst, utom i PIN-rutan */
 ['keydown','keyup','keypress'].forEach(t=>addEventListener(t,e=>{if(!locked())return;if(dlg&&!dlg.hidden&&e.target===inp)return;e.preventDefault();e.stopImmediatePropagation()},true));
 addEventListener('storage',e=>{if(e.key===LK){if(locked())show();else hide()}});
-function addBtn(){const sk=document.getElementById('skStart');if(!sk||document.getElementById('skLock'))return;const skip=document.getElementById('skSkip');const b=document.createElement('button');b.type='button';b.className='skSkip';b.id='skLock';b.style.cssText='margin-top:14px;border-color:#666;background:#151515';b.textContent='Lås klocka';
+function addBtn(){const sk=document.getElementById('skStart');if(!sk||document.getElementById('skLock'))return;const skip=document.getElementById('skSkip');const b=document.createElement('button');b.type='button';b.className='skSkip';b.id='skLock';b.style.cssText='margin-top:14px;border-color:#666;background:#151515';b.textContent='Lås systemet';
  if(skip&&skip.parentNode)skip.parentNode.insertBefore(b,skip.nextSibling);else (sk.querySelector('.skb')||sk).appendChild(b);
  b.onclick=()=>{try{if(window.SKSTART)SKSTART.close()}catch(e){}lock()};}
 function init(){build();addBtn();if(locked())show()}
@@ -926,7 +928,7 @@ let cur=null;
 const nameOf=t=>{const s=MK.state;return String((t?s.away:s.home)||'').trim()};
 async function api(p,opt){const r=await fetch(p,Object.assign({cache:'no-store'},opt||{}));if(!/json/.test(r.headers.get('content-type')||''))throw new Error('ingen hubb');return r.json()}
 function toDataUrl(url){return new Promise((ok,no)=>{const im=new Image();im.onload=()=>{try{const H=300,nh=im.naturalHeight||H,nw=im.naturalWidth||H,sc=Math.min(1,H/nh),w=Math.max(1,Math.round(nw*sc)),h=Math.max(1,Math.round(nh*sc));const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);ok(c.toDataURL('image/png'))}catch(e){no(e)}};im.onerror=()=>no(new Error('bild'));im.src=url})}
-async function apply(t,name,url){const d=await toDataUrl(url);if(nameOf(t)!==name)return false;MK.state[K[t]]=d;MK.save();setFor(t,{name,sig:sig(d)});missing[t]=null;return true}
+async function apply(t,name,url){const d=await toDataUrl(url);if(nameOf(t)&&nameOf(t)!==name)return false;MK.state[K[t]]=d;MK.save();setFor(t,{name,sig:sig(d)});missing[t]=null;return true}
 let busy=false,last='';
 async function check(force){if(busy)return;busy=true;try{
  for(const t of [0,1]){const name=nameOf(t);if(!name||GENERIC.test(name)){missing[t]=null;continue}
@@ -940,7 +942,7 @@ async function check(force){if(busy)return;busy=true;try{
 }finally{busy=false;render()}}
 function render(){[0,1].forEach(t=>{const b=bans[t],n=missing[t],show=!!n&&!dis.has(n);if(show){const tx='Saknar logo för '+n;const e=b.querySelector('.lgTx');if(e.textContent!==tx)e.textContent=tx}if(b.hidden===show)b.hidden=!show})}
 function setSt(html,cls){const e=$('lgSt');e.className=cls||'';e.innerHTML=html}
-async function search(){const q=$('lgQ').value.trim();if(!q)return;const g=$('lgGrid');g.innerHTML='';setSt('<span class="lgSpin"></span> Söker logos för '+esc(q)+' online…');
+async function search(){const q=$('lgQ').value.trim();if(!q){setSt('Skriv ett lagnamn och tryck Sök.','err');$('lgQ').focus();return}if(cur&&!cur.team)cur.team=q;const g=$('lgGrid');g.innerHTML='';setSt('<span class="lgSpin"></span> Söker logos för '+esc(q)+' online…');
  let j;try{j=await api('/api/logo-suggest?team='+encodeURIComponent(q))}catch(e){setSt('Loggsökningen fungerar inte i demoläget eller fristående.','err');return}
  if(!j||!j.ok){setSt(esc((j&&j.error)||'Sökningen misslyckades'),'err');return}
  if(j.disabled){setSt('Onlinesökning är avstängd.','err');return}
@@ -955,7 +957,7 @@ async function use(c,btn){if(cur==null)return;const t=cur.t,team=cur.team;btn.di
   if(MK.state.logoCleared)delete MK.state.logoCleared[t];await apply(t,team,j.url);dis.delete(team);saveDis();missing[t]=null;render();
   setSt('Sparad – logon för '+esc(team)+' används nu på alla skärmar.','okk');setTimeout(closeDlg,900)}
  catch(e){btn.disabled=false;btn.textContent='Använd logo';setSt(esc(e.message||e),'err')}}
-function openDlg(t){const team=missing[t]||nameOf(t);cur={t,team};$('lgT').textContent='Sök logo – '+team;$('lgQ').value=team;$('lgGrid').innerHTML='';dlg.hidden=false;search()}
+function openDlg(t){const team=missing[t]||nameOf(t);cur={t,team};$('lgT').textContent=team?'Sök logo – '+team:'Sök logo – '+(t?'bortalaget':'hemmalaget');$('lgQ').value=team;$('lgGrid').innerHTML='';dlg.hidden=false;if(team)search();else{setSt('Skriv lagnamnet och tryck Sök.','');setTimeout(()=>$('lgQ').focus(),50)}}
 function closeDlg(){dlg.hidden=true;cur=null}
 $('lgClose').onclick=closeDlg;$('lgSearch').onclick=search;dlg.addEventListener('mousedown',e=>{if(e.target===dlg)closeDlg()});
 $('lgQ').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();search()}});
@@ -996,6 +998,43 @@ window.KLOGO={check,openDlg,state:()=>({hub,missing:missing.slice()})};
       clearTimeout(pm._t);pm._t=setTimeout(()=>{pmsg.textContent=''},4500);
     }
   };
+})();
+</script>
+<script>/* HOC-129: Logoknappen "Ladda" vid Hemmalogo/Bortalogo. Klick visar valet "Ladda upp" (egen bildfil, som tidigare)
+   eller "Ladda ner" (ny nätsökning efter lagets logo i samma dialog som "Sök logo": förslag på mörk yta + rutmönster, "Använd logo"
+   sparar lokalt via /api/logo-save och lägger in logon direkt). Utan lagnamn får operatören skriva namnet i sökrutan. */
+(()=>{
+const $=id=>document.getElementById(id);
+const st=document.createElement('style');
+st.textContent=['#lgPick{position:fixed;z-index:2147482900;display:flex;flex-direction:column;gap:6px;min-width:170px;padding:8px;background:#121212;border:2px solid #555;border-top:6px solid #AF2E32;border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.7);box-sizing:border-box}',
+'#lgPick[hidden]{display:none!important}#lgPick .lgPickT{font-size:13px;font-weight:800;color:#bbb;padding:2px 6px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:260px}',
+'#lgPick button{display:block;width:100%;margin:0;min-height:44px;font-size:18px;font-weight:900;padding:8px 14px;border-radius:8px;border:2px solid #555;background:#222;color:#fff;cursor:pointer;text-align:left}',
+'#lgPick button:hover,#lgPick button:focus-visible{border-color:#FFB000;outline:none}',
+'#lgPick button small{display:block;font-size:12px;font-weight:600;color:#aaa;margin-top:2px;pointer-events:none}'].join('');
+document.head.appendChild(st);
+const pick=document.createElement('div');pick.id='lgPick';pick.hidden=true;pick.setAttribute('role','menu');pick.setAttribute('aria-label','Ladda logo');
+pick.innerHTML='<div class="lgPickT"></div><button type="button" role="menuitem" data-a="up">Ladda upp<small>Välj en egen bildfil</small></button><button type="button" role="menuitem" data-a="down">Ladda ner<small>Sök logon på nätet igen</small></button>';
+document.body.appendChild(pick);
+let curT=null,anchor=null;
+const nameOf=t=>String((t?MK.state.away:MK.state.home)||'').trim();
+function closePick(){if(pick.hidden)return;pick.hidden=true;if(anchor)anchor.setAttribute('aria-expanded','false');curT=null;anchor=null}
+function openPick(t,btn){if(!pick.hidden&&curT===t){closePick();return}
+ curT=t;anchor=btn;const n=nameOf(t);pick.querySelector('.lgPickT').textContent=(t?'Bortalogo':'Hemmalogo')+(n?' – '+n:'');
+ pick.hidden=false;btn.setAttribute('aria-expanded','true');
+ const r=btn.getBoundingClientRect(),w=pick.offsetWidth,h=pick.offsetHeight;
+ let left=Math.min(Math.max(8,r.left),innerWidth-w-8),top=r.bottom+6;if(top+h>innerHeight-8)top=Math.max(8,r.top-h-6);
+ pick.style.left=left+'px';pick.style.top=top+'px';
+ setTimeout(()=>{const b=pick.querySelector('button');if(b&&!pick.hidden)b.focus({preventScroll:true})},0)}
+[0,1].forEach(t=>{const b=$('lgb'+t);if(!b)return;b.setAttribute('aria-expanded','false');
+ b.onclick=e=>{e.preventDefault();e.stopPropagation();openPick(t,b)}});
+pick.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button[data-a]');if(!b||curT==null)return;const t=curT,a=b.getAttribute('data-a');closePick();
+ if(a==='up'){const f=$('lgf'+t);if(f)f.click();return}
+ if(window.KLOGO&&KLOGO.openDlg)KLOGO.openDlg(t)});
+document.addEventListener('mousedown',e=>{if(pick.hidden)return;if(pick.contains(e.target)||(anchor&&anchor.contains(e.target)))return;closePick()},true);
+addEventListener('keydown',e=>{if(pick.hidden)return;if(e.key==='Escape'){closePick();e.preventDefault();e.stopImmediatePropagation()}},true);
+addEventListener('resize',closePick);
+/* stäng bara vid scroll utanför menyn (inte när webbläsaren själv scrollar fram knappen vid klick/fokus) */
+addEventListener('scroll',e=>{if(pick.hidden)return;const t=e.target;if(t===pick||(t&&t.nodeType===1&&pick.contains(t)))return;if(anchor){const r=anchor.getBoundingClientRect(),w=pick.offsetWidth,h=pick.offsetHeight;let left=Math.min(Math.max(8,r.left),innerWidth-w-8),top=r.bottom+6;if(top+h>innerHeight-8)top=Math.max(8,r.top-h-6);pick.style.left=left+'px';pick.style.top=top+'px'}},true);
 })();
 </script>
 </body></html>

@@ -1,5 +1,6 @@
 {
   "hub": [
+    {"v": "1.7.19", "date": "2026-12-18", "text": "Hubb 1.7.19: HOC-129. Klocka 1.8.38 – logoknappen vid Hemmalogo/Bortalogo heter 'Ladda' och ger valet 'Ladda upp' (egen bildfil) eller 'Ladda ner' (ny sökning på nätet med förhandsvisning och 'Använd logo'); längst ner ligger 'Lås systemet', 'Nollställ match' och 'Kommunikationstest' på en rak linje på samma höjd; 'Lås klocka' heter 'Lås systemet' och låsskärmen i Klocka och övriga moduler visar 'Systemet är låst från klockan'. Admin 1.5 – under 'Sparade lag' finns knappen 'Ladda' vid varje lag med samma val 'Ladda upp' / 'Ladda ner'."},
     {"v": "1.7.18", "date": "2026-12-18", "text": "Hubb 1.7.18: HOC-127 uppföljning. Speaker 1.9.6 – mindre nedräkningssiffra (110 → 72 px) i fulltaligt-rutan och 1-minutsrutan samt något mindre rubrik (28 px) i fulltaligt-rutan, så att OK-knappen ryms helt inne i den fasta rutan (480×268 px) med marginal, även när den gröna rubriken går över två rader; rutans storlek är oförändrad i gult och grönt läge. Klocka 1.8.37 – Powerbreak-knappen blinkade (växlade mellan grå och tänd) direkt efter att en match laddats, innan nedsläpp. Två kontroller satte knappens läge olika innan matchen startats första gången. Nu lyser Powerbreak stadigt redan när matchen är laddad, och ett tryck före nedsläpp startar Powerbreak som vanligt. Medan klockan går är knappen grå och spärrad som tidigare."},
     {
       "v": "1.7.15",
@@ -119,6 +120,7 @@
   ],
   "modules": {
     "klocka": [
+      {"v": "1.8.38", "date": "2026-12-18", "text": "Logoknappen vid Hemmalogo och Bortalogo heter nu 'Ladda'. Ett tryck ger två val: 'Ladda upp' (välj en egen bildfil, som tidigare) eller 'Ladda ner' (ny sökning efter lagets logo på nätet, med samma förhandsvisning på mörk yta och rutmönster och 'Använd logo' som sparar logon lokalt och lägger in den direkt). Saknar laget namn får man skriva lagnamnet i sökrutan. Längst ner ligger 'Lås systemet' (tidigare 'Lås klocka'), 'Nollställ match' och 'Kommunikationstest' på en rak linje på samma höjd. Knappen 'Lås klocka' heter nu 'Lås systemet' (även i startrutan), och låsskärmen visar 'Systemet är låst från klockan'. Upplåsningsrutan heter 'Lås upp systemet'. Samma lås och PIN som tidigare."},
       {"v": "1.8.37", "date": "2026-12-18", "text": "Powerbreak-knappen blinkade direkt efter att en match laddats, innan nedsläpp. Nu lyser den stadigt redan när matchen är laddad, och ett tryck före nedsläpp startar Powerbreak. Medan klockan går är knappen grå och spärrad som tidigare."},
       {
         "v": "1.8.34",
@@ -815,6 +817,11 @@
       }
     ],
     "admin": [
+      {
+        "v": "1.5",
+        "date": "2026-12-18",
+        "text": "Under 'Sparade lag' i kortet Laglogos har varje sparat lag fått knappen 'Ladda' bredvid 'Ta bort'. Ett tryck ger två val: 'Ladda upp' (välj en egen bildfil som sparas för laget) eller 'Ladda ner' (ny sökning efter lagets logo på nätet; välj bland förslagen med 'Använd logo'). Kortet Klocka PIN-kod säger nu att PIN-koden används för att låsa upp systemet när det är låst med 'Lås systemet'."
+      },
       {
         "v": "1.4",
         "date": "2026-12-17",

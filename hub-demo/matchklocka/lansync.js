@@ -204,11 +204,11 @@ bootModVer();connect();
     const st=document.createElement('style');st.id='syslock-css';
     st.textContent='#syslock{position:fixed;inset:0;z-index:2147483550;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 16px;background:rgba(0,0,0,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);color:#fff;text-align:center;box-sizing:border-box;-webkit-user-select:none;user-select:none;touch-action:none}#syslock[hidden]{display:none!important}#syslock img{width:min(42vw,42vh,340px);height:auto;opacity:.95;filter:drop-shadow(0 4px 14px rgba(0,0,0,.7));pointer-events:none}#syslock .sl-h{margin-top:22px;font:700 clamp(15px,2.6vw,24px)/1.3 system-ui,Arial,sans-serif;color:#8a8a8a;letter-spacing:.04em}';
     document.head.appendChild(st);
-    ov=document.createElement('div');ov.id='syslock';ov.hidden=true;ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','Systemet är låst i Klocka');
+    ov=document.createElement('div');ov.id='syslock';ov.hidden=true;ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','Systemet är låst från klockan');
     const im=document.createElement('img');im.alt='Piteå Hockey';
     const hi=document.querySelector('header img');
     if(hi&&hi.getAttribute('src'))im.src=hi.getAttribute('src');
-    const tx=document.createElement('div');tx.className='sl-h';tx.textContent='Låst i Klocka';
+    const tx=document.createElement('div');tx.className='sl-h';tx.textContent='Systemet är låst från klockan';
     ov.appendChild(im);ov.appendChild(tx);
     document.body.appendChild(ov);
   }

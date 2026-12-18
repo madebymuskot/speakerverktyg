@@ -2,6 +2,12 @@
 
 Svensk, löpande historik för hubbens utgåvor och varje modul. Varje versionshöjning ska ha en rad här och i den maskinläsbara filen `changelog.json` (samma innehåll, visad på adminsidan under Versionshistorik och när man klickar på en versionsbricka).
 
+## 1.7.19 (2026-12-18)
+- Klocka (1.8.38): Logoknappen vid Hemmalogo och Bortalogo heter nu 'Ladda'. Ett tryck ger valet 'Ladda upp' (egen bildfil, som tidigare) eller 'Ladda ner' (ny sökning efter lagets logo på nätet, med förhandsvisning på mörk yta och rutmönster och 'Använd logo'). Saknar laget namn skriver man lagnamnet i sökrutan.
+- Klocka: Längst ner ligger 'Lås systemet', 'Nollställ match' och 'Kommunikationstest' på en rak linje på samma höjd (på smal telefonbredd staplas de).
+- 'Lås klocka' heter nu 'Lås systemet' (bottenknappen och startrutan i Klocka). Låsskärmen i Klocka och i övriga moduler visar 'Systemet är låst från klockan'. Upplåsningsrutan heter 'Lås upp systemet'. Lås, PIN och sparade PIN-koder är oförändrade.
+- Admin (1.5): Under 'Sparade lag' finns knappen 'Ladda' vid varje sparat lag, med samma val 'Ladda upp' / 'Ladda ner'.
+
 ## 1.7.16 (2026-12-17) – HOC-126: Klocka, systemlås, Speaker och moduler
 - Klocka v1.8.35: sidhuvudet rensat (utan mellanslagstips), Lås klocka (utan låsikon) och Ladda match intill Kommunikationstest, ny knapp Skicka match till moduler, Matchstart under Matchtider, Starta nedräkning intill Time of day (grå/spärrad när match startat), Powerbreak På/Av-reglage, Tvinga period under Inställningar i exakt ordning 1–8, buggfix för Ta bort logo samt direkt lagnamnssynk till hubb och alla moduler.
 - Systemlås: låsning i Klocka synkas via hubben så operatörsmoduler visar mörk logoskärm och blockerar inmatning, Jumbotron/Omklädningsrum visar Time of day och Domarskärm/Båsskärm visar mörk logoskärm tills PIN låser upp i Klocka.

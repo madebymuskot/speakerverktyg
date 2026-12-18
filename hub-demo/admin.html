@@ -30,7 +30,7 @@ a{color:#6db3ff}
 <div class="card"><h2>Klocka</h2><div class="row" id="klocka">…</div></div>
 
 <!-- HOC-123: Klocka PIN-kod -->
-<div class="card" id="klockPinCard"><h2>Klocka PIN-kod <span class="sub">(används för att låsa upp Klocka när den är låst med ”Lås klocka”)</span></h2>
+<div class="card" id="klockPinCard"><h2>Klocka PIN-kod <span class="sub">(används för att låsa upp systemet när det är låst med ”Lås systemet”)</span></h2>
 <div class="row" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><label for="klockPinIn">PIN-kod (4–8 siffror)</label> <input id="klockPinIn" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off" style="font-size:20px;letter-spacing:4px;width:150px;padding:6px 10px"> <button type="button" id="klockPinShow">Visa</button> <button type="button" id="klockPinSave">Spara PIN-kod</button> <span id="klockPinMsg" class="sub" aria-live="polite"></span></div>
 <div class="sub" style="margin-top:6px">I demoläget sparas PIN-koden i den här webbläsaren. Om ingen PIN-kod är sparad gäller standard 1234.</div></div>
 
@@ -222,7 +222,7 @@ save.onclick=function(){var p=inp.value.trim();if(!/^\d{4,8}$/.test(p)){msg.text
 })();
 </script>
 
-<style>/* HOC-124 */.llgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}.lltile{background:#181d24;border:1px solid #333;border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:6px}.llprev{position:relative;height:120px;border-radius:8px;background:radial-gradient(circle at 50% 40%,#1c1c1c,#000 75%);display:flex;align-items:center;justify-content:center;overflow:hidden}.llprev img{max-width:80%;max-height:100px;object-fit:contain}.llchk{position:absolute;right:5px;bottom:5px;width:38px;height:38px;border-radius:5px;border:1px solid #555;background-color:#fff;background-image:linear-gradient(45deg,#bbb 25%,transparent 25%,transparent 75%,#bbb 75%),linear-gradient(45deg,#bbb 25%,transparent 25%,transparent 75%,#bbb 75%);background-size:10px 10px;background-position:0 0,5px 5px;display:flex;align-items:center;justify-content:center}.llchk img{max-width:32px;max-height:32px}.llmeta{font-size:12px;color:#aab;word-break:break-word}.llmeta b{color:#fff;font-size:14px}.lltile button{width:100%}.llspin{width:16px;height:16px;border:3px solid #444;border-top-color:#FFB000;border-radius:50%;animation:llsp .8s linear infinite;display:inline-block}@keyframes llsp{to{transform:rotate(360deg)}}#llMatch button{margin-right:6px}</style>
+<style>/* HOC-124 */.llgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}.lltile{background:#181d24;border:1px solid #333;border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:6px}.llprev{position:relative;height:120px;border-radius:8px;background:radial-gradient(circle at 50% 40%,#1c1c1c,#000 75%);display:flex;align-items:center;justify-content:center;overflow:hidden}.llprev img{max-width:80%;max-height:100px;object-fit:contain}.llchk{position:absolute;right:5px;bottom:5px;width:38px;height:38px;border-radius:5px;border:1px solid #555;background-color:#fff;background-image:linear-gradient(45deg,#bbb 25%,transparent 25%,transparent 75%,#bbb 75%),linear-gradient(45deg,#bbb 25%,transparent 25%,transparent 75%,#bbb 75%);background-size:10px 10px;background-position:0 0,5px 5px;display:flex;align-items:center;justify-content:center}.llchk img{max-width:32px;max-height:32px}.llmeta{font-size:12px;color:#aab;word-break:break-word}.llmeta b{color:#fff;font-size:14px}.lltile button{width:100%}.llspin{width:16px;height:16px;border:3px solid #444;border-top-color:#FFB000;border-radius:50%;animation:llsp .8s linear infinite;display:inline-block}@keyframes llsp{to{transform:rotate(360deg)}}#llMatch button{margin-right:6px}/* HOC-129 */.llbtns{display:flex;gap:6px}.lltile .llbtns button{width:auto;flex:1 1 0;margin:0}.lltile button.llload{background:#FFB000;border-color:#fff;color:#000;font-weight:800}#llPick{position:fixed;z-index:99999;display:flex;flex-direction:column;gap:6px;min-width:180px;padding:8px;background:#121212;border:2px solid #555;border-top:6px solid #AF2E32;border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.7);box-sizing:border-box}#llPick[hidden]{display:none!important}#llPick .llPickT{font-size:13px;font-weight:800;color:#bbb;padding:2px 6px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:260px}#llPick button{display:block;width:100%;margin:0;min-height:44px;font-size:17px;font-weight:800;padding:8px 14px;border-radius:8px;text-align:left;cursor:pointer}#llPick button small{display:block;font-size:12px;font-weight:600;color:#aaa;margin-top:2px;pointer-events:none}</style>
 <script>/* HOC-124: Laglogos */
 (function(){var $=function(i){return document.getElementById(i)};if(!$('lagLogoCard'))return;
 var DEMO=true;
@@ -232,8 +232,43 @@ function st(h,c){var e=$('llSt');e.style.color=c==='err'?'#FF8A8E':c==='ok'?'#7f
 function tile(img,meta,btn){return '<div class="lltile"><div class="llprev"><img alt="" src="'+esc(img)+'"><div class="llchk"><img alt="" src="'+esc(img)+'"></div></div><div class="llmeta">'+meta+'</div>'+btn+'</div>'}
 function loadSaved(){if(DEMO){$('llSaved').innerHTML='<span class="sub">Demoläge: sparade logos visas bara i det riktiga systemet.</span>';return}
  api('/api/logos/custom').then(function(j){var it=(j&&j.items)||[];if(!it.length){$('llSaved').innerHTML='<span class="sub">Inga sparade logos än.</span>';return}
-  $('llSaved').innerHTML=it.map(function(x){return tile(x.url,'<b>'+esc(x.team)+'</b><br>'+esc(x.source||'')+' · '+new Date(x.saved).toLocaleDateString('sv-SE'),'<button type="button" class="lldel" data-team="'+esc(x.team)+'">Ta bort</button>')}).join('')})
+  $('llSaved').innerHTML=it.map(function(x){return tile(x.url,'<b>'+esc(x.team)+'</b><br>'+esc(x.source||'')+' · '+new Date(x.saved).toLocaleDateString('sv-SE'),'<div class="llbtns"><button type="button" class="llload" data-team="'+esc(x.team)+'" aria-haspopup="menu" title="Ladda upp en egen fil eller ladda ner logon från nätet">Ladda</button><button type="button" class="lldel" data-team="'+esc(x.team)+'">Ta bort</button></div>')}).join('')})
  .catch(function(){$('llSaved').innerHTML='<span class="sub">Kunde inte nå hubben.</span>'})}
+/* HOC-129: "Ladda" vid varje sparat lag – val mellan "Ladda upp" (egen bildfil, sparas lokalt via /api/logo-save med dataUrl) och "Ladda ner" (ny nätsökning för laget, förslag med "Använd logo"). */
+(function(){var saved=$('llSaved');if(!saved)return;
+var pick=document.createElement('div');pick.id='llPick';pick.hidden=true;pick.setAttribute('role','menu');pick.setAttribute('aria-label','Ladda logo');
+pick.innerHTML='<div class="llPickT"></div><button type="button" role="menuitem" data-a="up">Ladda upp<small>Välj en egen bildfil</small></button><button type="button" role="menuitem" data-a="down">Ladda ner<small>Sök logon på nätet igen</small></button>';
+document.body.appendChild(pick);
+var fi=document.createElement('input');fi.type='file';fi.id='llFile';fi.accept='image/png,image/jpeg,image/webp,image/gif,image/svg+xml';fi.hidden=true;document.body.appendChild(fi);
+var curTeam=null,anchor=null,upTeam=null;
+function closePick(){if(pick.hidden)return;pick.hidden=true;if(anchor)anchor.setAttribute('aria-expanded','false');curTeam=null;anchor=null}
+function openPick(team,btn){if(!pick.hidden&&curTeam===team){closePick();return}
+ curTeam=team;anchor=btn;pick.querySelector('.llPickT').textContent=team;pick.hidden=false;btn.setAttribute('aria-expanded','true');
+ var r=btn.getBoundingClientRect(),w=pick.offsetWidth,h=pick.offsetHeight;
+ var left=Math.min(Math.max(8,r.left),window.innerWidth-w-8),top=r.bottom+6;if(top+h>window.innerHeight-8)top=Math.max(8,r.top-h-6);
+ pick.style.left=left+'px';pick.style.top=top+'px'}
+saved.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.llload');if(!b)return;e.stopPropagation();openPick(b.getAttribute('data-team')||'',b)});
+pick.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button[data-a]');if(!b||curTeam==null)return;var t=curTeam,a=b.getAttribute('data-a');closePick();
+ if(!t){st('Laget saknar namn – skriv lagnamnet i fältet Lag och sök där.','err');return}
+ if(a==='up'){upTeam=t;fi.value='';fi.click();return}
+ $('llTeam').value=t;search();try{$('lagLogoCard').scrollIntoView({behavior:'smooth',block:'start'})}catch(x){$('lagLogoCard').scrollIntoView()}
+ st('<span class="llspin"></span> Söker logos för '+esc(t)+' online…')});
+document.addEventListener('mousedown',function(e){if(pick.hidden)return;if(pick.contains(e.target)||(anchor&&anchor.contains(e.target)))return;closePick()},true);
+document.addEventListener('keydown',function(e){if(!pick.hidden&&e.key==='Escape'){closePick();e.preventDefault()}},true);
+window.addEventListener('resize',closePick);
+window.addEventListener('scroll',function(e){if(pick.hidden)return;var t=e.target;if(t===pick||(t&&t.nodeType===1&&pick.contains(t)))return;if(anchor){var r=anchor.getBoundingClientRect(),w=pick.offsetWidth,h=pick.offsetHeight;var left=Math.min(Math.max(8,r.left),window.innerWidth-w-8),top=r.bottom+6;if(top+h>window.innerHeight-8)top=Math.max(8,r.top-h-6);pick.style.left=left+'px';pick.style.top=top+'px'}},true);
+fi.addEventListener('change',function(){var f=fi.files&&fi.files[0],t=upTeam;if(!f||!t)return;
+ if(!/^image\//.test(f.type||'')&&!/\.(png|jpe?g|webp|gif|svg)$/i.test(f.name||'')){st('Filen är inte en bild. Välj PNG, JPG, WEBP, GIF eller SVG.','err');return}
+ if(f.size>2*1024*1024){st('Bilden är för stor (max 2 MB).','err');return}
+ var rd=new FileReader();rd.onerror=function(){st('Kunde inte läsa bilden.','err')};
+ rd.onload=function(){var d=String(rd.result||'');
+  if(/^data:image\/svg/i.test(d)&&d.indexOf(';base64,')<0){try{d='data:image/svg+xml;base64,'+btoa(unescape(encodeURIComponent(decodeURIComponent(d.slice(d.indexOf(',')+1)))))}catch(x){}}
+  d=d.replace(/^data:image\/jpg;/i,'data:image/jpeg;');
+  st('<span class="llspin"></span> Sparar logon för '+esc(t)+'…');
+  api('/api/logo-save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({team:t,dataUrl:d})}).then(function(j){if(!j.ok)throw new Error(j.error||'Kunde inte spara');st('Sparad: logon för '+esc(t)+' används nu i Klocka och på alla skärmar.','ok');loadSaved()})
+  .catch(function(err){st(esc(err.message||err),'err')})};
+ rd.readAsDataURL(f)});
+})();
 $('llSaved').addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.lldel');if(!b)return;var t=b.getAttribute('data-team');if(!confirm('Ta bort logon för '+t+'?'))return;
  api('/api/logo-custom?team='+encodeURIComponent(t),{method:'DELETE'}).then(function(j){st(j.ok?'Logon för '+esc(t)+' är borttagen.':'Kunde inte ta bort.',j.ok?'ok':'err');loadSaved()}).catch(function(){st('Kunde inte få kontakt – försök igen.','err')})});
 var found=[];

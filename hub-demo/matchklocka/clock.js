@@ -373,7 +373,7 @@ MK.lockOverlay=o=>{o=o||{};const d=document.createElement('div');d.id='mklockov'
   const hdrImg=document.querySelector('header img, #hlg, #lg');
   const fallbackSrc=o.logo||(typeof PIT!=='undefined'&&PIT)||(hdrImg&&hdrImg.getAttribute('src'))||'';
   if(fallbackSrc)img.src=fallbackSrc;
-  const tx=document.createElement('div');tx.className='lk-h';tx.textContent='Låst i Klocka';
+  const tx=document.createElement('div');tx.className='lk-h';tx.textContent='Systemet är låst från klockan';
   d.appendChild(img);d.appendChild(tx);(document.body||document.documentElement).appendChild(d);
   const f=()=>{const s=MK.state;const on=!!(s&&s.locked);if(d.hidden===on)d.hidden=!on;
     if(on&&!img.getAttribute('src')){const src=(s&&s.homeLogo)||fallbackSrc;if(src)img.src=src}
